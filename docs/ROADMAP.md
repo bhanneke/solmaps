@@ -10,8 +10,33 @@ Development follows user journeys; new computation results flow in on the side. 
    each, and supply runs as a timetable (tonnes per year to a destination).
 3. **Strategy researcher.** An analysis view over 2026–2100: reach within a budget, temporal betweenness, chokepoints and
    inflection dates, per body and scenario, with CSV export.
-4. **Data release v0.2** (after Björn's go): the screening of 1.58 million small bodies, the first flyby routes, the
-   low-thrust atlas; datasheet and audits as for v0.1.
+4. **Data release v0.2** (after Björn's go): see the release plan below.
+
+## Data releases to v1.0
+
+Each release is a tag on Hugging Face and a new version of the Zenodo record (the concept DOI stays; each version gets
+its own), with datasheet, audits and SHA-256 sums as for v0.1, and published only after Björn's review and go. Until v1.0
+the schema may still change between versions; the datasheet lists every change. Dates are estimates from the current
+compute pace.
+
+| Release | Contents | Gate | Expected |
+|---|---|---|---|
+| v0.1 (tag `v0.1`) | Daily classic transfers between 30 bodies 2026–2100 (235.7 million records), ephemerides | released 2026-11-09 | done |
+| v0.2 | First flyby run: one and two flybys for all 870 routes, 2027–2097; the 34 verification windows; low-thrust atlas (19,008 legs, four reference accelerations); screening of 1.58 million small bodies; live-mission tracks with sources | all 29 origins complete, including the retries (Eros, Ceres) and Earth's rerun; audits pass | second half of December 2026 |
+| v0.3 | Verified flyby routes: runs two and three of every window; the published value is the best of three, with the spread between runs as a quality figure and a flag where they disagree | both further runs complete | spring 2027 |
+| v0.4 | Network extensions: the dwarf planets Eris, Haumea, Makemake and Quaoar (Arrokoth optional) under a longer flight-time limit; moons and Earth–Moon L1 as stops (40 places); exact departure days for the best windows | new daily transfer data for the added places | summer 2027 |
+| v0.5 | Deeper search: up to three and four flybys with Saturn as a flyby planet (Tisserand pruning); waiting horizons of 5 and 10 years for journeys | search complete for all routes | autumn 2027 |
+| v1.0 | The complete, verified atlas; see the criteria below | all criteria met | end of 2027 |
+
+**v1.0 criteria**
+
+- Coverage: every pair of places has classic, flyby (up to four flybys) and low-thrust values for every window 2027–2097.
+- Verification: three independent search runs per flyby window; a comparison with the published trajectories of real
+  missions (for example Lucy, Psyche, Juno), with every deviation documented.
+- Reproducibility: the code in the repository rebuilds every table of the release from the ephemerides, end to end.
+- Stability: column names, units and file layout fixed; after v1.0, minor versions only add, and any breaking change
+  needs v2.0.
+- Documentation: the datasheet covers every table, its method and its known limits.
 
 ## Mission planner, further
 
