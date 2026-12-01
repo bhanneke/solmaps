@@ -71,5 +71,6 @@ compute pace.
 - 2026-11-11 Live missions (17 spacecraft, JPL Horizons); Data page and daily network snapshots; documentation check.
 - 2026-11-12 Technical page brought up to date; three independent flyby runs per window decided.
 - 2026-11-14 Overnight flyby runs on the laptop (automatic, mains power only); Trips with a single destination.
+- 2026-12-01 Close approaches view, refreshed daily from JPL.
 - 2026-11-15 Curious visitor: guided tour in six steps; Δv explained at every cost with reference values from the data;
   mission planner and mission sheet usable on a phone; views start below the header on narrow screens.

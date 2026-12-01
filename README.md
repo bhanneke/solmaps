@@ -19,6 +19,8 @@ Maps and documentation: https://solmaps.deepspacestrategy.org/ · computation st
 - The JPL Small-Body Database catalogue (1,582,717 objects) as the basis for screening every asteroid and comet.
 - Live missions: the trajectories of spacecraft in flight from JPL Horizons (`flyby/fetch_missions.py`), with their facts and
   sources, shown in solmaps.
+- Close approaches: the asteroids passing near Earth in the coming weeks, around Earth with the Moon's orbit for scale, each
+  with distance, speed, size range and the speed change to reach it (`flyby/fetch_close.py`, refreshed daily).
 - A guided tour of solmaps on the first visit (six steps; the "?" button starts it again), with the speed change (Δv)
   explained next to every cost and reference values from the data.
 - Daily network snapshots for apps and games (`python -m engine.daily snapshots`): for every day to 2100 the cheapest classic,

@@ -132,6 +132,8 @@ figcaption{font-size:12.5px;color:var(--dim);margin:0 0 4px}.xsurf{margin-top:14
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 .reach{font-family:var(--f-mono,monospace);font-size:11.5px;color:var(--dim,#8d99b0);margin-left:4px}.reach.never{color:#e0605a}#reachB{font-size:12px;padding:1px 4px}.mh{font-size:16px;margin:2px 0 8px}.mstop{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:flex-end;margin:8px 0;padding:8px;border:1px solid var(--rule);border-radius:8px}.mstop label{display:flex;flex-direction:column;gap:2px;font-size:11.5px;color:var(--dim)}.mstop input[type=number]{width:6.5em}.mchk{flex-direction:row!important;align-items:center;gap:6px!important}#missionView .tfilters{margin:6px 0}#missionView .tfilters input[type=date]{background:var(--deck-solid);border:1px solid var(--rule);border-radius:4px;padding:3px 6px;color:inherit}.primary{border-color:var(--sun)!important;color:var(--sun)}.warn{color:#e0905a}.myrs{display:flex;flex-wrap:wrap;gap:3px;align-items:flex-end}.myr{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;padding:2px 3px;min-width:22px}.myr span{display:block;width:12px;background:#f2b84b;border-radius:2px}.myr[disabled]{opacity:.35}.myr[aria-pressed=true]{border-color:var(--sun)}#missionView .kpis{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}#missionView .kpi{border:1px solid var(--rule);border-radius:8px;padding:6px 10px;display:flex;flex-direction:column;font-size:12px;color:var(--dim)}#missionView .kpi b{font-size:15px;color:var(--ink,#dfe5ef);font-family:var(--f-mono,monospace)}.lab.live span:first-child{color:#8fe9f5}.r.live{border-left-color:#4fd6e8}.r.planned .name{opacity:.8}.r.planned{border-left-style:dashed}#tour{position:fixed;z-index:40;box-sizing:border-box;left:max(12px,env(safe-area-inset-left,0px));bottom:max(22px,env(safe-area-inset-bottom,0px));width:min(560px,calc(100vw - 24px));background:var(--deck-solid);border:1px solid var(--sun);border-radius:12px;padding:12px 16px;box-shadow:0 10px 32px rgba(0,0,0,.55)}#tour h3{margin:2px 0 4px;font-size:18px;color:var(--sun)}#tour p{margin:0 0 10px;font-size:14.5px;line-height:1.5}#tour .tstep{font-size:11.5px;color:var(--dim);letter-spacing:.04em}#btnTour{min-width:30px;font-weight:600}
 @media (max-width:820px){#tour{bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 58px)}#missionView .ttab thead{display:none}#missionView .ttab tr{display:block;border-bottom:1px solid var(--rule);padding:6px 0}#missionView .ttab td{display:block;border:0;padding:1px 8px;white-space:normal}#missionView .ttab td[data-l]:not(:empty)::before{content:attr(data-l) ": ";color:var(--dim)}#missionView .kpi{flex:1 1 40%}}
+.cawrap{display:grid;grid-template-columns:minmax(0,3fr) minmax(320px,2fr);gap:14px;align-items:start}.castage{position:relative;height:min(62vh,620px);background:#03050a;border:1px solid var(--rule);border-radius:8px;overflow:hidden}#caCanvas{width:100%;height:100%;display:block}.calab{position:absolute;font-size:12.5px;color:var(--dim);pointer-events:none;white-space:nowrap}.calab.sel{color:var(--sun);font-weight:600}.cabar{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.cabar input[type=range]{flex:1;min-width:120px}.caside{min-width:0}.caside #caList{max-height:52vh;overflow:auto}#caList table{width:100%;font-size:13px}#caList td,#caList th{padding:3px 6px;white-space:nowrap}#caList tr{cursor:pointer}#caList tr.sel td{color:var(--sun)}#caList tr.past td{opacity:.55}
+@media (max-width:820px){.cawrap{grid-template-columns:1fr}.castage{height:52vh}.caside #caList{max-height:none}#caView .ttab thead{display:none}#caView .ttab tr{display:block;border-bottom:1px solid var(--rule);padding:6px 0}#caView .ttab td{display:block;border:0;padding:1px 8px}#caView .ttab td[data-l]::before{content:attr(data-l) ": ";color:var(--dim)}}
 .dgrp{margin:6px 0}.dlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;margin:4px 0 0 4px;font-size:13px}.dlist label{white-space:nowrap}
 #dispPop{max-height:70vh;overflow:auto;min-width:280px}
 </style>
@@ -149,6 +151,7 @@ figcaption{font-size:12.5px;color:var(--dim);margin:0 0 4px}.xsurf{margin-top:14
   </div></details>
   <button type="button" id="btnJourney" aria-pressed="false">Trips</button>
   <button type="button" id="btnLive" aria-pressed="false">Live missions</button>
+  <button type="button" id="btnClose" aria-pressed="false" title="Asteroids passing close to Earth in the coming weeks">Close approaches</button>
   <button type="button" id="btnTour" title="Guided tour" aria-label="Guided tour">?</button>
   <details class="menu" id="mCamera"><summary>Camera</summary><div class="pop"><div class="grp"><button type="button" id="btnTop">Top view</button><button type="button" id="btnReset">Whole system</button><button type="button" id="btnLabels" aria-pressed="true">Labels</button></div></div></details>
   <div class="grp" id="viewOpts"><details class="menu" id="mDisplay" hidden><summary>Display</summary><div class="pop" id="dispPop"></div></details><span id="n3ctl" class="grp" hidden><select id="n3Color" aria-label="Line colour in the whole-network view"><option value="imbalance">colour = go-return imbalance</option><option value="time">colour = travel time</option><option value="cost">colour = km/s</option></select></span><select id="n3Scale" aria-label="Distance scale in the network views" hidden><option value="log">log scale</option><option value="sqrt">square-root scale</option><option value="linear">linear scale</option></select><select id="nvMetric" aria-label="Distance in the network view" hidden><option value="time">distance = travel time</option><option value="fuel">distance = fuel</option></select></div>
@@ -173,6 +176,18 @@ figcaption{font-size:12.5px;color:var(--dim);margin:0 0 4px}.xsurf{margin-top:14
   <figure class="xsurf"><figcaption>Cost surface: wait before leaving (left to right), flight time (front to back, log scale), cost (height and colour); the ring marks the best option for the price of time. Drag to turn.</figcaption><div id="xC"></div></figure>
   <div class="xlegend"><span>cheapest</span><span class="xramp"></span><span id="xRampHi"></span></div>
   <div id="xTip" class="n3tip" hidden></div>
+</section>
+<section id="caView" class="tview" hidden aria-label="Close approaches">
+  <h2>Close approaches</h2>
+  <p class="caveat" id="caMeta"></p>
+  <div class="cawrap">
+    <div class="castage"><canvas id="caCanvas"></canvas><span class="calab" id="caLabEarth" hidden>Earth</span><span class="calab" id="caLabMoon" hidden>Moon</span><span class="calab sel" id="caLabSel" hidden></span>
+      <div class="cabar"><button type="button" id="caPlay">Pause</button><button type="button" id="caNow">Now</button>
+        <select id="caRate" aria-label="Speed"><option value="1">1 hour per second</option><option value="2">2 hours per second</option><option value="6" selected>6 hours per second</option><option value="12">12 hours per second</option><option value="24">1 day per second</option></select>
+        <input type="range" id="caSlider" min="0" max="1" value="0" aria-label="Time"><span id="caTime" class="mono"></span></div></div>
+    <div class="caside"><p id="caInfo"></p><div id="caList"></div></div>
+  </div>
+  <p class="caveat">Distances in lunar distances (LD): the Moon orbits Earth at about 1 LD (384,400 km). Earth and the Moon are drawn at true size, with rings to find them. Sizes come from each object's brightness and span dark to bright surfaces. "To reach" is the speed change (Δv) to leave a 300 km Earth orbit at the object's own speed and meet it near the flyby: a first estimate, without the timing and direction a real mission needs.</p>
 </section>
 <section id="missionView" class="tview" hidden aria-label="Mission planner">
   <h2 class="mh">Mission planner</h2>
@@ -1910,4 +1925,5 @@ if (location.hash.length > 1) openFromHash();
 </script>
 <script>/*MISSION_JS*/</script>
 <script>/*LIVE_JS*/</script>
+<script>/*CLOSE_JS*/</script>
 <script>/*TOUR_JS*/</script>
