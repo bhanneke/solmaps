@@ -38,7 +38,10 @@ def span(hid):
 
 def main():
     reg = json.load(open(REG)); out = {'fetched': time.strftime('%Y-%m-%d'), 'frame': 'heliocentric ecliptic J2000, AU', 'source': 'JPL Horizons', 'tracks': {}}
+    only = set(sys.argv[1:])                        # mission ids: fetch just these and keep the other tracks
+    if only: out = json.load(open(OUT))
     for m in reg['missions']:
+        if only and m['id'] not in only: continue
         hid = m.get('horizons_id')
         if not hid:
             continue

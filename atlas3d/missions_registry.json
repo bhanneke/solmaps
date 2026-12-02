@@ -1840,6 +1840,95 @@
     "Mars, Phobos and Deimos"
    ],
    "horizons_id": "-239"
+  },
+  {
+   "id": "roadster",
+   "name": "Tesla Roadster (Starman)",
+   "short": "Roadster",
+   "egg": true,
+   "agencies": [
+    "SpaceX"
+   ],
+   "launch_date": "2018-02-06",
+   "launch_body": "earth",
+   "horizons_id": "-143205",
+   "status": "drifting around the Sun since 2018",
+   "status_detail": "no propulsion; heliocentric orbit with perihelion 0.99 AU and aphelion about 1.67 AU (JPL)",
+   "purpose": "Dummy payload of the first Falcon Heavy launch: a Tesla Roadster with a spacesuit-wearing mannequin nicknamed \"Starman\" in the driver's seat.",
+   "events": [
+    {
+     "date": "2018-02-06",
+     "what": "Launch, Falcon Heavy (first flight), KSC LC-39A",
+     "detail": "Launch 20:45 UTC by Falcon Heavy (FH-1) from Kennedy Space Center, launchpad 39A; a third upper-stage burn about 02:30 UTC on 7 February sent it into orbit around the Sun",
+     "body": "Earth",
+     "body_id": "earth",
+     "status": "past",
+     "source": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='-143205'&MAKE_EPHEM=NO"
+    },
+    {
+     "date": "2020-10-07",
+     "what": "Close pass",
+     "detail": "Closest approach to Mars: 0.049505 AU (7.4 million km) at 8.148 km/s (JPL solution #11)",
+     "body": "Mars",
+     "body_id": "mars",
+     "status": "past",
+     "source": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='-143205'&MAKE_EPHEM=NO"
+    },
+    {
+     "date": "2035-04-22",
+     "what": "Close pass",
+     "detail": "Closest approach to Mars: 0.01598 AU (2.4 million km) at 8.227 km/s (JPL solution #11)",
+     "body": "Mars",
+     "body_id": "mars",
+     "status": "planned",
+     "source": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='-143205'&MAKE_EPHEM=NO"
+    },
+    {
+     "date": "2047-01-11",
+     "what": "Close pass",
+     "detail": "Closest approach to Earth: 0.031891 AU (4.8 million km) at 4.493 km/s (JPL solution #11)",
+     "body": "Earth",
+     "body_id": "earth",
+     "status": "planned",
+     "source": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='-143205'&MAKE_EPHEM=NO"
+    },
+    {
+     "date": "2050-03-19",
+     "what": "Close pass",
+     "detail": "Closest approach to Earth: 0.11888 AU (17.8 million km) at 7.39 km/s (JPL solution #11)",
+     "body": "Earth",
+     "body_id": "earth",
+     "status": "planned",
+     "source": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='-143205'&MAKE_EPHEM=NO"
+    },
+    {
+     "date": "2067-04-15",
+     "what": "Close pass",
+     "detail": "Closest approach to Mars: 0.04418 AU (6.6 million km) at 7.177 km/s (JPL solution #11)",
+     "body": "Mars",
+     "body_id": "mars",
+     "status": "planned",
+     "source": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='-143205'&MAKE_EPHEM=NO"
+    },
+    {
+     "date": "2088-03-09",
+     "what": "Close pass",
+     "detail": "Closest approach to Earth: 0.048364 AU (7.2 million km) at 5.08 km/s (JPL solution #11)",
+     "body": "Earth",
+     "body_id": "earth",
+     "status": "planned",
+     "source": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='-143205'&MAKE_EPHEM=NO"
+    }
+   ],
+   "sources": [
+    "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='-143205'&MAKE_EPHEM=NO",
+    "https://whereisroadster.com/"
+   ],
+   "notes": "Easter egg: hidden from the Live missions list; type \"starman\" or open #roadster. Facts and encounters from the JPL Horizons header (solution #11, fit to 374 observations, 8 Feb to 19 Mar 2018). Encounter dates beyond the 2030s carry uncertainties of hours to days (3-sigma).",
+   "status_as_of": "2026-12-02 (JPL Horizons header, revised 2025-01-03)",
+   "target_names": [
+    "none: it keeps orbiting the Sun"
+   ]
   }
  ]
 }

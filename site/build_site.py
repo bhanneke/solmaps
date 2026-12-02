@@ -29,8 +29,18 @@ pages = {
 for name, src in pages.items():
     (docs / name).write_text(wrap(src.read_text()))
 shutil.copy(root / 'site' / 'page.css', docs / 'page.css')
+def copy_changed(src, dst):
+    """copy only when size or date differ: iCloud keeps some unchanged copies compressed or evicted, and macOS refuses to
+    overwrite those ('Operation not permitted'), so rewriting identical files would stop the build"""
+    s = pathlib.Path(src).stat()
+    try:
+        d = pathlib.Path(dst).stat()
+        if d.st_size == s.st_size and int(d.st_mtime) >= int(s.st_mtime): return dst
+    except FileNotFoundError:
+        pass
+    return shutil.copy2(src, dst)
 if (root / 'network' / 'options').is_dir():                     # every option per route, for the trade-off view
-    shutil.copytree(root / 'network' / 'options', docs / 'options', dirs_exist_ok=True)
+    shutil.copytree(root / 'network' / 'options', docs / 'options', dirs_exist_ok=True, copy_function=copy_changed)
 if (root / 'atlas3d' / 'missions_tracks.json').exists():
     shutil.copy(root / 'atlas3d' / 'missions_tracks.json', docs / 'missions_tracks.json')   # live missions, loaded by solmaps on request
 for p in sorted((root / 'network').glob('network_*.json')) + sorted((root / 'network').glob('network30*.json')):

@@ -45,6 +45,8 @@ function liveUpdate(force) {
   LIVE.lastJd = state.jd;
   for (const m of LIVE_REG.missions) {
     const it = LIVE.items[m.id]; if (!it) continue;
+    if (m.egg && !LIVE.egg) { it.flown.visible = it.plan.visible = it.dot.visible = false; delete pos3[liveId(m.id)]; continue; }
+    it.flown.visible = it.plan.visible = true;
     // overview: a tail of half a year behind and ahead of each probe; a selected probe shows its whole path in gold
     const t = it.t, i = Math.max(0, Math.min(t.n - 1, Math.floor((state.jd - t.jd0) / t.step_days)));
     const anySel = state.sel && state.sel.startsWith('m:'), sel = state.sel === liveId(m.id), col = sel ? LIVE_SEL : LIVE_ON;
@@ -64,7 +66,7 @@ function liveNext(m) {                                   // the next planned eve
   return ev[0] || null;
 }
 function liveList() {
-  const rows = LIVE_REG.missions.map(m => ({ m, n: liveNext(m), t: LIVE.tracks && LIVE.tracks.tracks[m.id] }))
+  const rows = LIVE_REG.missions.filter(m => !m.egg || LIVE.egg).map(m => ({ m, n: liveNext(m), t: LIVE.tracks && LIVE.tracks.tracks[m.id] }))
     .sort((a, b) => (a.n ? jdOfIso(a.n.date) : Infinity) - (b.n ? jdOfIso(b.n.date) : Infinity));
   const days = d => { const x = Math.round(jdOfIso(d) - state.jd); return x > 730 ? `in ${(x / 365.25).toFixed(1)} years` : x > 1 ? `in ${x} days` : 'now'; };
   return `<div><h2>Live missions</h2><p class="caveat">Spacecraft in flight on ${isoOf(state.jd)}, sorted by their next event. Paths from JPL Horizons (fetched ${esc(LIVE.tracks ? LIVE.tracks.fetched : '…')}): solid where the probe has flown, dashed where the plan lies ahead. Click a probe for its card.</p></div>
@@ -143,3 +145,13 @@ async function liveSet(on) {
 }
 async function liveSelect(id) { if (!state.live) await liveSet(true); liveUpdate(true); select(liveId(id)); }
 $('btnLive').addEventListener('click', () => liveSet(!state.live));
+/* Easter egg: type "starman" anywhere, or open #roadster, and the Tesla Roadster launched on the first Falcon Heavy joins
+   the live missions, selected, with its predicted close passes by Earth and Mars from JPL. */
+async function liveEgg() { LIVE.egg = true; await liveSelect('roadster'); }
+let eggKeys = '';
+addEventListener('keydown', e => {
+  if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+  eggKeys = (eggKeys + (e.key || '').toLowerCase()).slice(-7);
+  if (eggKeys === 'starman') liveEgg();
+});
+if (/^#(roadster|starman)$/i.test(location.hash)) setTimeout(liveEgg, 1800);
