@@ -3,7 +3,7 @@
 # and anything wrong (failed jobs, failed copies, low disk, stopped containers). Read-only.
 export PATH=/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin
 R="$HOME/Library/Application Support/solmaps-nights"; MINI=${MINI:-bjoernmacmini}
-SSHO=(-o ConnectTimeout=15 -o BatchMode=yes)
+SSHO=(-o ConnectTimeout=15 -o BatchMode=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts)   # launchd does not find known_hosts by itself
 since=$(date -v-24H '+%F %T'); echo "now $(date '+%F %T'), events since $since"
 progress() {   # $1 log file: routes so far, destinations started of 29, current destination
   local n=$(grep -c '^{' "$1" 2>/dev/null) d=$(grep '^sequences' "$1" 2>/dev/null | awk '{print $3}' | awk "!seen[\$0]++")

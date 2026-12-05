@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- solmaps: the daily flyby status as a macOS notification at 09:07 (status_notify.py; full report in
+     ~/Library/Application Support/solmaps-nights/status/latest.txt). A missed time (laptop asleep) runs at the next wake.
+     Install: copy to ~/Library/LaunchAgents and `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.solmaps.status.plist`.
+     Remove: launchctl bootout gui/$(id -u)/com.solmaps.status && rm ~/Library/LaunchAgents/com.solmaps.status.plist -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.solmaps.status</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/python3</string>
+    <string>/Users/hanneke/Library/Application Support/solmaps-nights/flyby/status_notify.py</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <dict><key>Hour</key><integer>9</integer><key>Minute</key><integer>7</integer></dict>
+  <key>StandardOutPath</key><string>/Users/hanneke/Library/Application Support/solmaps-nights/status/launchd.log</string>
+  <key>StandardErrorPath</key><string>/Users/hanneke/Library/Application Support/solmaps-nights/status/launchd.log</string>
+</dict>
+</plist>
