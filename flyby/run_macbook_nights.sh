@@ -68,7 +68,8 @@ if [ "$state" = exited ]; then
     touch "$RUN/set_aside_$name"; log "SET ASIDE $name: killed for memory three times in a row"
   fi
   [ "$code" -eq 0 ] || exit 1
-  f=$(ls -t flyby/routes3_${res}_*_2027_2097.json | head -1)
+  # the label holds the exact result file (several verification jobs share an origin); older runs held only the origin
+  if [[ $res == *.json ]]; then f=flyby/$res; else f=$(ls -t flyby/routes3_${res}_*_2027_2097.json | head -1); fi
   if ssh $SSHO $MINI "grep -q 'start $name ' $REMOTE/queue.log"; then log "not copied: the compute host has started $name meanwhile"
   elif scp -q $SSHO "$f" $MINI:$REMOTE/flyby/; then log "copied $(basename $f) to the compute host"
   else log "COPY FAILED: $(basename $f) is still only on this laptop"; fi
@@ -88,19 +89,31 @@ fi
 [ -n "$state" ] && exit 0                                                  # created/restarting: leave it to the next call
 [ $ok = 1 ] || exit 0
 
-# no run: start the next origin, last first
-jobs=("${(@f)$(grep '^run other_' flyby/run_more_mini.sh | sed 's/^run //' | tail -r)}")
-for line in $jobs; do
-  name=${line%% *}; cmd=${line#* }
-  grep -q " end $name exit 0$" nights.log 2>/dev/null && continue
-  [ -f "$RUN/set_aside_$name" ] && continue
-  if ssh $SSHO $MINI "grep -q 'start $name ' $REMOTE/queue.log"; then log "stop: the compute host has reached $name"; break; fi
-  res=${${cmd#*routes3.py }%% *}
-  cpus
-  if docker run -d --name $C --label job=$name --label result=$res --cpus $CPUS_N --memory=6g -e SOLMAPS_POOL=$POOL \
-       -v "$RUN":/work -w /work solmaps-env:3 sh -c "${cmd} >> flyby/n_$name.log 2>&1" > /dev/null; then
-    log "start $name ($MODE_TXT)"; caffeinate -i -t 180 < /dev/null > /dev/null 2>&1 &!
-  else log "could not start $name"; fi
-  exit 0
+# no run: start the next job, last first. Phase 1 is the first run of every origin (run_more_mini.sh); once the laptop meets
+# the compute host there, it takes phase 2, the verification runs (run_reruns_mini.sh, FLYBY_RERUN=1/2 from the _r1/_r2
+# suffix), again from the end of the list, until the two meet a second time. Same rules: home, mains power, use-aware cores.
+result_file() {   # the exact result file of a routes3 command: routes3_<origin>_<targets>_<first>_<last>[_rerunN].json
+  local a=(${=1#*routes3.py }); local r=$2
+  echo "routes3_${a[1]}_${a[2]//,/_}_${a[3]}_${a[4]}${r:+_rerun$r}.json"
+}
+for phase in run_more_mini.sh run_reruns_mini.sh; do
+  [ -f flyby/$phase ] || continue
+  jobs=("${(@f)$(grep -E '^run (other_|returns_|earth_|mars_|saturn_)' flyby/$phase | sed 's/^run //' | tail -r)}")
+  for line in $jobs; do
+    name=${line%% *}; cmd=${line#* }
+    [[ $phase == run_more_mini.sh && $name != other_* ]] && continue
+    grep -q " end $name exit 0$" nights.log 2>/dev/null && continue
+    [ -f "$RUN/set_aside_$name" ] && continue
+    if ssh $SSHO $MINI "grep -q 'start $name ' $REMOTE/queue.log"; then log "stop: the compute host has reached $name"; break; fi
+    rr=''; [[ $name =~ '_r([12])$' ]] && rr=$match[1]
+    res=$(result_file "$cmd" "$rr")
+    [ -n "$DRY" ] && { echo "would start $name (FLYBY_RERUN=${rr:-none}) -> $res"; exit 0; }   # DRY=1: show the choice only
+    cpus
+    if docker run -d --name $C --label job=$name --label result=$res --cpus $CPUS_N --memory=6g -e SOLMAPS_POOL=$POOL ${rr:+-e FLYBY_RERUN=$rr} \
+         -v "$RUN":/work -w /work solmaps-env:3 sh -c "${cmd} >> flyby/n_$name.log 2>&1" > /dev/null; then
+      log "start $name ($MODE_TXT)"; caffeinate -i -t 180 < /dev/null > /dev/null 2>&1 &!
+    else log "could not start $name"; fi
+    exit 0
+  done
 done
 grep -q "nothing left for the nights" nights.log || log "nothing left for the nights"

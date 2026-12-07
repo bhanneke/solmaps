@@ -74,10 +74,10 @@ def progress(text):
     recent = lambda who=None: [t for j, (t, m) in ends.items() if (now - t).days < 14 and (who is None or m == who)
                                 and (j.startswith('other_') or j in reruns)]
     pace_all = len(recent()) / 14                # jobs per day, both machines
-    pace_mini = len(recent('Mini')) / 14         # the verification runs are in the Mini's queue only
+    pace_mini = len(recent('Mini')) / 14
     left1 = sum(1 - f for _, _, f, _ in s1); left2 = sum(1 - f for _, _, f, _ in s2)
     eta1 = now + datetime.timedelta(days=left1 / pace_all) if pace_all else None
-    eta2 = (eta1 or now) + datetime.timedelta(days=left2 / pace_mini) if pace_mini else None
+    eta2 = (eta1 or now) + datetime.timedelta(days=left2 / pace_all) if pace_all else None   # both machines take verification runs (2026-12-07)
     return s1, s2, eta1, eta2, pace_all, pace_mini
 
 def page(done, problems, text, prog):
@@ -117,7 +117,7 @@ ul{{margin:6px 0 0;padding-left:18px}}a{{color:#7fb6ff}}details pre{{background:
 <li><b>v0.2</b>, the complete first run plus the low-thrust atlas, the small-body screening and the live-mission tracks: audits and your review after phase 1, publication around <b>{day(rel1)}</b>.</li>
 <li><b>v0.3</b>, verified flyby routes (best of three runs, with the spread as a quality figure): after phase 2, around <b>{day(rel2)}</b>.</li></ul>
 <p class="num">Current release: <a href="{LINKS['zenodo']}">v0.1 on Zenodo</a> · <a href="{LINKS['hf']}">Hugging Face</a> · <a href="{LINKS['roadmap']}">roadmap to v1.0</a> · <a href="{LINKS['status']}">public status page</a></p></section>
-<p class="num">Dates follow the pace of the last 14 days: {pace_all:.2f} jobs a day on both machines, {pace_mini:.2f} on the Mini (the verification runs are in its queue). Release dates add about five days for audits and review.</p>
+<p class="num">Dates follow the pace of the last 14 days: {pace_all:.2f} jobs a day on both machines ({pace_mini:.2f} on the Mini); both take verification runs, the laptop from the end of the list. Release dates add about five days for audits and review.</p>
 <details><summary class="num">Full report</summary><pre>{h(text)}</pre></details>
 </main></body></html>"""
 
