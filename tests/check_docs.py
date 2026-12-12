@@ -58,14 +58,19 @@ for d, t in TEXT.items():
             if int(num.replace(',', '')) not in ok:
                 err(f'{d}: "{num}" in a statement about the whole network fits none of the counts the code defines ({sorted(ok)})')
 
-# 4. one Lambert count and one DOI everywhere
+# 4. one Lambert count everywhere; only release DOIs
 for d, t in TEXT.items():
     for x in re.findall(r'([\d.]+) billion Lambert', plain(t)):
         if x != '18.8':
             err(f'{d}: "{x} billion Lambert" (the data needs at most 23,567,430 x 796 = 18.8 billion)')
+# every Zenodo DOI must be one of the releases (a typo or a stray draft DOI fails); CITATION.cff cites the latest
+RELEASES = {'0.1': '10.5281/zenodo.24030357', '0.2': '10.5281/zenodo.25130062'}
 dois = set(re.findall(r'10\.5281/zenodo\.\d+', ALL + (ROOT / 'CITATION.cff').read_text()))
-if len(dois) > 1:
-    err(f'more than one Zenodo DOI in the documents: {sorted(dois)}')
+for x in sorted(dois - set(RELEASES.values())):
+    err(f'unknown Zenodo DOI in the documents: {x} (releases: {RELEASES})')
+latest = RELEASES[max(RELEASES, key=lambda v: tuple(map(int, v.split('.'))))]
+if latest not in (ROOT / 'CITATION.cff').read_text():
+    err(f'CITATION.cff does not cite the latest release ({latest})')
 
 # 5. phrasings that were wrong once must not come back
 for line in (ROOT / 'tests' / 'stale_phrases.txt').read_text().splitlines():

@@ -24,10 +24,10 @@ keywords:
   - solar system
 references:
   - type: dataset
-    title: "solmaps transfer data v0.1"
+    title: "solmaps transfer data v0.2"
     authors:
       - family-names: Hanneke
         given-names: Björn
     year: 2026
-    doi: 10.5281/zenodo.24030357
-    url: "https://doi.org/10.5281/zenodo.24030357"
+    doi: 10.5281/zenodo.25130062
+    url: "https://doi.org/10.5281/zenodo.25130062"

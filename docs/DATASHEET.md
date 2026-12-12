@@ -1,6 +1,8 @@
-# solmaps transfer data v0.1: datasheet
+# solmaps transfer data v0.2: datasheet
 
-Release 0.1, 2026-11-09, DOI [10.5281/zenodo.24030357](https://doi.org/10.5281/zenodo.24030357). Every number names the script that produced it.
+Release 0.2, 2026-12-12, DOI [10.5281/zenodo.25130062](https://doi.org/10.5281/zenodo.25130062); release 0.1 (2026-11-09): DOI [10.5281/zenodo.24030357](https://doi.org/10.5281/zenodo.24030357). Every number names the script that produced it.
+
+Release 0.2 keeps the daily transfers of 0.1 unchanged (part A) and adds four parts: flyby routes with one and two gravity assists for all 870 routes (part B), a low-thrust atlas (part C), a screening of 1.58 million asteroids and comets against Earth, Mars and Ceres (part D) and the tracks of 17 spacecraft in flight (part E).
 
 ## Motivation
 
@@ -10,6 +12,8 @@ Strategy): which places lie close to each other in cost and time, and how that c
 Björn Hanneke (Goethe University Frankfurt) created it with the solmaps engine; no funding body commissioned it.
 
 ## Composition
+
+### A. Daily transfers (unchanged since 0.1)
 
 **Bodies (30).** The eight planets and Pluto; Ceres, Vesta, Psyche, Pallas, Hygiea, Themis and Juno in the main belt; the
 near-Earth asteroids Eros, Bennu, Ryugu, Apophis, Didymos, Itokawa, 2008 EV5, 1996 FG3 and Nereus; the Jupiter Trojans
@@ -64,7 +68,77 @@ stored set need not contain the best option for a different end state.
 **Size.** 30 Parquet files, 2.96 GB; 30 npz files, 2.7 GB. 235,673,510 option records out of at most 870 × 27,089 × 10 =
 235,674,300; a few days have fewer than 10 options.
 
+### B. Flyby routes (new in 0.2)
+
+**Instances.** One record per ordered pair of the 30 bodies (870 routes), launch window, flyby sequence and arrival variant:
+153,432 records. A window spans two calendar years of launch dates, from 2027–2028 to 2097–2098 (36 windows). The
+sequences per route are the direct route and up to seven routes with one or two flybys of Venus, Earth, Mars or Jupiter
+(`flyby/routes3.py`, `sequences`). Arrivals at Earth and Mars come in two variants, propulsive capture into the parking
+orbit and aerocapture; all other arrivals end in the parking orbit of part A or, at small bodies, in a rendezvous.
+
+**File** `flyby/routes.parquet`, one row per record (`flyby/routes3.py`, assembled by the release script):
+
+| Column | Meaning | Unit, type |
+| --- | --- | --- |
+| `origin`, `target` | departure and arrival body (IDs above) | text |
+| `window` | launch window, two calendar years (`2041-2042`) | text |
+| `sequence` | bodies in order, origin first (`earth-mars-ceres`) | text |
+| `flybys` | number of flybys | 0–2 |
+| `arrival` | `capture` or `aero` (aerocapture, Earth and Mars only) | text |
+| `dv_kms` | total speed change: departure burn from the parking orbit, deep-space manoeuvres, arrival | km/s, float32 |
+| `launch`, `arrival_date` | launch and arrival date, TDB | date |
+| `flight_days` | flight time | days, float32 |
+| `encounters_mjd2000` | dates of launch, each flyby and arrival | days since 2000-01-01 0h TDB, list |
+| `vinf_departure_kms`, `vinf_arrival_kms` | excess speed at departure and arrival | km/s, float32 |
+| `departure_burn_kms`, `dsm_kms` | the departure burn and the sum of deep-space manoeuvres | km/s, float32 |
+| `starts_dv_kms` | best cost of each independent start of the optimiser | km/s, list |
+| `decision_vector` | the optimiser's full solution (pykep MGA-1DSM encoding), enough to redraw the trajectory | list |
+| `feasible`, `source_file` | below the search's 999 km/s ceiling (all records); the result file the record came from | bool, text |
+
+**File** `flyby/verification.parquet`: 34 windows that came out dearer than the earlier searches, run a second time with
+other seeds, each sequence with the first and the second run's cost (`dv_first_kms`, `dv_second_kms`; 275 rows).
+
+### C. Low-thrust legs (new in 0.2)
+
+**Instances.** The heliocentric leg between the 12 bodies of the first atlas (Earth, Venus, Mercury, Mars, Ceres, Vesta,
+Psyche, Eros, Bennu, Ryugu, Jupiter, Saturn; 132 routes), from escape at the origin to arrival with zero excess speed, per
+launch window (36, as in part B) and for four reference ships that differ only in their initial acceleration (0.05, 0.1, 0.2
+and 0.4 mm/s², exhaust speed 2,500 s): 19,008 legs, 11,022 feasible. For a given acceleration and exhaust speed the
+trajectory and the propellant share do not depend on the ship's mass, so a user scales the legs to any electric ship and adds
+the planet ends (`engine/lt_atlas.py`, scenario `edges`).
+
+**File** `lowthrust/legs.parquet`: `origin`, `target`, `window`, `accel_mm_s2`, `isp_s`, `feasible`, `departure` (date),
+`depart_mjd2000`, `days` (flight time), `dv_equivalent_kms` (the speed change an impulsive ship of the same exhaust speed
+would need for the same propellant), `propellant_share` (of the initial mass), `max_throttle`, `check_km` (miss distance of an
+independent propagation of the thrust profile), `found_by` and `error`. `lowthrust/atlas_summary.json` holds the earlier
+scenario with full spirals from and into 300 km parking orbits.
+
+### D. Catalogue screening (new in 0.2)
+
+**Instances.** Every bound object of the JPL Small-Body Database (1,580,428 screened, fetched 2026-10-31) against three hubs,
+Earth, Mars and Ceres, in both directions: the cheapest single-revolution transfer from 2026-11-01 to 2100 over 20 flight
+times (0.3 to 2.5 Hohmann times, at least 30 days, at most 30 years), with the hub's parking-orbit end state and a rendezvous
+at the object (`engine/screen.py`). 9,471,900 records for 1,578,679 objects; objects whose shortest flight time exceeds 30
+years have no record.
+
+**File** `screening/best.parquet`, one row per object, hub and direction: `spkid`, `name`, `kind` (JPL: `an` numbered
+asteroid, `au` unnumbered, `cn`/`cu` comets), `orbit_class`, `neo`, `pha`, `H`, `diameter_km` (where JPL lists one), `a_au`,
+`e`, `i_deg`, `hub`, `direction` (`from_hub`, `to_hub`), `cost_kms`, `departure`, `flight_days`, `vinf_departure_kms`,
+`vinf_arrival_kms`. **Archive** `screening/by_year_units.tar`: the 791 work-unit files with the cheapest cost per calendar
+year of departure, 2026–2100 (`year_min`, objects × hubs × directions × years), and `meta.json`.
+
+### E. Spacecraft in flight (new in 0.2)
+
+`missions/missions_registry.json`: 18 spacecraft with their agencies, purpose, status and events (launch, flybys, arrivals),
+each fact with its source. `missions/missions_tracks.json`: the heliocentric positions of 17 of them from JPL Horizons
+(ecliptic J2000, AU; daily, every ten days for flights over 30 years), fetched 2026-12-12; Horizons holds no track for
+Tianwen-2. One registry entry, the Tesla Roadster
+launched on the first Falcon Heavy, serves the map's hidden view.
+
+
 ## How solmaps computed the data
+
+### A. Daily transfers
 
 - **Positions.** Planets and Pluto: JPL DE440 through pykep until 2149, JPL Horizons barycentre states (DE441) afterwards
   (`flyby/bodies.py`). Small bodies: daily JPL Horizons state vectors 2026–2205, fetched on 2026-10-31
@@ -88,7 +162,42 @@ stored set need not contain the best option for a different end state.
 - **Environment.** Pinned container (`env/Dockerfile`: pykep 3.0.0, numpy 2.5.4, Python 3.14). Commits of
   github.com/bhanneke/solmaps: first run `adfd502`, repair `628eba2`, last stage `0455ea4`.
 
+
+### B. Flyby routes
+
+- **Model.** Each route is a sequence of conic arcs around the Sun linked at the flyby planets, with one deep-space manoeuvre
+  per leg (pykep MGA-1DSM): departure excess speed 0.5 to 12 km/s, leg flight times up to 2.5 Hohmann times. Planets come from DE440, small bodies from the Horizons states of part A (`flyby/bodies.py`).
+- **Sequences.** All orders of up to two flybys of Venus, Earth, Mars and Jupiter, at most one resonant return and no loops,
+  kept when a Tisserand-style energy screen puts them within 2 km/s of the direct route, plus the hand-made lists of the two
+  earlier searches; at most eight per route (`sequences`).
+- **Optimiser.** Per problem a population search (self-adaptive differential evolution) on eight islands connected in a ring,
+  then monotonic basin hopping with compass search on the five best routes of each island (pygmo). Three independent starts per
+  problem, twelve for two-flyby sequences; the record keeps the best and lists all starts (`solve`).
+- **Ends.** Departure from the parking orbit of part A; arrival as in part A, or by aerocapture at Earth and Mars: the ship
+  brakes in the atmosphere when its arrival excess speed stays within 6 km/s (Earth) or 7 km/s (Mars) and then raises its
+  periapsis with 0.1 km/s; above the limit it first brakes the excess. These limits are solmaps assumptions.
+- **Run.** On two machines, 2026-11 to 2026-12, with the commits of github.com/bhanneke/solmaps (`flyby/run_more_mini.sh`,
+  `flyby/run_macbook_nights.sh`).
+
+### C. Low-thrust legs
+
+The leg from escape to arrival with zero excess speed. A Sims-Flanagan model (pykep) finds the route from several random
+starts; its throttle profile seeds a zero-order-hold model, with thrust constant within each segment and the falling mass
+integrated (heyoka), which SLSQP solves for the largest arrival mass; an independent propagation checks the result
+(`check_km`). Flight times from 0.5 to 4 Hohmann times, at most 4,000 days (`engine/lowthrust.py`). The four accelerations run in
+ascending order; each stronger ship also starts from the weaker ship's feasible leg, since a stronger engine can fly it with
+lower throttle (`engine/lt_atlas.py`).
+
+### D. Catalogue screening
+
+Objects move by two-body propagation of their SBDB elements (osculating at the catalogue epoch), hubs come from DE440 and
+Horizons. For every day and the 20 flight times the screening solves Lambert's problem (single revolution, prograde; compiled
+kernel `engine/fortran/screen_unit`, Izzo's solver) and keeps the cheapest transfer per hub and direction overall and per
+calendar year (`engine/screen.py`).
+
 ## Quality
+
+### A. Daily transfers
 
 | Check | Result | Script |
 | --- | --- | --- |
@@ -105,7 +214,25 @@ stored set need not contain the best option for a different end state.
 | Ephemeris join: DE440 against the DE441 planet files, 2140–2149 | within 5.1 m at whole days | `tests/audit_join.py` |
 | Reproducibility: all 29 routes from Mars through each stage | bit-identical (first run on two machines; repair and last stage repeated from their input) | `engine/daily.py`, `engine/repair_daily.py` |
 
+
+### B to E (new in 0.2)
+
+| Check | Result | Script |
+| --- | --- | --- |
+| Completeness of the flyby routes: every route, window, sequence and arrival variant the search defines | none missing; no duplicate keys | release audit 1–2 |
+| Consistency: positive finite cost, launch inside its window, arrival = launch + flight time, flybys in order | no violation; costs 0.60–46.88 km/s, median 9.35 | release audit 3 |
+| The search's direct route against the best direct transfer of part A in the same window, same flight-time bounds (31,148 route-windows) | the search is cheaper by a median 0.72 km/s (it may add a manoeuvre); dearer by more than 1 km/s on 79 route-windows of 13 routes (see Known limits) | release audit 4 |
+| Do flybys pay | the cheapest route uses a flyby in 85.6% of 31,320 route-windows (capture arrivals), saving a median 3.68 km/s over the direct route | release audit 5 |
+| Second run of 34 windows (other seeds) | cheaper on 26, dearer on 6, equal on 2; median −0.06 km/s, extremes ±1.12 km/s | release audit 6 |
+| 40 random records re-evaluated from their stored decision vectors with the search's own model | largest difference 0.0005 km/s | release audit 8 |
+| Low-thrust legs | 4,752 legs per acceleration; every feasible leg has a flight time, a speed change and a propellant share inside (0, 1) | release audit 7 |
+| Screening | 1,578,679 objects with records; two rows removed where the object was the hub itself (1 Ceres at the Ceres hub). Cheapest from Earth 3.25 km/s (2026 QQ8), from Mars 1.68 km/s (2022 OL70) | release audit 9 |
+
+The release audits ship as `AUDIT_v0.2.txt`.
+
 ## Known limits
+
+### A. Daily transfers
 
 - **Two-body arcs.** Each transfer is a Keplerian arc around the Sun, and the planets pull on a real ship. Six sampled arcs,
   integrated with the Sun and eight planets and no corrections, miss the target by 0.03–0.72 AU and arrive with a velocity
@@ -131,11 +258,31 @@ stored set need not contain the best option for a different end state.
   up to 20 km mid-day, Venus's by up to 180 m.
 - **Small-body orbits.** The data takes each Horizons solution as given. These solutions carry their own uncertainty, which grows
   over the century for near-Earth asteroids with close encounters; the data does not propagate it.
-- **Impulsive burns, no gravity assists.** Flyby routes and low-thrust transfers form separate solmaps datasets.
+- **Impulsive burns, no gravity assists** in part A; parts B and C hold flyby routes and low-thrust legs.
 - **Prograde transfers only.** Retrograde transfers are always far more expensive between these bodies.
 - **Choice of solution.** For each flight time the data keeps the solution with the lowest cost as defined above. Mission-design
   tools often keep the lowest launch energy instead (JPL's maps do).
 - **Moons and L1** take their planet's options; the cheapest option for a moon can differ from the cheapest for its planet.
+
+
+### B to E
+
+- **One search run per window.** The flyby search is not exactly repeatable: its islands exchange candidates as each finishes a
+  round, so the same seeds can end at different solutions. Release 0.2 holds one run per window. A second and third run of
+  every window are under way; release 0.3 will publish the best of three and the spread between runs. The 34 verification
+  windows were chosen because they came out dearer than earlier searches, so their result overstates the typical gain.
+- **Departure speed cap.** The search allows departure excess speeds up to 12 km/s. Routes that need a faster departure (from
+  Mercury and Venus to the outer planets and the Trojans) replace the missing speed with a dearer manoeuvre: on 79
+  route-windows of 13 routes the search's direct route costs more than 1 km/s above part A's best direct transfer (Venus to
+  Neptune about 3.1 km/s in every window). For those routes part A gives the cheaper direct option.
+- **Aerocapture limits** (6 km/s at Earth, 7 km/s at Mars, 0.1 km/s trim) are solmaps assumptions, not results of entry studies.
+- **Two-body arcs between flybys** carry the same limits as part A; flybys are patched conics without the planet's own pull
+  during the pass.
+- **Low-thrust legs** cover the heliocentric part only, for idealised ships of constant exhaust speed; planet ends, power that
+  falls with distance from the Sun and coast constraints are left to the user.
+- **The screening ranks objects.** Two-body propagation of osculating elements drifts over decades and ignores encounters; it
+  finds candidates, and part A or a full search gives numbers for planning. Single-revolution transfers only.
+- **Spacecraft tracks** show Horizons' solution on the fetch date; planned events can change.
 
 ## Uses
 
@@ -144,9 +291,9 @@ teaching. Not intended: mission design without higher-fidelity tools (for exampl
 
 ## Distribution and licence
 
-Zenodo ([10.5281/zenodo.24030357](https://doi.org/10.5281/zenodo.24030357)) and Hugging Face (`Deep-Space-Strategy/solmaps-transfers`). Data under CC BY 4.0 and code under MIT
+Zenodo (release 0.2: [10.5281/zenodo.25130062](https://doi.org/10.5281/zenodo.25130062); 0.1: [10.5281/zenodo.24030357](https://doi.org/10.5281/zenodo.24030357)) and Hugging Face (`Deep-Space-Strategy/solmaps-transfers`). Data under CC BY 4.0 and code under MIT
 (`LICENSE-DATA.md`, `LICENSE`). JPL ephemerides and small-body data keep NASA/JPL's terms; the release archives the exact
-ephemeris files it used (211 MB). Please cite as: Björn Hanneke, solmaps transfer data v0.1 (2026), Zenodo, https://doi.org/10.5281/zenodo.24030357.
+ephemeris files it used (211 MB). Please cite as: Björn Hanneke, solmaps transfer data v0.2 (2026), Zenodo, https://doi.org/10.5281/zenodo.25130062.
 
 ## Maintenance
 
@@ -160,3 +307,5 @@ bodies and correct errors; each version keeps its own DOI.
 - JPL Horizons system and JPL Small-Body Database, NASA/JPL Solar System Dynamics (ssd.jpl.nasa.gov).
 - Izzo, D. (2015). Revisiting Lambert's problem. Celestial Mechanics and Dynamical Astronomy, 121, 1–15 (pykep's solver).
 - ESA pykep, version 3.0.0 (github.com/esa/pykep).
+- Biscani, F., & Izzo, D. (2020). A parallel global multiobjective framework for optimization: pagmo. Journal of Open
+  Source Software, 5(53), 2338 (pygmo, the flyby optimiser).

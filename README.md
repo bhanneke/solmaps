@@ -10,8 +10,8 @@ Maps and documentation: https://solmaps.deepspacestrategy.org/ · computation st
 
 - Daily transfer alternatives between 30 bodies (planets, Pluto, 18 asteroids including near-Earth asteroids and Jupiter
   Trojans), every day from November 2026 to 2100, flights up to 100 years: up to 18.8 billion Lambert problems. Nine
-  moons and Earth–Moon L1 share their planet's legs; 40 places in all. Released as open data (Zenodo,
-  [10.5281/zenodo.24030357](https://doi.org/10.5281/zenodo.24030357)).
+  moons and Earth–Moon L1 share their planet's legs; 40 places in all. Released as open data (Zenodo, release 0.2
+  [10.5281/zenodo.25130062](https://doi.org/10.5281/zenodo.25130062); release 0.1 [10.5281/zenodo.24030357](https://doi.org/10.5281/zenodo.24030357)).
 - A mission planner in solmaps: ships, stops, cargo, refuelling and return, with the mass carried through every
   burn; its leg files live on Hugging Face (`planner/v0.1`, built by `python -m engine.daily planner`).
 - Flyby (slingshot) routes with an evolutionary optimiser, Earth–Mars cyclers, low-thrust transfers with an
@@ -65,8 +65,11 @@ derives the files the pages use from it.
 ## Citing
 
 Zenodo archives every release with a DOI; `CITATION.cff` gives the citation.
-The transfer data v0.1 (235.7 million options between 30 bodies, 2026–2100) lives on Zenodo,
-[10.5281/zenodo.24030357](https://doi.org/10.5281/zenodo.24030357), and on Hugging Face,
+The transfer data v0.2 lives on Zenodo, [10.5281/zenodo.25130062](https://doi.org/10.5281/zenodo.25130062), and on Hugging Face,
+with tags per release (v0.1: [10.5281/zenodo.24030357](https://doi.org/10.5281/zenodo.24030357)). Release 0.2 keeps the 235.7 million daily
+options between 30 bodies (2026–2100) of 0.1 and adds flyby routes with one and two gravity assists for all 870 routes, a
+low-thrust atlas, a screening of 1.58 million asteroids and comets against Earth, Mars and Ceres, and the tracks of 17
+spacecraft in flight. Hugging Face:
 [Deep-Space-Strategy/solmaps-transfers](https://huggingface.co/datasets/Deep-Space-Strategy/solmaps-transfers); `docs/DATASHEET.md` documents it.
 
 ## Licence
