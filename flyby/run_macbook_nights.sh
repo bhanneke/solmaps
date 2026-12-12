@@ -109,7 +109,10 @@ for phase in run_more_mini.sh run_reruns_mini.sh; do
     res=$(result_file "$cmd" "$rr")
     [ -n "$DRY" ] && { echo "would start $name (FLYBY_RERUN=${rr:-none}) -> $res"; exit 0; }   # DRY=1: show the choice only
     cpus
-    if docker run -d --name $C --label job=$name --label result=$res --cpus $CPUS_N --memory=6g -e SOLMAPS_POOL=$POOL ${rr:+-e FLYBY_RERUN=$rr} \
+    # two separate words: zsh does not split ${rr:+-e FLYBY_RERUN=$rr}, so docker got " FLYBY_RERUN=2" with a leading space,
+    # the search ignored it and ran first runs (2026-12-11/12: 11 "verification runs" ended in minutes, nothing computed)
+    rrenv=(); [ -n "$rr" ] && rrenv=(-e "FLYBY_RERUN=$rr")
+    if docker run -d --name $C --label job=$name --label result=$res --cpus $CPUS_N --memory=6g -e SOLMAPS_POOL=$POOL "${rrenv[@]}" \
          -v "$RUN":/work -w /work solmaps-env:3 sh -c "${cmd} >> flyby/n_$name.log 2>&1" > /dev/null; then
       log "start $name ($MODE_TXT)"; caffeinate -i -t 180 < /dev/null > /dev/null 2>&1 &!
     else log "could not start $name"; fi
