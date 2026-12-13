@@ -20,6 +20,7 @@ ATLAS = bodies.load_atlas()
 FIT_LIB = os.environ.get('FLYBY_FIT_LIB', '/work/engine/fortran/flyby_fit.so')        # make fortran
 TABLES = os.environ.get('FLYBY_TABLES', '/work/data/flyby_tables')                    # flyby/make_tables.py
 OUT_OF_RANGE = 999.0
+VINF_MAX = 12.0          # km/s, departure excess speed cap; a 10th argument raises it for single routes (v0.3, 2026-12-13)
 MU_SUN_KM = 1.32712440018e11
 AU_KM = 149597870.7
 FLYBY_BODIES = ['venus', 'earth', 'mars', 'jupiter']
@@ -113,7 +114,7 @@ class Route:
     def __init__(self, seq, t0, arrival):
         self.seq, self.origin, self.target, self.arrival = seq, seq[0], seq[-1], arrival
         base = dict(seq=[bodies.body(n, ATLAS) for n in seq], t0=t0, tof=[leg_bounds(a, b) for a, b in zip(seq, seq[1:])],
-                    vinf=[0.5, 12.0], add_vinf_dep=False, tof_encoding='direct')
+                    vinf=[0.5, VINF_MAX], add_vinf_dep=False, tof_encoding='direct')
         self.with_arr = pk.trajopt.mga_1dsm(add_vinf_arr=True, **base)          # DSMs + arrival excess speed
         self.no_arr = pk.trajopt.mga_1dsm(add_vinf_arr=False, **base)           # DSMs only
         self.fast = None
@@ -223,9 +224,11 @@ def main():
     first, last = int(sys.argv[3]), int(sys.argv[4])
     budget = dict(islands=int(sys.argv[5]), gens=int(sys.argv[6]), pop=int(sys.argv[7]), evolves=int(sys.argv[8]))
     starts = int(sys.argv[9]) if len(sys.argv) > 9 else 3
+    global VINF_MAX
+    if len(sys.argv) > 10: VINF_MAX = float(sys.argv[10])     # own result file (_vinfN), the default runs stay unchanged
     width, out = 2, []
     rerun = int(os.environ.get('FLYBY_RERUN', '0'))         # an independent second run: other seeds, its own file (verification)
-    tag = f'{origin}_{"_".join(targets)}_{first}_{last}' + (f'_rerun{rerun}' if rerun else '')
+    tag = f'{origin}_{"_".join(targets)}_{first}_{last}' + (f'_rerun{rerun}' if rerun else '') + (f'_vinf{VINF_MAX:g}' if VINF_MAX != 12.0 else '')
     path = f'/work/flyby/routes3_{tag}.json'
     if os.path.exists(path):                      # resume an interrupted run
         out = json.load(open(path))

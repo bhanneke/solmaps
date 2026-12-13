@@ -92,13 +92,14 @@ fi
 # no run: start the next job, last first. Phase 1 is the first run of every origin (run_more_mini.sh); once the laptop meets
 # the compute host there, it takes phase 2, the verification runs (run_reruns_mini.sh, FLYBY_RERUN=1/2 from the _r1/_r2
 # suffix), again from the end of the list, until the two meet a second time. Same rules: home, mains power, use-aware cores.
-result_file() {   # the exact result file of a routes3 command: routes3_<origin>_<targets>_<first>_<last>[_rerunN].json
-  local a=(${=1#*routes3.py }); local r=$2
-  echo "routes3_${a[1]}_${a[2]//,/_}_${a[3]}_${a[4]}${r:+_rerun$r}.json"
+result_file() {   # the exact result file of a routes3 command: routes3_<origin>_<targets>_<first>_<last>[_rerunN][_vinfV].json
+  local a=(${=1#*routes3.py }); local r=$2; local v=""
+  [[ -n ${a[10]} && ${a[10]} != 12 ]] && v="_vinf${a[10]}"          # a 10th argument raises the departure-speed cap
+  echo "routes3_${a[1]}_${a[2]//,/_}_${a[3]}_${a[4]}${r:+_rerun$r}${v}.json"
 }
-for phase in run_more_mini.sh run_reruns_mini.sh; do
+for phase in run_more_mini.sh run_vinfcap.sh run_reruns_mini.sh; do   # the cap search first: three small jobs (2026-12-13)
   [ -f flyby/$phase ] || continue
-  jobs=("${(@f)$(grep -E '^run (other_|returns_|earth_|mars_|saturn_)' flyby/$phase | sed 's/^run //' | tail -r)}")
+  jobs=("${(@f)$(grep -E '^run (other_|returns_|earth_|mars_|saturn_|vinf20_)' flyby/$phase | sed 's/^run //' | tail -r)}")
   for line in $jobs; do
     name=${line%% *}; cmd=${line#* }
     [[ $phase == run_more_mini.sh && $name != other_* ]] && continue
