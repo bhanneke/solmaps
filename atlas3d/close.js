@@ -19,32 +19,89 @@ function caRing(r, color) {                          // a flat marker ring in th
   const m = new THREE.Mesh(new THREE.RingGeometry(r * 0.82, r, 40), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, side: THREE.DoubleSide }));
   m.userData.ring = r; return m;
 }
+let CA_GLOW = null;
+function caGlow(color, opacity = 1) {                // a soft round sprite: bodies and objects stay visible against the black
+  if (!CA_GLOW) {
+    const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+    const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.25, 'rgba(255,255,255,0.85)'); r.addColorStop(0.5, 'rgba(255,255,255,0.25)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = r; g.fillRect(0, 0, 64, 64); CA_GLOW = new THREE.CanvasTexture(c);
+  }
+  return new THREE.Sprite(new THREE.SpriteMaterial({ map: CA_GLOW, color, transparent: true, opacity, depthWrite: false }));
+}
+function caSunLon(ms) {                              // the Sun's ecliptic longitude seen from Earth (low-precision formula, about 0.01°)
+  const d = ms / 86400000 + 2440587.5 - 2451545.0, g = (357.529 + 0.98560028 * d) * Math.PI / 180;
+  return ((280.459 + 0.98564736 * d) + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * Math.PI / 180;
+}
+const caDir = lon => new THREE.Vector3(Math.cos(lon), 0, -Math.sin(lon));   // ecliptic direction in scene axes (see caV)
+function caTag(text, cls) { const el = document.createElement('span'); el.className = 'calab' + (cls ? ' ' + cls : ''); el.textContent = text; el.hidden = true; document.querySelector('.castage').appendChild(el); return el; }
 function caBuild() {
   const cv = $('caCanvas');
   CA.r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
   CA.r.setPixelRatio(Math.min(2, devicePixelRatio));
   CA.scene = new THREE.Scene();
-  CA.cam = new THREE.PerspectiveCamera(45, 1, 0.001, 500); CA.cam.position.set(0, 9, 14);
+  CA.cam = new THREE.PerspectiveCamera(45, 1, 0.001, 500); CA.cam.position.set(0, 17, 27);
   CA.ctl = new THREE.OrbitControls(CA.cam, cv); CA.ctl.enableDamping = true; CA.ctl.minDistance = 0.05; CA.ctl.maxDistance = 120;
   CA.scene.add(new THREE.AmbientLight(0xffffff, 0.8));
   const earth = new THREE.Mesh(new THREE.SphereGeometry(6371 / 384400, 24, 16), new THREE.MeshBasicMaterial({ color: 0x5aa0ff }));
-  CA.earthRing = caRing(0.12, 0x5aa0ff); CA.scene.add(earth, CA.earthRing);
+  CA.earthRing = caRing(0.12, 0x5aa0ff); CA.earthRing.visible = false; CA.scene.add(earth, CA.earthRing);
+  CA.earthGlow = caGlow(0x5aa0ff); CA.scene.add(CA.earthGlow);
+  { const n = 1800, a = new Float32Array(n * 3);      // a fixed starfield far outside the scene
+    for (let i = 0; i < n; i++) { const u = Math.random() * 2 - 1, f = Math.random() * 2 * Math.PI, r = 420, q = Math.sqrt(1 - u * u);
+      a[i * 3] = r * q * Math.cos(f); a[i * 3 + 1] = r * u; a[i * 3 + 2] = r * q * Math.sin(f); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3));
+    CA.scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0x9aa6c0, size: 1.1, sizeAttenuation: false, transparent: true, opacity: 0.7 }))); }
+  CA.tags = [];
+  for (const r of [5, 10, 20]) {                     // distance rings in the plane of Earth's orbit
+    const pts = []; for (let i = 0; i <= 128; i++) { const f = i / 128 * 2 * Math.PI; pts.push(new THREE.Vector3(r * Math.cos(f), 0, r * Math.sin(f))); }
+    CA.scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x51607a, transparent: true, opacity: 0.35 })));
+    CA.tags.push({ el: caTag(`${r} LD`, 'ring'), at: () => new THREE.Vector3(r * Math.SQRT1_2, 0, r * Math.SQRT1_2) });
+  }
+  CA.path = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-24, 0, 0), new THREE.Vector3(24, 0, 0)]),
+                           new THREE.LineDashedMaterial({ color: 0x5aa0ff, dashSize: 0.6, gapSize: 0.4, transparent: true, opacity: 0.7 }));
+  CA.path.computeLineDistances(); CA.scene.add(CA.path);
+  CA.arrow = new THREE.Mesh(new THREE.ConeGeometry(0.35, 1.1, 16), new THREE.MeshBasicMaterial({ color: 0x5aa0ff })); CA.scene.add(CA.arrow);
+  CA.sun = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(24, 0, 0)]),
+                          new THREE.LineBasicMaterial({ color: 0xffc94d, transparent: true, opacity: 0.55 })); CA.scene.add(CA.sun);
+  CA.sunGlow = caGlow(0xffc94d, 0.9); CA.scene.add(CA.sunGlow);
+  CA.tags.push({ el: caTag("Earth's path", 'earth'), at: () => CA.arrow.position });
+  CA.tags.push({ el: caTag('toward the Sun', 'sun'), at: () => CA.sunGlow.position });
+  CA.cp = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffffff })); CA.cp.visible = false; CA.scene.add(CA.cp);
+  CA.cpTag = caTag('', 'cp'); CA.hoverTag = caTag('', 'hover');
   const D = CA.data, mp = D.moon.path;
   const moonLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(mp.map(caV)), new THREE.LineBasicMaterial({ color: 0x8d99b0, transparent: true, opacity: 0.45 }));
   CA.moon = new THREE.Mesh(new THREE.SphereGeometry(1737 / 384400, 16, 12), new THREE.MeshBasicMaterial({ color: 0xd8d8d8 }));
-  CA.moonRing = caRing(0.08, 0xd8d8d8); CA.scene.add(moonLine, CA.moon, CA.moonRing);
+  CA.moonRing = caRing(0.08, 0xd8d8d8); CA.moonRing.visible = false; CA.moonGlow = caGlow(0xd8d8d8, 0.8); CA.scene.add(moonLine, CA.moon, CA.moonRing, CA.moonGlow);
   for (const o of D.objects) {
     const col = caColor(o.dist_ld);
-    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(o.path.map(caV)), new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.35 }));
-    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 8), new THREE.MeshBasicMaterial({ color: col }));
+    const pts = o.path.map(caV);
+    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.16 }));
+    const trail = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.75 }));
+    const dot = caGlow(col);
     o.name = o.name.replace(/^\((.*)\)$/, '$1');
-    CA.scene.add(line, dot); CA.items.push({ o, line, dot });
+    o.cp = pts.reduce((a, b) => b.length() < a.length() ? b : a);
+    CA.scene.add(line, trail, dot); CA.items.push({ o, line, trail, dot });
   }
   addEventListener('resize', caSize); caSize();
 }
 function caSize() {
   if (!CA.r) return; const cv = $('caCanvas'), w = cv.clientWidth, h = cv.clientHeight;
   CA.r.setSize(w, h, false); CA.cam.aspect = w / Math.max(1, h); CA.cam.updateProjectionMatrix();
+}
+function caPlace(el, v) {                           // a label element at the screen position of v
+  if (!v) { el.hidden = true; return; }
+  const p = v.clone().project(CA.cam), cv = $('caCanvas');
+  if (p.z > 1) { el.hidden = true; return; }
+  el.hidden = false; el.style.left = ((p.x + 1) / 2 * cv.clientWidth + 8) + 'px'; el.style.top = ((1 - p.y) / 2 * cv.clientHeight - 8) + 'px';
+}
+function caNear(ev, px) {                            // the object dot nearest to the pointer, within px pixels
+  const cv = $('caCanvas'), b = cv.getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top; let best = null, bd = px;
+  for (const it of CA.items) {
+    if (!it.dot.visible) continue;
+    const p = it.dot.position.clone().project(CA.cam); if (p.z > 1) continue;
+    const d = Math.hypot((p.x + 1) / 2 * b.width - x, (1 - p.y) / 2 * b.height - y); if (d < bd) { bd = d; best = it; }
+  }
+  return best;
 }
 function caLabel(id, v) {                            // an HTML label at the screen position of v
   const el = $(id); if (!v) { el.hidden = true; return; }
@@ -61,19 +118,33 @@ function caFrame(now) {
   $('caTime').textContent = caFmt(CA.t);
   $('caSlider').value = Math.round((CA.t - w0) / CA_H);
   const m = caAt(CA.data.moon.start, CA.data.moon.step_h, CA.data.moon.path, CA.t);
-  CA.moon.visible = CA.moonRing.visible = !!m; if (m) { CA.moon.position.copy(m); CA.moonRing.position.copy(m); }
-  const scale = CA.cam.position.length() / 14;       // dots and rings keep their screen size as the camera zooms
+  CA.moon.visible = CA.moonGlow.visible = !!m; if (m) { CA.moon.position.copy(m); CA.moonGlow.position.copy(m); }
+  const scale = CA.cam.position.distanceTo(CA.ctl.target) / 14;   // dots and glows keep their screen size as the camera zooms
+  const lon = caSunLon(CA.t), sun = caDir(lon), mov = caDir(lon - Math.PI / 2);   // Earth moves 90° behind the Sun's direction
+  CA.sun.geometry.attributes.position.setXYZ(1, sun.x * 17, 0, sun.z * 17); CA.sun.geometry.attributes.position.needsUpdate = true;
+  CA.sunGlow.position.copy(sun).multiplyScalar(17); CA.sunGlow.scale.setScalar(scale * 1.4);
+  CA.path.rotation.y = Math.atan2(-mov.z, mov.x);
+  CA.arrow.position.copy(mov).multiplyScalar(14); CA.arrow.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), mov);
+  CA.earthGlow.scale.setScalar(scale * 0.9); CA.moonGlow.scale.setScalar(scale * 0.45);
   for (const it of CA.items) {
     const p = caAt(it.o.start, it.o.step_h, it.o.path, CA.t), hl = CA.sel === it.o.des;
     it.dot.visible = !!p; if (p) it.dot.position.copy(p);
-    it.dot.scale.setScalar(scale * (hl ? 1.8 : 1));
-    it.line.material.opacity = CA.sel ? (hl ? 0.95 : 0.1) : 0.35;
+    it.dot.scale.setScalar(scale * (hl ? 0.75 : 0.42));
+    const k = Math.floor((CA.t - caMs(it.o.start)) / (it.o.step_h * CA_H)) + 1;   // the part of the path already flown
+    const k0 = Math.max(0, k - Math.round(48 / it.o.step_h)), k1 = Math.max(0, Math.min(it.o.path.length, k));   // a two-day tail
+    it.trail.geometry.setDrawRange(k0, Math.max(0, k1 - k0));
+    it.line.material.opacity = CA.sel ? (hl ? 0.6 : 0.04) : 0.1;
+    it.trail.material.opacity = CA.sel ? (hl ? 1 : 0.15) : 0.75;
   }
   for (const r of [CA.earthRing, CA.moonRing]) { r.scale.setScalar(scale); r.quaternion.copy(CA.cam.quaternion); }
   CA.ctl.update(); CA.r.render(CA.scene, CA.cam);
   const s = CA.items.find(i => i.o.des === CA.sel);
   caLabel('caLabSel', s && s.dot.visible ? s.dot.position : null); if (s) $('caLabSel').textContent = s.o.name;
   caLabel('caLabMoon', m); caLabel('caLabEarth', new THREE.Vector3());
+  for (const t of CA.tags) caPlace(t.el, t.at());
+  CA.cp.visible = !!s; if (s) { CA.cp.position.copy(s.o.cp); CA.cp.scale.setScalar(scale); CA.cpTag.textContent = `closest: ${s.o.dist_ld.toFixed(2)} LD, ${s.o.closest.slice(0, 10)}`; }
+  caPlace(CA.cpTag, s ? s.o.cp : null);
+  const h = CA.hover && CA.items.find(i => i.o.des === CA.hover && i.dot.visible); caPlace(CA.hoverTag, h && h.o.des !== CA.sel ? h.dot.position : null);
 }
 function caList() {
   const D = CA.data, now = Date.now();
@@ -95,7 +166,7 @@ function caPick(des) {
     (${Math.round(o.dist_ld * 384400).toLocaleString('en')} km), ${o.v_rel.toFixed(1)} km/s relative to Earth. Size from its brightness: ${o.size_m ? `${o.size_m[0]}–${o.size_m[1]} m` : 'unknown'}.
     To reach it from Earth orbit: about ${o.reach_dv.toFixed(1)} km/s (for comparison: the departure burn from the same orbit out to the Moon's distance is about 3.1 km/s). <a href="https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=${encodeURIComponent(o.des)}" target="_blank" rel="noopener">JPL data</a>` : CA_INTRO;
 }
-const CA_INTRO = 'Pick an object in the list to follow its pass. Colours run from gold (closest) to red (farthest); the grey ring is the Moon\'s orbit.';
+const CA_INTRO = 'Click an object in the figure or in the list to follow its pass. Colours run from gold (closest) to red (farthest); each dot trails the last two days of its path. The grey ring is the Moon\'s orbit, the dashed blue line Earth\'s path around the Sun, the yellow line points to the Sun.';
 async function caOpen(on) {
   CA.on = on; $('btnClose').setAttribute('aria-pressed', on); $('caView').hidden = !on;
   if (!on) return;
@@ -109,10 +180,22 @@ async function caOpen(on) {
     $('caSlider').max = Math.round((w1 - w0) / CA_H); CA.t = Math.min(Math.max(Date.now(), w0), w1);
     $('caMeta').textContent = `${CA.data.objects.length} objects within ${CA.data.max_au} AU (${Math.round(CA.data.max_au * 149597870.7 / 384400)} lunar distances) of Earth, ${CA.data.window[0].slice(0, 10)} to ${CA.data.window[1].slice(0, 10)}. Source: ${CA.data.source}, fetched ${CA.data.fetched}.`;
     caBuild(); caList(); $('caInfo').textContent = CA_INTRO;
+    { const sun = caDir(caSunLon(CA.t)); CA.cam.position.set(-sun.x * 26, 15, -sun.z * 26); }   // from the night side: the Sun lies beyond Earth
   }
   caSize(); CA.last = 0; requestAnimationFrame(caFrame);
 }
 $('btnClose').addEventListener('click', () => caOpen(!CA.on));
+{ const cv = $('caCanvas'); let down = null;
+  cv.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+  cv.addEventListener('pointermove', e => { if (!CA.data) return; const it = caNear(e, 14); CA.hover = it ? it.o.des : null; cv.style.cursor = it ? 'pointer' : '';
+    if (it) CA.hoverTag.textContent = `${it.o.name} · ${it.o.dist_ld.toFixed(2)} LD on ${it.o.closest.slice(0, 10)}`; });
+  cv.addEventListener('pointerup', e => {             // a click, not a drag: pick the object under the pointer
+    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5 || !CA.data) return;
+    const it = caNear(e, e.pointerType === 'touch' ? 24 : 16); if (!it) return;
+    if (CA.sel !== it.o.des) caPick(it.o.des);
+    const row = $('caList').querySelector(`[data-ca="${CSS.escape(it.o.des)}"]`);
+    if (row && innerWidth > 760) row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }); }
 for (const id of ['btnAtlas', 'btnNet', 'btnNet3', 'btnTable', 'btnTrade', 'btnMission']) $(id).addEventListener('click', () => { if (CA.on) caOpen(false); });
 $('caList').addEventListener('click', e => { const r = e.target.closest('[data-ca]'); if (r) caPick(r.dataset.ca); });
 $('caPlay').addEventListener('click', () => { CA.playing = !CA.playing; $('caPlay').textContent = CA.playing ? 'Pause' : 'Play'; });
