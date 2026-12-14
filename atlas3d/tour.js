@@ -11,7 +11,7 @@ function tourClean() {                                   // back to the plain at
   if (state.net3d) $('btnNet3').click();
   if (state.mView) $('btnMission').click();
   if (state.live) liveSet(false);
-  controls.autoRotate = false; state.hl = null; state.routeOther = ''; state.routeFrom = ''; routeKey = ''; updateRoutes();
+  controls.autoRotate = false; state.hl = null; state.shown = null; state.routeOther = ''; state.routeFrom = ''; routeKey = ''; updateRoutes();
 }
 const TOUR_STEPS = [
   { title: 'The solar system as a network', text: 'solmaps shows what it costs to travel between 30 planets and asteroids, for every day until 2100. The planets keep moving, so the price of a trip changes every day.',

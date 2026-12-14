@@ -270,6 +270,7 @@ Every command runs in the solmaps-env container from `/work` (`make` targets wra
 | `python -m engine.daily planner` | the mission planner's leg files (`network/planner/`, on Hugging Face as `planner/v0.1`) |
 | `python -m engine.export_parquet OUT [origin ...]` | the Parquet files of the data release, checked value by value against the npz |
 | `python -m engine.screen <workers> <first> <last>` | the catalogue screening: every object of the JPL Small-Body Database against Earth, Mars and Ceres (`data/screen_daily/`) |
+| `python -m engine.finder_files` | the files of the 3D map's asteroid and comet search (`network/api/v1/objects/`, on Hugging Face as `api/v1/objects`): a name index split by prefix and per-object records with orbital elements and the screening's cheapest transfers |
 | `python -m engine.lt_atlas [edges\|spirals] [procs]` | the low-thrust atlas, edges scenario by default |
 
 ## Live missions

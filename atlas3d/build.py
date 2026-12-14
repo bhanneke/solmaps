@@ -47,6 +47,7 @@ html = html.replace('/*MISSION_DATA*/', j(mission)).replace('/*MISSION_JS*/', (h
 live = json.load(open(here / 'missions_registry.json')) if (here / 'missions_registry.json').exists() else {'missions': []}
 html = html.replace('/*LIVE_DATA*/', j(live)).replace('/*LIVE_JS*/', (here / 'live.js').read_text())
 html = html.replace('/*TOUR_JS*/', (here / 'tour.js').read_text())
-html = html.replace('/*CLOSE_JS*/', (here / 'close.js').read_text())   # close approaches; data loaded at runtime   # the guided tour on the first visit
+html = html.replace('/*CLOSE_JS*/', (here / 'close.js').read_text())   # close approaches; data loaded at runtime
+html = html.replace('/*FINDER_JS*/', (here / 'finder.js').read_text())   # asteroid and comet search; files on Hugging Face   # the guided tour on the first visit
 (here / 'solar-system-3d.html').write_text(html)
 print('built', len(html), 'bytes;', len(flyby), 'flyby routes;', sum('path' in r for r in flyby), 'with sampled trajectories')
