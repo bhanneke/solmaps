@@ -134,6 +134,9 @@ figcaption{font-size:12.5px;color:var(--dim);margin:0 0 4px}.xsurf{margin-top:14
 @media (max-width:820px){#tour{bottom:calc(max(10px,env(safe-area-inset-bottom,0px)) + 58px)}#missionView .ttab thead{display:none}#missionView .ttab tr{display:block;border-bottom:1px solid var(--rule);padding:6px 0}#missionView .ttab td{display:block;border:0;padding:1px 8px;white-space:normal}#missionView .ttab td[data-l]:not(:empty)::before{content:attr(data-l) ": ";color:var(--dim)}#missionView .kpi{flex:1 1 40%}}
 .cawrap{display:grid;grid-template-columns:minmax(0,3fr) minmax(320px,2fr);gap:14px;align-items:start}.castage{position:relative;height:min(62vh,620px);background:#03050a;border:1px solid var(--rule);border-radius:8px;overflow:hidden}#caCanvas{width:100%;height:100%;display:block}.calab{position:absolute;font-size:12.5px;color:var(--dim);pointer-events:none;white-space:nowrap}.calab.sel{color:var(--sun);font-weight:600}.cabar{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.cabar input[type=range]{flex:1;min-width:120px}.caside{min-width:0}.caside #caList{max-height:52vh;overflow:auto}#caList table{width:100%;font-size:13px}#caList td,#caList th{padding:3px 6px;white-space:nowrap}#caList tr{cursor:pointer}#caList tr.sel td{color:var(--sun)}#caList tr.past td{opacity:.55}
 @media (max-width:820px){.cawrap{grid-template-columns:1fr}.castage{height:52vh}.caside #caList{max-height:none}#caView .ttab thead{display:none}#caView .ttab tr{display:block;border-bottom:1px solid var(--rule);padding:6px 0}#caView .ttab td{display:block;border:0;padding:1px 8px}#caView .ttab td[data-l]::before{content:attr(data-l) ": ";color:var(--dim)}}
+.findbox{display:block;font-size:13px;color:var(--dim)}.findbox input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:7px 9px;font-size:15px;background:var(--deck-solid);color:var(--ink);border:1px solid var(--rule);border-radius:6px}.findres{display:flex;flex-direction:column;gap:3px;margin:6px 0 10px}.findhit{text-align:left;display:flex;justify-content:space-between;gap:8px}.findhit small,.findex small{color:var(--dim);font-size:11.5px}.findex{display:flex;flex-wrap:wrap;gap:6px}.findex button{display:flex;flex-direction:column;align-items:flex-start;text-align:left}.findtab td{white-space:nowrap}
+.rsite{margin:14px 0 4px}details.caveat summary{cursor:pointer;color:var(--ink)}details.caveat p{margin:6px 0}
+.routevis{align-items:center;margin:6px 0 10px}.routevis .meta{font-size:12.5px}
 .dgrp{margin:6px 0}.dlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;margin:4px 0 0 4px;font-size:13px}.dlist label{white-space:nowrap}
 #dispPop{max-height:70vh;overflow:auto;min-width:280px}
 </style>
@@ -152,6 +155,7 @@ figcaption{font-size:12.5px;color:var(--dim);margin:0 0 4px}.xsurf{margin-top:14
   <button type="button" id="btnJourney" aria-pressed="false">Trips</button>
   <button type="button" id="btnLive" aria-pressed="false">Live missions</button>
   <button type="button" id="btnClose" aria-pressed="false" title="Asteroids passing close to Earth in the coming weeks">Close approaches</button>
+  <button type="button" id="btnFind" title="Find an asteroid or comet among 1.58 million">Find</button>
   <button type="button" id="btnTour" title="Guided tour" aria-label="Guided tour">?</button>
   <details class="menu" id="mCamera"><summary>Camera</summary><div class="pop"><div class="grp"><button type="button" id="btnTop">Top view</button><button type="button" id="btnReset">Whole system</button><button type="button" id="btnLabels" aria-pressed="true">Labels</button></div></div></details>
   <div class="grp" id="viewOpts"><details class="menu" id="mDisplay" hidden><summary>Display</summary><div class="pop" id="dispPop"></div></details><span id="n3ctl" class="grp" hidden><select id="n3Color" aria-label="Line colour in the whole-network view"><option value="imbalance">colour = go-return imbalance</option><option value="time">colour = travel time</option><option value="cost">colour = km/s</option></select></span><select id="n3Scale" aria-label="Distance scale in the network views" hidden><option value="log">log scale</option><option value="sqrt">square-root scale</option><option value="linear">linear scale</option></select><select id="nvMetric" aria-label="Distance in the network view" hidden><option value="time">distance = travel time</option><option value="fuel">distance = fuel</option></select></div>
@@ -518,8 +522,9 @@ function renderPanel() {
   const trips = state.journey && !b, tab = state.jTab || 'routes';
   $('tripTabs').hidden = !trips; $('tripCtl').hidden = !(trips && tab === 'routes');
   for (const t of $('tripTabs').children) t.setAttribute('aria-pressed', String(t.dataset.tab === tab));
-  $('panel').innerHTML = b ? (b.type === 'mission' ? liveCard(b) : dossier(b)) : trips ? (tab === 'cargo' ? cargoPanel() : tab === 'journey' ? journeyPanel() : (state.routeFrom ? routesPanel() : routesIntro())) : state.live ? liveList() : intro();
+  $('panel').innerHTML = b ? (b.type === 'mission' ? liveCard(b) : b.type === 'found' ? findCard(b) : dossier(b)) : state.find ? findPanel() : trips ? (tab === 'cargo' ? cargoPanel() : tab === 'journey' ? journeyPanel() : (state.routeFrom ? routesPanel() : routesIntro())) : state.live ? liveList() : intro();
   if (state.live || (b && b.type === 'mission')) bindLive();
+  if (state.find || (b && b.type === 'found')) bindFind();
   syncExtraOrbits(); bindRoutes();
   if (state.hlScroll && state.hl) { const el = $('panel').querySelector(`[data-hl="${state.hl}"]`); if (el) el.closest('.r').scrollIntoView({ block: 'center' }); }
   if (trips) { if (tab === 'cargo') bindCargo(); else if (tab === 'journey') bindJourney(); }
@@ -696,23 +701,24 @@ function rebuildRoutes() {
     groups.push({ best: Math.min(...rows.map(r => r.dv)), rows });
   }
   groups.sort((a, b) => a.best - b.best);
+  const vis = key => state.shown === null || state.shown === undefined || state.shown.has(key);
   for (const g of groups) for (const r of g.rows) {
     routeList.push(r);
-    if (!r.el) continue;
-    const hl = state.hl, op = hl ? (hl === r.key ? 1 : 0.15) : 0.75;
+    if (!r.el || !vis(r.key)) continue;              // routes the visitor hid are not drawn at all
+    const hl = state.hl, op = state.shown ? 0.95 : hl ? (hl === r.key ? 1 : 0.15) : 0.75;
     routeGroup.add(arcLine(r.el, r.tof, rampColor(r.dv), op));
   }
   if (!state.sling) return;
   for (const r of routeList) {
     if (!r.fly) continue;
-    r.flyPath = flybyPath(r.fly); if (!r.flyPath) continue;
-    const hl = state.hl, op = hl ? (hl === r.key + '~' ? 1 : 0.12) : 0.85;
+    r.flyPath = flybyPath(r.fly); if (!r.flyPath || !vis(r.key + '~')) continue;
+    const hl = state.hl, op = state.shown ? 0.95 : hl ? (hl === r.key + '~' ? 1 : 0.12) : 0.85;
     drawFlyby(routeGroup, r.flyPath, SLING, op);
   }
 }
 function updateRoutes() {
   routeGroup.visible = !state.ride;                       // only the ship's own path while riding
-  const key = [state.routeMode, state.routeFrom, state.routeOther, Math.max(0, kOf(state.jd)), state.H, state.hl].join('|');
+  const key = [state.routeMode, state.routeFrom, state.routeOther, Math.max(0, kOf(state.jd)), state.H, state.hl, state.shown ? [...state.shown].sort().join(',') : 'all'].join('|');
   if (key !== routeKey) { routeKey = key; rebuildRoutes(); if (!state.sel && state.routeFrom) renderPanel(); }
   for (const f of state.flights) {                       // launched flights: a ship moves along its arc while in flight
     const t = state.jd - f.jdDep;
@@ -753,23 +759,42 @@ function launch(r) {
   state.flights.push({ from: r.from, to: r.to, name: nodeName(r.to), dv: r.dv, jdDep: r.jdDep, tof: r.tof, el: r.el, line, ship, stops: [{ id: r.to, jd: r.jdDep + r.tof, fly: false }] });
   updateRoutes(); renderPanel(); return state.flights[state.flights.length - 1];
 }
+function routeVisBar() {                             // which routes the map draws: all, none, or the rows picked below
+  const keys = routeList.flatMap(r => [r.el ? r.key : null, r.fly && r.flyPath && state.sling ? r.key + '~' : null]).filter(Boolean);
+  const n = state.shown ? keys.filter(k => state.shown.has(k)).length : keys.length;
+  return `<div class="list routevis"><button type="button" data-vis="all" aria-pressed="${!state.shown}">Show all lines</button><button type="button" data-vis="none" aria-pressed="${!!state.shown && !n}">Show none</button>
+    <span class="meta">${n} of ${keys.length} on the map${state.shown ? '' : ' · "Show on map" on a row shows only that route'}</span></div>`;
+}
 function routesPanel() {
   const from = state.routeFrom, k = Math.max(0, kOf(state.jd));
-  const rows = routeList.map((r, i) => {
-    const first = i === 0 || routeList[i - 1].site !== r.site;
-    let flyTxt = '';
+  // one row per flight a visitor can take: direct flights and slingshots side by side, cheapest first per destination
+  const opts = [], seenFly = new Set();
+  for (const r of routeList) {
+    opts.push({ r, sling: false, site: r.site, name: r.name, dv: r.dv, jd: r.jdDep, days: r.tof, key: r.key });
     if (r.fly && state.sling) {
-      const d = r.dv - r.fly.dv, via = r.fly.seq.slice(1, -1).map(x => BY[x] ? BY[x].name : x).join(', then ');
-      flyTxt = `<div class="sling"><div class="head"><span class="name" style="color:#4fd6e8">Slingshot via ${esc(via)}</span><span class="vt">${r.fly.dv.toFixed(2)} km/s</span></div>
-        <div class="meta">${d > 0 ? 'saves ' + d.toFixed(2) + ' km/s' : 'costs ' + (-d).toFixed(2) + ' km/s more'} · leave ${isoOf(r.fly.launch_mjd2000 + 2451544.5)} · ${Math.round(r.fly.tof_days)} days${r.flyPath ? (r.flyPath.estimated ? ' · flyby dates estimated' : '') : ' · path not drawn'}</div>
-        <div class="list"><button type="button" data-hl="${r.key}~" aria-pressed="${state.hl === r.key + '~'}">Highlight</button><button type="button" data-sling="${r.key}" ${r.flyPath ? '' : 'disabled'}>Launch on slingshot</button></div></div>`;
+      const jd = r.fly.launch_mjd2000 + 2451544.5, id = r.site + '|' + r.fly.seq.join('-') + '|' + Math.round(jd);
+      if (seenFly.has(id)) continue; seenFly.add(id);
+      opts.push({ r, sling: true, site: r.site, name: r.name, dv: r.fly.dv, jd, days: Math.round(r.fly.tof_days), key: r.key + '~',
+                  via: r.fly.seq.slice(1, -1).map(x => BY[x] ? BY[x].name : x).join(', then ') });
     }
-    return `<div class="r" style="border-left-color:#${rampColor(r.dv).getHexString()}"><div class="head"><span class="name">${first ? esc(r.name) : '<span class="meta">next window</span>'}</span><span class="vt" title="${DV_TIP}">${r.dv.toFixed(2)} km/s</span></div>
-      <div class="meta">leave ${isoOf(r.jdDep)} · ${r.tof} days${r.el ? '' : ' · no arc drawn'}</div>${flyTxt}
-      <div class="list"><button type="button" data-hl="${r.key}" aria-pressed="${state.hl === r.key}">Highlight</button><button type="button" data-launch="${r.key}" ${r.el ? '' : 'disabled'}>Launch a ship and ride along</button><button type="button" data-go="${r.key}">Jump to departure</button></div></div>`;
+  }
+  const sites = [...new Set(opts.map(o => o.site))];
+  const rows = sites.map(site => {
+    const os = opts.filter(o => o.site === site).sort((a, b) => a.dv - b.dv);
+    return `<h3 class="rsite">${esc(os[0].name)}</h3>` + os.map(o => {
+      const r = o.r, on = !!state.shown && state.shown.has(o.key);
+      const kind = o.sling ? `<span style="color:#4fd6e8">Slingshot via ${esc(o.via)}</span>` : 'Direct flight';
+      const note = o.sling ? (r.flyPath ? (r.flyPath.estimated ? ' · flyby dates estimated' : '') : ' · path not drawn') : (r.el ? '' : ' · path not drawn');
+      const can = o.sling ? !!r.flyPath : !!r.el;
+      return `<div class="r${o.sling ? ' slingrow' : ''}" style="border-left-color:#${rampColor(o.dv).getHexString()}"><div class="head"><span class="name">${kind}</span><span class="vt" title="${DV_TIP}">${o.dv.toFixed(2)} km/s</span></div>
+        <div class="meta">leave ${isoOf(o.jd)} · ${o.days} days of flight${note}</div>
+        <div class="list"><button type="button" data-show="${o.key}" aria-pressed="${on}" ${can ? '' : 'disabled'}>Show on map</button><button type="button" ${o.sling ? `data-sling="${r.key}"` : `data-launch="${r.key}"`} ${can ? '' : 'disabled'}>Launch a ship and ride along</button><button type="button" data-gojd="${o.jd}">Jump to departure</button></div></div>`;
+    }).join('');
   }).join('');
   const fl = state.flights.map((f, i) => { const t = state.jd - f.jdDep; const st = t < 0 ? `departs in ${Math.ceil(-t)} days` : t <= f.tof ? `in flight, day ${Math.floor(t)} of ${f.tof}` : 'arrived'; return `<div class="meta">${esc(nodeName(f.from))} to ${esc(f.name)}: ${st}</div>`; }).join('');
-  return `<div><h2>Routes ${state.routeMode === 'to' ? 'to' : 'from'} ${esc(BY[from].name)}${state.routeOther && BY[state.routeOther] ? (state.routeMode === 'to' ? ' from ' : ' to ') + esc(BY[state.routeOther].name) : ''}</h2><p class="caveat">Every launch window between ${isoOf(jdOfK(k))} and ${isoOf(jdOfK(k + state.H))}, each at its cheapest departure date. Costs are the speed change the engines must deliver (Δv): the more km/s, the more fuel. ${DV_REF} ${routeList.length} windows to ${new Set(routeList.map(r => r.site)).size} sites. Windows more than 3 km/s above a destination's best are left out. Dashed cyan paths are slingshot routes from the pykep flyby search, with a ring at each flyby planet; they exist so far for routes from Earth to Jupiter, Ceres, Vesta and Psyche. Δv includes the burn out of the parking orbit and into the destination's (rendezvous at small bodies); colours run from cheap (gold) to costly (red). Flyby alternatives come from the pykep search where it has run.</p></div>
+  return `<div><h2>Routes ${state.routeMode === 'to' ? 'to' : 'from'} ${esc(BY[from].name)}${state.routeOther && BY[state.routeOther] ? (state.routeMode === 'to' ? ' from ' : ' to ') + esc(BY[state.routeOther].name) : ''}</h2>${routeVisBar()}<p class="caveat">Each row is one way to fly there, cheapest first: a direct flight, or a slingshot that swings past a planet to save fuel. Launch dates between ${isoOf(jdOfK(k))} and ${isoOf(jdOfK(k + state.H))}.</p>
+    <details class="caveat"><summary>How to read this list</summary><p>The cost is the speed change the engines must deliver (Δv): the more km/s, the more fuel. It counts the burn out of the parking orbit and the burn into orbit at the destination (matching speed at small bodies). Colours run from cheap (gold) to costly (red). ${DV_REF}</p>
+    <p>Direct flights: for every launch opportunity in the period the list keeps its cheapest departure day; opportunities more than 3 km/s above a destination's best are left out. Slingshots come from the solmaps flyby search, which has so far run for flights from Earth to Jupiter, Ceres, Vesta and Psyche; on the map they are dashed cyan, with a ring at each planet they pass.</p></p></div>
     ${state.flights.length ? `<div><h3>Your ships</h3>${fl}<div class="list"><button type="button" id="clearShips">Clear ships</button></div><p class="caveat">Press play to watch them fly, or launch another and ride along.</p></div>` : ''}
     <div class="res">${rows}</div>
     <p class="caveat">Costs: ${esc(NET.meta.ephemeris || '')}. ${esc(NET.meta.method)}</p>`;
@@ -778,9 +803,16 @@ function bindRoutes() {
   const P = $('panel');
   const cs = P.querySelector('#clearShips'); if (cs) cs.addEventListener('click', () => { endRide(); for (const f of [...state.flights]) dropFlight(f); renderPanel(); });
   P.querySelectorAll('[data-hl]').forEach(b => b.addEventListener('click', () => { state.hl = state.hl === b.dataset.hl ? null : b.dataset.hl; routeKey = ''; updateRoutes(); renderPanel(); }));
+  P.querySelectorAll('[data-show]').forEach(b => b.addEventListener('click', () => {   // first pick shows only that route; more picks add or remove
+    const k = b.dataset.show; state.hl = null;
+    if (!state.shown) state.shown = new Set([k]); else if (state.shown.has(k)) state.shown.delete(k); else state.shown.add(k);
+    routeKey = ''; updateRoutes(); renderPanel(); }));
+  P.querySelectorAll('[data-vis]').forEach(b => b.addEventListener('click', () => {
+    state.shown = b.dataset.vis === 'all' ? null : new Set(); state.hl = null; routeKey = ''; updateRoutes(); renderPanel(); }));
   P.querySelectorAll('[data-launch]').forEach(b => b.addEventListener('click', () => { const r = routeList.find(x => x.key === b.dataset.launch); if (r) { const f = launch(r); if (f) ride([f]); } }));
   P.querySelectorAll('[data-sling]').forEach(b => b.addEventListener('click', () => { const r = routeList.find(x => x.key === b.dataset.sling); if (r) { const f = launchSling(r); if (f) ride([f]); } }));
   P.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { const r = routeList.find(x => x.key === b.dataset.go); if (r) setJD(r.jdDep); }));
+  P.querySelectorAll('[data-gojd]').forEach(b => b.addEventListener('click', () => setJD(+b.dataset.gojd)));
 }
 // longest flight: the page embeds classic flights (up to 2.5 Hohmann times); longer limits load on request from
 // network_<cap>.json next to the page, where cargo can take decades and circle the Sun many times
@@ -817,7 +849,7 @@ async function routesFrom(id) {                            // dossier button: ro
   if (state.ride) endRide();                              // new routes: leave the ship, or they stay hidden
   state.sel = null; state.follow = null; resetView(); state.journey = true; state.jTab = 'routes';
   openPanel(true); $('btnJourney').setAttribute('aria-pressed', true);
-  state.routeFrom = id; state.routeMode = 'from'; $('routeMode').value = 'from'; $('routeFrom').value = id; state.routeOther = ''; fillRouteOther(); state.hl = null; routeKey = ''; updateRoutes(); renderPanel();
+  state.routeFrom = id; state.routeMode = 'from'; $('routeMode').value = 'from'; $('routeFrom').value = id; state.routeOther = ''; fillRouteOther(); state.hl = null; state.shown = null; routeKey = ''; updateRoutes(); renderPanel();
 }
 $('flightCap').addEventListener('change', e => setCap(e.target.value));
 $('bodySet').addEventListener('change', e => loadNet(e.target.value, state.cap));
@@ -846,11 +878,11 @@ function fillRouteOther() {                               // the other end of th
 state.routeOther = '';
 fillNodeSelects();
 const leaveShip = () => { if (state.ride) endRide(); };   // a new choice of routes ends a ride
-$('routeFrom').addEventListener('change', e => { leaveShip(); state.routeFrom = e.target.value; state.hl = null; fillRouteOther(); routeKey = ''; updateRoutes(); if (!state.sel) renderPanel(); });
-$('routeOther').addEventListener('change', e => { leaveShip(); state.routeOther = e.target.value; state.hl = null; routeKey = ''; updateRoutes(); if (!state.sel) renderPanel(); });
+$('routeFrom').addEventListener('change', e => { leaveShip(); state.routeFrom = e.target.value; state.hl = null; state.shown = null; fillRouteOther(); routeKey = ''; updateRoutes(); if (!state.sel) renderPanel(); });
+$('routeOther').addEventListener('change', e => { leaveShip(); state.routeOther = e.target.value; state.hl = null; state.shown = null; routeKey = ''; updateRoutes(); if (!state.sel) renderPanel(); });
 $('horizon').addEventListener('change', e => { leaveShip(); state.H = +e.target.value; routeKey = ''; updateRoutes(); });
 $('sling').addEventListener('change', e => { leaveShip(); state.sling = e.target.checked; routeKey = ''; updateRoutes(); if (!state.sel) renderPanel(); });
-$('routeMode').addEventListener('change', e => { leaveShip(); state.routeMode = e.target.value; state.hl = null; fillRouteOther(); routeKey = ''; updateRoutes(); if (!state.sel) renderPanel(); });
+$('routeMode').addEventListener('change', e => { leaveShip(); state.routeMode = e.target.value; state.hl = null; state.shown = null; fillRouteOther(); routeKey = ''; updateRoutes(); if (!state.sel) renderPanel(); });
 
 /* ---------- controls ---------- */
 const DAY0 = Date.UTC(2026, 0, 1), DAY1 = Date.UTC(2100, 11, 31), TODAY = Date.UTC(2026, 9, 30);
@@ -1926,4 +1958,5 @@ if (location.hash.length > 1) openFromHash();
 <script>/*MISSION_JS*/</script>
 <script>/*LIVE_JS*/</script>
 <script>/*CLOSE_JS*/</script>
+<script>/*FINDER_JS*/</script>
 <script>/*TOUR_JS*/</script>
