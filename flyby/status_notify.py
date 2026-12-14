@@ -18,7 +18,7 @@ def name(job):
     n = NAMES.get(base, base.replace('_', ' ').capitalize())
     return n + (f' (run {int(r) + 1})' if r else '')
 LINKS = {'roadmap': 'https://github.com/bhanneke/solmaps/blob/main/docs/ROADMAP.md',
-         'zenodo': 'https://doi.org/10.5281/zenodo.24030357',
+         'zenodo': 'https://doi.org/10.5281/zenodo.24030356',
          'hf': 'https://huggingface.co/datasets/Deep-Space-Strategy/solmaps-transfers',
          'status': 'https://solmaps.deepspacestrategy.org/status.html'}
 
@@ -55,29 +55,57 @@ def jobs(script):
     p = HERE / script
     return [l.split()[1] for l in p.read_text().splitlines() if l.startswith('run ')] if p.exists() else []
 
-def progress(text):
-    """phases with per-job states and projected finish dates"""
-    ends = {}                                   # job -> (time finished, machine)
-    for line in ssh("grep -E ' end [a-z0-9_]+ exit 0$' ~/solmaps-flyby/queue.log").splitlines():
-        p = line.split(); ends.setdefault(p[3], (datetime.datetime.fromisoformat(p[0] + ' ' + p[1]), 'Mini'))
+def runs():
+    """every finished run on both machines: (job, machine, start, end); exit 0 only"""
+    out, start = [], {}
+    q = ssh("grep -E ' (start|end) [a-z0-9_]+' ~/solmaps-flyby/queue.log")
     nl = RUN / 'nights.log'
-    for line in (nl.read_text().splitlines() if nl.exists() else []):
-        m = re.match(r'(\S+ \S+) end (\w+) exit 0$', line)
-        if m: ends.setdefault(m.group(2), (datetime.datetime.fromisoformat(m.group(1)), 'MacBook'))
-    run, now = running(text), datetime.datetime.now()
+    for who, lines in (('Mini', q.splitlines()), ('MacBook', nl.read_text().splitlines() if nl.exists() else [])):
+        for line in lines:
+            m = re.match(r'(\S+ \S+) (start|end) (\w+)(?: exit (\d+))?(.*)$', line)
+            if not m: continue
+            t = datetime.datetime.fromisoformat(m.group(1))
+            if m.group(2) == 'start': start[(who, m.group(3))] = t
+            elif m.group(4) == '0' and 'VOID' not in m.group(5):
+                out.append((m.group(3), who, start.get((who, m.group(3))), t))
+    return out
+
+def base(job):
+    return re.sub(r'_(r\d+|vinf[\d.]+)$', '', job)
+
+def progress(text):
+    """phases with per-job states and projected finish dates. A job's size is the hours its origin took in a real run
+    (at least 30 minutes; shorter ends are a machine finding the result already there); the pace is the size of the jobs
+    really computed in the last 14 days, per day. Counting jobs instead overstated the pace: the reruns list starts with
+    one-to-five-hour jobs, and on 2026-12-12 the Mini closed ten finished origins in five minutes each."""
+    rs = runs(); run, now = running(text), datetime.datetime.now()
+    ends = {}
+    for j, who, t0, t in rs: ends.setdefault(j, (t, who))
+    real = [(j, who, t0, t, (t - t0).total_seconds() / 3600) for j, who, t0, t in rs if t0 and (t - t0).total_seconds() >= 1800]
+    size = {}
+    for j, who, t0, t, h in sorted(real, key=lambda r: r[1] != 'Mini'):     # the Mini's hours first: it runs on all its cores
+        size.setdefault(base(j), h)
+    typical = sorted(size.values())[len(size) // 2] if size else 5.0
+    hours = lambda j: size.get(base(j), typical)
     first = [j for j in jobs('run_more_mini.sh') if j.startswith('other_')]
     reruns = jobs('run_reruns_mini.sh')
     def states(js):
         return [(j, 'done' if j in ends else 'running' if j in run else 'open', 1.0 if j in ends else run[j][1] if j in run else 0.0,
                  ends[j][1] if j in ends else run[j][0] if j in run else '') for j in js]
     s1, s2 = states(first), states(reruns)
-    recent = lambda who=None: [t for j, (t, m) in ends.items() if (now - t).days < 14 and (who is None or m == who)
-                                and (j.startswith('other_') or j in reruns)]
-    pace_all = len(recent()) / 14                # jobs per day, both machines
-    pace_mini = len(recent('Mini')) / 14
-    left1 = sum(1 - f for _, _, f, _ in s1); left2 = sum(1 - f for _, _, f, _ in s2)
+    counted = set(first) | set(reruns)
+    w0, once = now - datetime.timedelta(days=14), {}
+    for r in sorted(real, key=lambda r: r[3]): once.setdefault(r[0], r)     # a job both machines computed counts once
+    def recent(who=None):                        # the share of each run that falls in the last 14 days
+        return sum(hours(j) * max(0, (t - max(t0, w0)).total_seconds()) / (t - t0).total_seconds()
+                   for j, w, t0, t, h in once.values() if t > w0 and j in counted and (who is None or w == who))
+    pace_all = recent() / 14                     # hours of work a day, both machines
+    pace_mini = recent('Mini') / 14
+    left1 = sum(hours(j) * (1 - f) for j, _, f, _ in s1); left2 = sum(hours(j) * (1 - f) for j, _, f, _ in s2)
     eta1 = now + datetime.timedelta(days=left1 / pace_all) if pace_all else None
+    if s1 and not left1: eta1 = max(ends[j][0] for j in first)     # phase 1 complete: the day it finished
     eta2 = (eta1 or now) + datetime.timedelta(days=left2 / pace_all) if pace_all else None   # both machines take verification runs (2026-12-07)
+    progress.left = (left1, left2)
     return s1, s2, eta1, eta2, pace_all, pace_mini
 
 def page(done, problems, text, prog):
@@ -110,14 +138,13 @@ ul{{margin:6px 0 0;padding-left:18px}}a{{color:#7fb6ff}}details pre{{background:
 </style></head><body><main>
 <h1>solmaps flyby search</h1><p class="when">{h(datetime.datetime.now().strftime('%A %d %B %Y, %H:%M'))}</p>
 <section><h2>Last 24 hours</h2><p>Finished: {h(', '.join(done) or 'none')}<br>Problems: {h('; '.join(problems) or 'none')}</p></section>
-<section><h2>Phase 1 · first run of every origin</h2>{bar(s1)}<p class="eta">Expected to finish: <b>{day(eta1)}</b></p>{tiles(s1)}
+<section><h2>Phase 1 · first run of every origin</h2>{bar(s1)}<p class="eta">{"Finished" if all(x[1] == "done" for x in s1) else "Expected to finish"}: <b>{day(eta1)}</b></p>{tiles(s1)}
 <p class="legend"><span style="background:var(--done)"></span>done<span style="background:var(--run)"></span>running<span style="background:var(--open)"></span>open · hover a tile for the machine</p></section>
 <section><h2>Phase 2 · verification runs (second and third run of every window)</h2>{bar(s2)}<p class="eta">Expected to finish: <b>{day(eta2)}</b></p>{tiles(s2)}</section>
 <section><h2>Next data releases (Zenodo and Hugging Face)</h2><ul>
-<li><b>v0.2</b>, the complete first run plus the low-thrust atlas, the small-body screening and the live-mission tracks: audits and your review after phase 1, publication around <b>{day(rel1)}</b>.</li>
-<li><b>v0.3</b>, verified flyby routes (best of three runs, with the spread as a quality figure): after phase 2, around <b>{day(rel2)}</b>.</li></ul>
-<p class="num">Current release: <a href="{LINKS['zenodo']}">v0.1 on Zenodo</a> · <a href="{LINKS['hf']}">Hugging Face</a> · <a href="{LINKS['roadmap']}">roadmap to v1.0</a> · <a href="{LINKS['status']}">public status page</a></p></section>
-<p class="num">Dates follow the pace of the last 14 days: {pace_all:.2f} jobs a day on both machines ({pace_mini:.2f} on the Mini); both take verification runs, the laptop from the end of the list. Release dates add about five days for audits and review.</p>
+<li><b>v0.3</b>, verified flyby routes (best of three runs, with the spread as a quality figure) and the search with a higher cap on the departure speed for 13 routes: after phase 2, around <b>{day(rel2)}</b>.</li></ul>
+<p class="num">Current release: <a href="{LINKS['zenodo']}">v0.2 on Zenodo</a> (published 12 Dec 2026) · <a href="{LINKS['hf']}">Hugging Face</a> · <a href="{LINKS['roadmap']}">roadmap to v1.0</a> · <a href="{LINKS['status']}">public status page</a></p></section>
+<p class="num">Dates follow the pace of the last 14 days: {pace_all:.1f} hours of computing a day on both machines ({pace_mini:.1f} on the Mini), with each job sized by the hours its origin took in its first run; {progress.left[1]:.0f} hours of verification runs are open; both take verification runs, the laptop from the end of the list. Release dates add about five days for audits and review.</p>
 <details><summary class="num">Full report</summary><pre>{h(text)}</pre></details>
 </main></body></html>"""
 
