@@ -138,6 +138,14 @@ figcaption{font-size:12.5px;color:var(--dim);margin:0 0 4px}.xsurf{margin-top:14
 .findbox{display:block;font-size:13px;color:var(--dim)}.findbox input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:7px 9px;font-size:15px;background:var(--deck-solid);color:var(--ink);border:1px solid var(--rule);border-radius:6px}.findres{display:flex;flex-direction:column;gap:3px;margin:6px 0 10px}.findhit{text-align:left;display:flex;justify-content:space-between;gap:8px}.findhit small,.findex small{color:var(--dim);font-size:11.5px}.findex{display:flex;flex-wrap:wrap;gap:6px}.findex button{display:flex;flex-direction:column;align-items:flex-start;text-align:left}.findtab td{white-space:nowrap}
 .rsite{margin:14px 0 4px}details.caveat summary{cursor:pointer;color:var(--ink)}details.caveat p{margin:6px 0}
 .routevis{align-items:center;margin:6px 0 10px}.routevis .meta{font-size:12.5px}
+.cawrap>div{min-width:0}#moCanvas{width:100%;height:100%;display:block}.mohead{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}#moPlanets small{color:var(--dim);margin-left:3px}.mozoom{position:absolute;left:8px;top:8px;z-index:1}
+.mokey{display:flex;flex-wrap:wrap;gap:4px 18px;margin:8px 0;font-size:13px;color:var(--dim)}.mokey b{color:var(--ink)}.mokey i,#moList td i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.calab.moon{color:#c9d2e3}#moFilter{width:100%;box-sizing:border-box;margin:4px 0 8px;padding:7px 9px;font-size:14px;background:var(--deck-solid);color:var(--ink);border:1px solid var(--rule);border-radius:6px}
+#moList{position:relative;max-height:50vh;overflow:auto}#moList table{width:100%;font-size:13px}#moList td,#moList th{padding:3px 6px;white-space:nowrap;text-align:left}#moList thead th{position:sticky;top:0;background:var(--deck-solid)}#moList th button{all:unset;cursor:pointer}#moList th button:focus-visible{outline:2px solid var(--sun)}
+#moList tr[data-mo]{cursor:pointer}#moList tr.sel td{color:var(--sun)}
+#moPlanets{display:flex;flex-wrap:wrap;gap:6px 16px}.mogrp{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}#moInfo h3{margin:4px 0;font-size:17px;color:var(--ink);text-transform:none;letter-spacing:0}#moInfo p{margin:4px 0}#moInfo .prof{max-height:34vh;overflow:auto;border-bottom:1px solid var(--rule);margin-bottom:8px}
+.prof figure{margin:0 0 8px}.prof img{display:block;width:100%;max-height:230px;object-fit:contain;background:#000;border-radius:6px}.prof figcaption,.prof .pfsrc{font-size:12px;color:var(--dim)}.prof p{font-size:14px;line-height:1.5;margin:6px 0}.prof dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:8px 0;font-size:13.5px}.prof dt{color:var(--dim)}.prof dd{margin:0}
+#moInfo .prof figure{float:left;width:150px;margin:0 12px 6px 0}@media (max-width:820px){#moInfo .prof{max-height:none}}
 .dgrp{margin:6px 0}.dlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;margin:4px 0 0 4px;font-size:13px}.dlist label{white-space:nowrap}
 #dispPop{max-height:70vh;overflow:auto;min-width:280px}
 </style>
@@ -156,6 +164,7 @@ figcaption{font-size:12.5px;color:var(--dim);margin:0 0 4px}.xsurf{margin-top:14
   <button type="button" id="btnJourney" aria-pressed="false">Trips</button>
   <button type="button" id="btnLive" aria-pressed="false">Live missions</button>
   <button type="button" id="btnClose" aria-pressed="false" title="Asteroids passing close to Earth in the coming weeks">Close approaches</button>
+  <button type="button" id="btnMoons" aria-pressed="false" title="The moons of the planets, dwarf planets and asteroids">Moons</button>
   <button type="button" id="btnFind" title="Find an asteroid or comet among 1.58 million">Find</button>
   <button type="button" id="btnTour" title="Guided tour" aria-label="Guided tour">?</button>
   <details class="menu" id="mCamera"><summary>Camera</summary><div class="pop"><div class="grp"><button type="button" id="btnTop">Top view</button><button type="button" id="btnReset">Whole system</button><button type="button" id="btnLabels" aria-pressed="true">Labels</button></div></div></details>
@@ -193,6 +202,19 @@ figcaption{font-size:12.5px;color:var(--dim);margin:0 0 4px}.xsurf{margin-top:14
     <div class="caside"><p id="caInfo"></p><div id="caList"></div></div>
   </div>
   <p class="caveat">Distances in lunar distances (LD): the Moon orbits Earth at about 1 LD (384,400 km). Earth and the Moon are drawn at true size inside a glow that marks them. Sizes come from each object's brightness and span dark to bright surfaces. "To reach" is the speed change (Δv) to leave a 300 km Earth orbit at the object's own speed and meet it near the flyby: a first estimate, without the timing and direction a real mission needs.</p>
+</section>
+<section id="moonView" class="tview" hidden aria-label="Moons of the planets">
+  <div class="mohead"><h2>Moons</h2><div id="moPlanets" role="group" aria-label="Body"></div></div>
+  <p class="caveat" id="moMeta"></p>
+  <div class="cawrap">
+    <div><div class="castage" id="moStage"><canvas id="moCanvas"></canvas>
+      <div class="grp seg mozoom" id="moZoom" role="group" aria-label="Zoom"><button type="button" data-mz="inner">Inner moons</button><button type="button" data-mz="all">All moons</button></div>
+      <div class="cabar"><button type="button" id="moPlay">Pause</button><button type="button" id="moNow">Now</button>
+        <select id="moRate" aria-label="Speed"><option value="1">1 hour per second</option><option value="6">6 hours per second</option><option value="24">1 day per second</option><option value="120">5 days per second</option><option value="480">20 days per second</option><option value="2400">100 days per second</option></select><span id="moTime" class="mono"></span></div></div>
+      <div id="moKey" class="mokey"></div></div>
+    <div class="caside"><div id="moInfo"></div><input type="search" id="moFilter" placeholder="Filter by name, e.g. Titan" aria-label="Filter the moons by name" autocomplete="off"><div id="moList"></div></div>
+  </div>
+  <p class="caveat">Orbits and planets share one true scale; glows mark bodies too small to see. Regular moons formed around their planet or settled into orbits near its equator. Distant moons follow wide, tilted orbits, and most go round backward: astronomers read both as signs of capture. The figure moves each moon on a fixed ellipse from JPL Horizons. In checks against JPL on 64 moons, four in five were within 0.5° two months after 1 January 2027, the worst 8° off; years away from that date they are only indicative. Mercury and Venus have no moons. The dwarf planets Haumea (two moons), Makemake and Gonggong (one each) have moons too, but JPL publishes no orbits for them; many more asteroids have small companions.</p>
 </section>
 <section id="missionView" class="tview" hidden aria-label="Mission planner">
   <h2 class="mh">Mission planner</h2>
@@ -500,11 +522,13 @@ function intro() {
     <div><h3>Jump to</h3><div class="list">${['earth', 'moon', 'mars', 'phobos', 'ceres', 'vesta', 'psyche', 'jupiter', 'europa', 'saturn', 'enceladus', 'titan', 'kuiper_belt'].map(id => `<button type="button" data-open="${id}">${esc(BY[id].name.replace(/\s*\(.*\)/, ''))}</button>`).join('')}</div></div>
     <p class="caveat">Data: ${esc(DATA.meta.title)}, compiled ${esc(DATA.meta.compiled)}. Planet positions use JPL Table 1 elements (valid 1800 to 2050; later dates are approximate), small bodies JPL Small-Body Database elements, moons JPL mean elements. Moon distances are spread out for visibility.</p>`;
 }
+const MOON_COUNT = /*MOON_COUNT*/{};                // body -> number of moons, from docs/moons.json
 function dossier(b) {
   const o = b.orbit || {}, ph = b.physical || {};
   const moons = BODIES.filter(x => x.parent === b.id);
   const res = (b.resources || []).filter(r => (EV[r.evidence] ?? 0) >= state.evMin);
   return `<div><h2>${esc(b.name)}</h2><p class="caveat">${esc(b.type)}${b.parent && b.parent !== 'Sun' ? ' · around ' + esc(BY[b.parent]?.name || b.parent) : ''}${b.use ? ' · ' + esc(b.use) : ''}</p></div>
+    <div class="prof" data-prof="${esc(b.id)}"></div>
     <div class="kv">${now(b)}
       ${o.semi_major_axis_au ? `<span>Orbit</span><b>${(+o.semi_major_axis_au).toFixed(3)} AU · e ${(+o.eccentricity).toFixed(3)} · i ${(+o.inclination_deg).toFixed(1)}°</b>` : ''}
       ${o.semi_major_axis_km ? `<span>Orbit</span><b>${Math.round(o.semi_major_axis_km).toLocaleString('en')} km · i ${(+o.inclination_deg).toFixed(1)}°</b>` : ''}
@@ -515,6 +539,7 @@ function dossier(b) {
     ${b.note ? `<p class="caveat">${esc(b.note)}.</p>` : ''}
     ${(DATA.transfer_bodies || []).includes(b.id) ? `<div class="list"><button type="button" data-routes="${esc(b.id)}">Routes from ${esc(b.name.replace(/\s*\(.*\)/, ''))}</button></div>` : ''}
     <div><h3>Resources</h3>${res.length ? `<div class="res">${res.map(resRow).join('')}</div>` : '<p class="caveat">No resource entries at this evidence level.</p>'}</div>
+    ${MOON_COUNT[b.id] ? `<div class="list"><button type="button" data-moons="${esc(b.id)}">${MOON_COUNT[b.id] === 1 ? 'See its moon in motion' : `See all ${MOON_COUNT[b.id]} moons`}</button></div>` : ''}
     ${moons.length ? `<div><h3>Moons and points</h3><div class="list">${moons.map(m => `<button type="button" data-open="${esc(m.id)}">${esc(m.name)}</button>`).join('')}</div></div>` : ''}
     <button type="button" id="btnBack">Back to overview</button>`;
 }
@@ -526,7 +551,7 @@ function renderPanel() {
   $('panel').innerHTML = b ? (b.type === 'mission' ? liveCard(b) : b.type === 'found' ? findCard(b) : dossier(b)) : state.find ? findPanel() : trips ? (tab === 'cargo' ? cargoPanel() : tab === 'journey' ? journeyPanel() : (state.routeFrom ? routesPanel() : routesIntro())) : state.live ? liveList() : intro();
   if (state.live || (b && b.type === 'mission')) bindLive();
   if (state.find || (b && b.type === 'found')) bindFind();
-  syncExtraOrbits(); bindRoutes();
+  syncExtraOrbits(); bindRoutes(); if (typeof pfFill === 'function') pfFill();
   if (state.hlScroll && state.hl) { const el = $('panel').querySelector(`[data-hl="${state.hl}"]`); if (el) el.closest('.r').scrollIntoView({ block: 'center' }); }
   if (trips) { if (tab === 'cargo') bindCargo(); else if (tab === 'journey') bindJourney(); }
   $('panel').querySelectorAll('[data-open]').forEach(el => el.addEventListener('click', () => select(el.dataset.open)));
@@ -1960,4 +1985,6 @@ if (location.hash.length > 1) openFromHash();
 <script>/*LIVE_JS*/</script>
 <script>/*CLOSE_JS*/</script>
 <script>/*FINDER_JS*/</script>
+<script>/*PROFILES_JS*/</script>
+<script>/*MOONS_JS*/</script>
 <script>/*TOUR_JS*/</script>
