@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- solmaps: rebuild and publish the public status page every day at 09:07 (publish_status.sh; log in
+     ~/Library/Application Support/solmaps-nights/publish/publish.log). A missed time (laptop asleep) runs at the next wake.
+     Remove: launchctl bootout gui/$(id -u)/com.solmaps.publish && rm ~/Library/LaunchAgents/com.solmaps.publish.plist -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.solmaps.publish</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/zsh</string>
+    <string>/Users/hanneke/Library/Application Support/solmaps-nights/flyby/publish_status.sh</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <dict><key>Hour</key><integer>9</integer><key>Minute</key><integer>7</integer></dict>
+  <key>StandardOutPath</key><string>/Users/hanneke/Library/Application Support/solmaps-nights/publish/publish.log</string>
+  <key>StandardErrorPath</key><string>/Users/hanneke/Library/Application Support/solmaps-nights/publish/publish.log</string>
+</dict>
+</plist>
