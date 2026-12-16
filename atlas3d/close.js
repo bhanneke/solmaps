@@ -202,3 +202,14 @@ $('caPlay').addEventListener('click', () => { CA.playing = !CA.playing; $('caPla
 $('caNow').addEventListener('click', () => { CA.t = Date.now(); });
 $('caRate').addEventListener('change', e => { CA.rate = +e.target.value; });
 $('caSlider').addEventListener('input', e => { CA.t = caMs(CA.data.window[0]) + (+e.target.value) * CA_H; });
+// direct links: #close opens the view, #close=2026 XN7 picks an object; the list covers about two months, so an old link says when its object has left it
+async function caLink() {
+  const m = location.hash.match(/^#close(?:=(.+))?$/i); if (!m) return;
+  if (!CA.on) await caOpen(true); if (!m[1] || !CA.data) return;
+  let t = m[1]; try { t = decodeURIComponent(t); } catch (e) {} t = t.replace(/\+/g, ' '); const k = x => x.toLowerCase().replace(/[^0-9a-z]/g, '');
+  const o = CA.data.objects.find(x => k(x.des) === k(t) || k(x.name) === k(t));
+  if (!o) { $('caInfo').textContent = `${t} is not in the current list, which runs from three days ago to 60 days ahead. ${CA_INTRO}`; return; }
+  if (CA.sel !== o.des) caPick(o.des);
+  const row = $('caList').querySelector(`[data-ca="${CSS.escape(o.des)}"]`); if (row && innerWidth > 760) row.scrollIntoView({ block: 'nearest' });
+}
+addEventListener('hashchange', caLink); if (/^#close/i.test(location.hash)) setTimeout(caLink, 600);

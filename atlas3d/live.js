@@ -201,3 +201,10 @@ addEventListener('keydown', e => {
   if (eggKeys === 'starman') liveEgg();
 });
 if (/^#(roadster|starman)$/i.test(location.hash)) setTimeout(liveEgg, 1800);
+// direct links: #live opens the list, #live=voyager-1 a spacecraft (#mission=<id>&date=<day> also sets the date)
+function liveLink() {
+  const m = location.hash.match(/^#live(?:=([\w-]+))?$/i); if (!m) return;
+  const x = m[1] && LIVE_REG.missions.find(y => y.id === m[1].toLowerCase()); if (x) liveSelect(x.id); else if (!state.live) liveSet(true);
+}
+addEventListener('hashchange', liveLink); if (/^#live/i.test(location.hash)) setTimeout(liveLink, 1200);
+if (/[#&]mission=/.test(location.hash)) setTimeout(openFromHash, 1200);      // on page load the handler above runs before this file is ready
