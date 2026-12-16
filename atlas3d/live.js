@@ -8,6 +8,7 @@ const LIVE_REG = JSON.parse(document.getElementById('live-data').textContent);
 const LIVE = { tracks: null, loading: null, group: new THREE.Group(), items: {}, lastJd: null, full: true };       // full: every probe shows its whole path, not only the part around the date
 scene.add(LIVE.group); LIVE.group.visible = false;
 Object.assign(state, { live: false });
+const LIVE_SIZE = 0.8;                                   // drawn width of a spacecraft model in scene units
 const LIVE_ON = 0x4fd6e8, LIVE_SEL = 0xf2b84b;
 const liveId = id => 'm:' + id, liveOf = key => LIVE_REG.missions.find(m => liveId(m.id) === key);
 for (const m of LIVE_REG.missions) BY[liveId(m.id)] = { id: liveId(m.id), name: m.name, type: 'mission', mission: m };
@@ -37,7 +38,8 @@ async function liveLoad() {
     const faint = line => { const g = new THREE.BufferGeometry(); for (const k in line.geometry.attributes) g.setAttribute(k, line.geometry.attributes[k]); return new THREE.Line(g, line.material.clone()); };      // same points, own draw range
     const past = faint(flown), ahead = faint(plan);
     LIVE.group.add(past, ahead, flown, plan, dot);
-    LIVE.items[m.id] = { t, flown, plan, past, ahead, dot };
+    const model = probeMesh(m.id); if (model) { model.scale.setScalar(LIVE_SIZE); model.visible = false; LIVE.group.add(model); }
+    LIVE.items[m.id] = { t, flown, plan, past, ahead, dot, model, glowS };
     if (!labels[liveId(m.id)]) makeLabel(liveId(m.id), m.short || m.name, false).classList.add('live');
   }
   return LIVE.tracks;
@@ -61,10 +63,47 @@ function liveUpdate(force) {
     it.past.material.opacity = anySel ? 0.06 : far; it.ahead.material.opacity = anySel ? 0.04 : far * 0.6;
     const p = liveAt(t, state.jd);
     it.dot.visible = !!p;
-    if (p) { const v = S(p); it.dot.position.copy(v); pos3[liveId(m.id)] = v; } else delete pos3[liveId(m.id)];
+    if (p) { const v = liveClear(S(p)); it.dot.position.copy(v); pos3[liveId(m.id)] = v; } else delete pos3[liveId(m.id)];
   }
 }
-(function liveLoop() { liveUpdate(false); requestAnimationFrame(liveLoop); })();
+function liveClear(v) {                                  // planets are drawn far too large: a probe in orbit would sit inside, so it moves out to just above the drawn surface
+  for (const b of HELIO) {
+    const c = pos3[b.id], r = objs[b.id].r; if (!c || (b.note && b.id !== '65803')) continue;      // of the small asteroids only Didymos, where Hera is
+    const need = r + LIVE_SIZE * (r < 0.3 ? 0.55 : 0.75), d = v.distanceTo(c); if (d >= need) continue;
+    const u = d > 1e-6 ? v.clone().sub(c).divideScalar(d) : new THREE.Vector3(0, 1, 0); return c.clone().addScaledVector(u, need);
+  }
+  return v;
+}
+const LIVE_UP = new THREE.Vector3(0, 1, 0), LIVE_O = new THREE.Vector3();
+function liveModels(now) {                               // near the camera a probe shows its shape, farther out the glowing dot
+  if (!state.live || !LIVE.tracks) return;
+  const f = innerHeight / 2 / Math.tan(camera.fov * D2R / 2), taken = [], sel = state.sel && liveOf(state.sel);
+  for (const m of sel ? [sel, ...LIVE_REG.missions.filter(x => x !== sel)] : LIVE_REG.missions) {
+    const it = LIVE.items[m.id]; if (!it || !it.model) continue; const p = it.dot.position, d = camera.position.distanceTo(p);
+    const riding = state.flights.some(f => f.live && f.name === m.name); it.dot.scale.setScalar(Math.min(1, Math.max(0.1, d / 12)));
+    const on = !riding && it.dot.visible && d < 22 && !taken.some(q => q.distanceTo(p) < LIVE_SIZE * 1.6);      // probes side by side: one shape, the others stay dots
+    if (on) taken.push(p); const lab = labels[liveId(m.id)]; if (lab) lab.style.marginTop = on && d < 14 ? Math.round(LIVE_SIZE * 0.42 * f / d) + 'px' : '';
+    it.model.visible = on; it.dot.material.visible = it.glowS.visible = !riding && !(on && d < 14); if (!on) continue;
+    it.model.position.copy(p); it.model.up.copy(LIVE_UP);
+    const u = it.model.userData; if (u.tumble) { it.model.rotation.set(0.25, now * 1e-3 * u.tumble, 0.18); continue; }
+    it.model.lookAt(PB_SUN.has(m.id) || !pos3.earth ? LIVE_O : pos3.earth); if (u.spin) it.model.rotateZ(now * 1e-3 * u.spin);
+  }
+}
+function liveLook(key) {                                 // camera close to a chosen probe, from its sunlit side
+  const p = pos3[key]; if (!p) return; const sun = p.clone().negate().normalize(), side = new THREE.Vector3().crossVectors(LIVE_UP, sun).normalize();
+  const shield = PB_SUN.has(key.slice(2)), k = shield ? [0.7, 1.5, 0.7] : [1.35, 1, 0.7], R = Math.hypot(...k) * LIVE_SIZE;
+  const ideal = new THREE.Vector3().addScaledVector(sun, k[0]).addScaledVector(side, k[1]).addScaledVector(LIVE_UP, k[2]).normalize();
+  const dish = shield || !pos3.earth ? sun : pos3.earth.clone().sub(p).normalize(), n = new THREE.Vector3();      // the model faces this way: never look at its panels edge-on
+  const room = q => { const l = new THREE.Line3(q, p); let m = 9; for (const [id, o] of Object.entries(objs)) { const c = pos3[id]; if (c && id !== 'find') m = Math.min(m, l.closestPointToPoint(c, true, n).distanceTo(c) - o.r, q.distanceTo(c) - o.r * 1.2); } return m; };
+  let best = null, bs = -1e9;                        // the planets are drawn so large that they can stand in the way: take the best free direction
+  for (let i = -1; i < 160; i++) {
+    const y = 1 - 2 * (i + 0.5) / 160, a = i * 2.39996, d = i < 0 ? ideal : new THREE.Vector3(Math.sqrt(1 - y * y) * Math.cos(a), y, Math.sqrt(1 - y * y) * Math.sin(a)); if (Math.abs(d.y) > 0.8) continue;
+    const q = p.clone().addScaledVector(d, R), v = d.dot(ideal) + 0.9 * Math.min(0.6, Math.abs(d.dot(dish))) + 3 * Math.min(0, room(q) - LIVE_SIZE * 0.3) + (i < 0 ? 0.15 : 0);
+    if (v > bs) { bs = v; best = q; }
+  }
+  controls.target.copy(p); camera.position.copy(best);
+}
+(function liveLoop(now) { liveUpdate(false); liveModels(now || 0); requestAnimationFrame(liveLoop); })();
 function liveNext(m) {                                   // the next planned event from the date shown
   const until = e => jdOfIso(e.date) + (e.date.length === 7 ? 30 : e.date.length === 4 ? 365 : 0);   // a month or a year counts until its end
   const ev = (m.events || []).filter(e => e.date && until(e) >= state.jd).sort((a, b) => jdOfIso(a.date) - jdOfIso(b.date));
@@ -88,6 +127,7 @@ function liveCard(b) {
   const cmp = MP && MP.bodies.includes(m.launch_body) && (m.targets || []).some(x => MP.bodies.includes(x));
   return `<div><h2>${esc(m.name)}</h2><p class="caveat">${esc((m.agencies || []).join(', '))} · ${esc(m.status || '')}${m.status_as_of ? ' (as of ' + esc(m.status_as_of) + ')' : ''}</p></div>
     <p>${esc(m.purpose || '')}</p>
+    <div class="prof" data-prof="p-${esc(m.id)}"></div>
     <div class="kv"><span>Launch</span><b>${esc(liveFmt(m.launch_date))} from ${esc(BY[m.launch_body] ? BY[m.launch_body].name : m.launch_body || '')}</b>
       <span>Destination</span><b>${esc((m.target_names || m.targets || []).join(', '))}</b>
       <span>Path</span><b>${t ? `${isoOf(t.jd0)} to ${isoOf(t.last_jd)}` : 'not available'}</b></div>
@@ -113,7 +153,7 @@ function liveRide(m) {
   const t = it.t, samples = []; for (let i = 0; i < t.n; i += Math.max(1, Math.round(5 / t.step_days))) samples.push([t.jd0 + i * t.step_days, t.xyz[3 * i], t.xyz[3 * i + 1], t.xyz[3 * i + 2]]);
   const start = Math.max(t.jd0, Math.min(state.jd, t.last_jd - 30)), stops = (m.events || []).filter(e => e.body_id && BY[e.body_id] && e.date).map(e => ({ id: e.body_id, jd: jdOfIso(e.date), fly: /flyby|swing-?by|gravity assist/i.test(e.what) }))
     .filter(s => s.jd >= start && s.jd <= t.last_jd);
-  const ship = shipMesh(LIVE_ON); flightGroup.add(ship);
+  const own = probeMesh(m.id), ship = own || shipMesh(LIVE_ON); if (own) own.scale.setScalar(0.45); flightGroup.add(ship);
   const f = { from: m.launch_body, to: (m.targets || [])[0] || m.launch_body, name: m.name, dv: 0, jdDep: start, tof: t.last_jd - start, samples, ship, line: { material: { opacity: 1 } }, stops, live: true };
   state.flights.push(f); state.sel = null; renderPanel(); ride([f]);
 }

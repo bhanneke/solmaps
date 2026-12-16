@@ -145,5 +145,169 @@
  },
  "licence": {
   "PIA24168-Asteroid-99942Apophis-RadarImages-20210326.jpg": "JPL image, free to use with credit"
+ },
+ "missions": {
+  "psyche": {
+   "title": "Psyche (spacecraft)",
+   "img": "PIA21499 - Artist's Concept of Psyche Spacecraft with Five-Panel Array.jpg",
+   "built": "Maxar Technologies",
+   "mass": "2,608 kg at launch",
+   "power": "two solar wings of five panels each",
+   "caption": "Artist's concept of the Psyche spacecraft."
+  },
+  "lucy": {
+   "title": "Lucy (spacecraft)",
+   "img": "Lucy-PatroclusMenoetius-art.png",
+   "built": "Lockheed Martin",
+   "mass": "1,550 kg at launch",
+   "size": "about 13 m; each round solar panel 7.3 m across",
+   "power": "504 W at its farthest encounter",
+   "caption": "Artist's concept of Lucy at Patroclus and Menoetius."
+  },
+  "hera": {
+   "title": "Hera (space mission)",
+   "img": "Hera spacecraft design.jpg",
+   "built": "OHB",
+   "mass": "1,128 kg at launch",
+   "size": "body 1.6 × 1.6 × 1.7 m",
+   "caption": "Design of the Hera spacecraft."
+  },
+  "juice": {
+   "title": "Jupiter Icy Moons Explorer",
+   "img": "Juice flyby of Callisto artists impression.jpg",
+   "built": "Airbus Defence and Space",
+   "mass": "6,070 kg at launch",
+   "size": "16.8 × 27.1 × 13.7 m with solar panels",
+   "power": "850 W",
+   "caption": "Artist's impression of Juice at Callisto."
+  },
+  "europa-clipper": {
+   "title": "Europa Clipper",
+   "img": "Europa Clipper spacecraft model.png",
+   "built": "NASA JPL and Johns Hopkins Applied Physics Laboratory",
+   "mass": "6,065 kg at launch",
+   "size": "5 m high, 30.5 m across the solar panels",
+   "power": "600 W from solar panels",
+   "caption": "Model of Europa Clipper."
+  },
+  "bepicolombo": {
+   "title": "BepiColombo",
+   "img": "BepiColombo spacecraft model.png",
+   "built": "Airbus (MPO) and ISAS (Mio)",
+   "mass": "4,100 kg at launch",
+   "size": "MPO 2.4 × 2.2 × 1.7 m; Mio 1.8 × 1.1 m",
+   "power": "MPO 150 W, Mio 90 W",
+   "caption": "Model of MPO with the sunshield and Mio, still joined."
+  },
+  "osiris-apex": {
+   "title": "OSIRIS-REx",
+   "img": "OSIRIS-REx spacecraft model.png",
+   "built": "Lockheed Martin",
+   "mass": "2,110 kg at launch",
+   "size": "body 2.44 × 2.44 × 3.15 m",
+   "power": "1,226 to 3,000 W",
+   "caption": "Model of the spacecraft."
+  },
+  "hayabusa2": {
+   "title": "Hayabusa2",
+   "img": "Artist’s impression of Hayabusa2 touching down on asteroid 1998 KY26 (artist’s impression) (noirlab2527b).jpg",
+   "built": "NEC",
+   "mass": "600 kg at launch",
+   "size": "body 1 × 1.6 × 1.25 m",
+   "power": "2.6 kW at Earth's distance from the Sun",
+   "caption": "Artist's impression of Hayabusa2 at its next target, 1998 KY26."
+  },
+  "juno": {
+   "title": "Juno (spacecraft)",
+   "img": "Juno spacecraft model 1.png",
+   "built": "Lockheed Martin",
+   "mass": "3,625 kg at launch",
+   "size": "20.1 m across the three solar wings",
+   "power": "435 W at Jupiter",
+   "caption": "Model of Juno."
+  },
+  "new-horizons": {
+   "title": "New Horizons",
+   "img": "New Horizons spacecraft model 1.png",
+   "built": "Johns Hopkins Applied Physics Laboratory and SwRI",
+   "mass": "478 kg at launch",
+   "size": "2.2 × 2.1 × 2.7 m",
+   "power": "245 W at launch, from the heat of decaying plutonium",
+   "caption": "Model of New Horizons."
+  },
+  "voyager-1": {
+   "title": "Voyager 1",
+   "img": "Voyager spacecraft model.png",
+   "built": "NASA JPL",
+   "mass": "722 kg",
+   "power": "470 W at launch, from the heat of decaying plutonium",
+   "caption": "Model of the Voyager spacecraft."
+  },
+  "voyager-2": {
+   "title": "Voyager 2",
+   "img": "Voyager spacecraft model.png",
+   "built": "NASA JPL",
+   "mass": "722 kg",
+   "power": "470 W at launch, from the heat of decaying plutonium",
+   "caption": "Model of the Voyager spacecraft."
+  },
+  "parker": {
+   "title": "Parker Solar Probe",
+   "img": "Parker Solar Probe.jpg",
+   "built": "Johns Hopkins Applied Physics Laboratory",
+   "mass": "685 kg at launch",
+   "size": "1 × 3 × 2.3 m",
+   "power": "343 W at closest approach",
+   "caption": "Artist's concept of Parker Solar Probe at the Sun."
+  },
+  "solar-orbiter": {
+   "title": "Solar Orbiter",
+   "img": "Solar Orbiter ESA20813950.jpg",
+   "built": "Airbus Defence and Space",
+   "mass": "1,800 kg at launch",
+   "size": "body 2.5 × 3.1 × 2.7 m",
+   "power": "180 W",
+   "caption": "Artist's impression of Solar Orbiter."
+  },
+  "escapade-blue": {
+   "title": "ESCAPADE",
+   "img": "EscaPADE.png",
+   "built": "Rocket Lab",
+   "mass": "535 kg at launch (each of the twins)",
+   "size": "4.88 × 1.65 × 1.09 m with solar panels",
+   "power": "288 W when Mars is farthest from the Sun",
+   "caption": "Artist's concept of one of the twins at Mars."
+  },
+  "escapade-gold": {
+   "title": "ESCAPADE",
+   "img": "EscaPADE.png",
+   "built": "Rocket Lab",
+   "mass": "535 kg at launch (each of the twins)",
+   "size": "4.88 × 1.65 × 1.09 m with solar panels",
+   "power": "288 W when Mars is farthest from the Sun",
+   "caption": "Artist's concept of one of the twins at Mars."
+  },
+  "mmx": {
+   "title": "Martian Moons eXploration",
+   "img": "MMX-CG02.jpg",
+   "built": "JAXA",
+   "mass": "4,480 kg at launch",
+   "caption": "Artist's concept of MMX.",
+   "credit": "JAXA"
+  },
+  "tianwen-2": {
+   "title": "Tianwen-2",
+   "img": "Tianwen-2 mockup 01.jpg",
+   "built": "China Academy of Space Technology",
+   "mass": "about 2,100 kg at launch",
+   "caption": "Mockup of Tianwen-2 at an exhibition."
+  },
+  "roadster": {
+   "title": "Elon Musk's Tesla Roadster",
+   "img": "Elon Musk's Tesla Roadster (40143096241).jpg",
+   "built": "Tesla",
+   "mass": "about 1,300 kg; about 5,900 kg with the attached rocket stage",
+   "caption": "Photo taken by a camera on the car shortly after launch."
+  }
  }
 }

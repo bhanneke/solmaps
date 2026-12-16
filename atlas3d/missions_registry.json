@@ -620,12 +620,12 @@
     "https://www.esa.int/Science_Exploration/Space_Science/BepiColombo/BepiColombo_factsheet",
     "https://www.esa.int/Science_Exploration/Space_Science/BepiColombo/Latest_updates_BepiColombo_s_arrival_at_Mercury"
    ],
-   "status_as_of": "2026-09-21 (latest ESA arrival-updates entry); Horizons fit through 2026-10-22",
+   "status_as_of": "2026-12-16",
    "notes": "RECENT CHANGE: arrival moved from Dec 2025 to Nov 2026 because of reduced electric-propulsion thrust (Horizons note dated 2024-09-02). Mercury flyby #3: ESA 19 June 2023 vs Horizons 20 June 2023. Nominal/extended mission ends from Horizons only.",
-   "status_detail": "final approach; Mercury orbit insertion due 2026-11-21",
+   "status_detail": "reached Mercury orbit in November 2026",
    "id": "bepicolombo",
    "short": "BepiColombo",
-   "status": "final approach to Mercury",
+   "status": "in orbit around Mercury",
    "targets": [
     "mercury"
    ],

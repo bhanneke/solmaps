@@ -33,6 +33,43 @@ async function findLookup(q) {                       // matching objects for a t
   for (const e of hits) if (!seen.has(e[0]) && res.length < 12) { seen.add(e[0]); res.push(e); }
   return { res, more };
 }
+/* Everything else on the site, searched on the page itself: bodies of the map, spacecraft, and the moons of the Moons view.
+Each entry: name, what it is, words to match, rank (planets first) and what a click does. */
+async function findLocal() {
+  if (FIND.local) return FIND.local;
+  const L = [], add = (n, what, rank, go, extra = []) => L.push({ n, what, rank, go, w: [...new Set([n, ...n.split(/[\s()\/-]+/), ...extra].map(findNorm).filter(Boolean))] });
+  add('Sun', 'centre of the map', 0, () => { select(null); resetView(); });
+  const KIND = { planet: ['planet', 0], dwarf: ['dwarf planet', 1], moon: ['moon', 2], asteroid: ['asteroid', 3], population: ['region', 4], lagrange: ['balance point', 5] };
+  for (const b of BODIES) { const [k, r] = KIND[b.type] || [b.type, 6];
+    add(b.name, b.type === 'moon' ? `moon of ${BY[b.parent].name}` : b.iau === false ? 'dwarf planet candidate' : k, r, () => select(b.id), [b.id]); }
+  for (const m of LIVE_REG.missions) add(m.name, 'spacecraft', 2, () => liveSelect(m.id), [m.short || '']);
+  try {                                              // the small moons open in the Moons view
+    const M = await findJSON('moons.json'), have = new Set(BODIES.filter(b => b.type === 'moon').map(b => b.parent + '|' + b.name));
+    for (const [pid, v] of Object.entries(M.planets)) for (const m of v.moons) if (!have.has(pid + '|' + m.n))
+      add(m.n, `moon of ${v.name}`, 4, async () => { await moOpen(true, pid); moPick(m.c, true); });
+    FIND.local = L;
+  } catch (e) {}                                     // without the moons this time; the next search tries again
+  return L;
+}
+function findTypo(a, b) {                            // edits between two words (a swap of neighbours counts once), for "ploto"
+  const D = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 0; j <= b.length; j++) D[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+    D[i][j] = Math.min(D[i - 1][j] + 1, D[i][j - 1] + 1, D[i - 1][j - 1] + (a[i - 1] !== b[j - 1]));
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) D[i][j] = Math.min(D[i][j], D[i - 2][j - 2] + 1);
+  }
+  return D[a.length][b.length];
+}
+async function findOnSite(q) {                       // { hits: names starting with the text, near: close spellings }
+  q = findNorm(q); if (q.length < 2) return { hits: [], near: [] };
+  const L = await findLocal(), by = (a, b) => b.x - a.x || a.o.rank - b.o.rank || a.o.n.localeCompare(b.o.n, 'en', { numeric: true });
+  const hits = L.filter(o => o.w.some(w => w.startsWith(q))).map(o => ({ o, x: o.w.includes(q) })).sort(by).slice(0, 8).map(h => h.o);
+  const tol = q.length >= 8 ? 2 : 1, near = hits.length || q.length < 4 || /\d/.test(q) ? [] :
+    L.map(o => ({ o, x: -Math.min(...o.w.filter(w => w.length > 3).map(w => findTypo(q, w)), 9) })).filter(h => h.x >= -tol).sort(by).slice(0, 4).map(h => h.o);
+  return { hits, near };
+}
+function findGo(o) { state.find = false; o.go(); }
+const FIND_ONMAP = { 20000001: 1, 20000004: 1, 20000016: 1, 20134340: 1, 20136199: 1, 20136108: 1, 20136472: 1, 20225088: 1, 20050000: 1, 20090482: 1, 20120347: 1 };   // catalogue entries of bodies with a name as id
+const findTwin = e => FIND_ONMAP[e[0]] || (e[0] > 2e7 && BY[String(e[0] - 2e7)]);
 function findShort(n) { return n.replace(/^\((.*)\)$/, '$1').replace(/^(\d+)\s+([^(]+?)\s*\(.*\)$/, '$1 $2'); }
 async function findPick(e) {                         // e: an index entry [spkid, name, H, class, neo, word, file]
   if (!FIND.files[e[6]]) FIND.files[e[6]] = await findJSON(FIND.base + `obj/${e[6]}.json`);
@@ -64,15 +101,16 @@ function findUpdate() {                              // keep the found object an
 const findDate = day => isoOf(2461345.5 + day);
 const findDur = d => d > 730 ? `${(d / 365.25).toFixed(1)} years` : `${Math.round(d)} days`;
 function findSearchBox(val) {
-  return `<label class="findbox">Find an asteroid or comet<input type="search" id="findQ" placeholder="name, number or designation, e.g. Apophis" autocomplete="off" value="${esc(val || '')}"></label>
+  return `<label class="findbox">Find anything on the map<input type="search" id="findQ" placeholder="e.g. Mars, Titan, Voyager, Apophis" autocomplete="off" value="${esc(val || '')}"></label>
     <div id="findRes" class="findres" role="listbox"></div>`;
 }
 function findPanel() {
-  return `<div><h2>Find an asteroid or comet</h2>
-    <p class="caveat">All ${'1,578,679'} objects of JPL's Small-Body Database that the solmaps screening reaches, with the cheapest transfer from and to Earth, Mars and Ceres between 2026 and 2100.</p>
+  return `<div><h2>Find</h2>
+    <p class="caveat">Planets, moons, dwarf planets, spacecraft and ${'1,578,679'} asteroids and comets.</p>
     ${findSearchBox('')}
-    <h3>Examples</h3><div class="list findex">${FIND_EXAMPLES.map(([t, q, why]) => `<button type="button" data-findq="${q}">${esc(t)}<small>${esc(why)}</small></button>`).join('')}</div>
-    <p class="caveat">The screening ranks objects: it moves them on two-body orbits from their catalogue elements, which drift over decades and ignore close encounters. Source: data release v0.2, part D (<a href="data.html#screening">Data page</a>).</p></div>`;
+    <h3>Planets and Pluto</h3><div class="list">${BODIES.filter(b => b.type === 'planet' || b.id === 'pluto').map(b => `<button type="button" data-findbody="${esc(b.id)}">${esc(b.name)}</button>`).join('')}</div>
+    <h3>Asteroids and comets to try</h3><div class="list findex">${FIND_EXAMPLES.map(([t, q, why]) => `<button type="button" data-findq="${q}">${esc(t)}<small>${esc(why)}</small></button>`).join('')}</div>
+    <p class="caveat">Asteroids and comets come from JPL's Small-Body Database, as far as the solmaps screening reaches, with the cheapest transfer from and to Earth, Mars and Ceres between 2026 and 2100. The screening ranks objects: it moves them on two-body orbits from their catalogue elements, which drift over decades and ignore close encounters. Source: data release v0.2, part D (<a href="data.html#screening">Data page</a>).</p></div>`;
 }
 function findCard(b) {
   const r = b.rec, el = r.el, cls = FIND_CLASS[r.c] || r.c || (r.k[0] === 'c' ? 'comet' : 'asteroid');
@@ -108,23 +146,36 @@ function bindFind() {
   const run = async () => {
     const my = ++FIND.seq, v = q.value;
     if (findNorm(v).length < 2) { out.innerHTML = ''; return; }
-    let r; try { r = await findLookup(v); } catch (e) { out.innerHTML = '<p class="caveat">The search files could not be loaded.</p>'; return; }
-    if (my !== FIND.seq) return;                    // a newer keystroke is on its way
-    out.innerHTML = r.res.map(e => `<button type="button" class="findhit" data-findid="${e[0]}" data-findfile="${e[6]}">${esc(findShort(e[1]))}
-        <small>${esc(FIND_CLASS[e[3]] || e[3] || '')}${e[4] ? ' · near-Earth' : ''}</small></button>`).join('')
-      + (r.more && r.res.length < 12 ? '<p class="caveat">Type more letters to see all matches.</p>' : !r.res.length ? '<p class="caveat">No match.</p>' : '');
-    out._hits = r.res;
+    const site = await findOnSite(v); if (my !== FIND.seq) return;       // a newer keystroke is on its way
+    const row = (o, i, g) => `<button type="button" class="findhit" data-findsite="${g}${i}">${esc(o.n)}<small>${esc(o.what)}</small></button>`;
+    const top = site.hits.map((o, i) => row(o, i, 'h')).join(''), near = site.near.length ? '<p class="caveat">Did you mean:</p>' + site.near.map((o, i) => row(o, i, 'n')).join('') : '';
+    const show = (cat, r) => { out._site = site; out._hits = r ? r.res : [];
+      out._first = site.hits[0] ? () => findGo(site.hits[0]) : r && r.res[0] ? () => findPick(r.res[0]) : site.near[0] ? () => findGo(site.near[0]) : null;
+      out.innerHTML = (top || cat ? top + cat : '') + near; };
+    show(top ? '<p class="caveat">Searching the asteroids and comets…</p>' : '', null);
+    let r; try { r = await findLookup(v); } catch (e) { if (my === FIND.seq) show('<p class="caveat">The asteroid and comet files could not be loaded.</p>', null); return; }
+    if (my !== FIND.seq) return;
+    const cat = r.res.map(e => `<button type="button" class="findhit" data-findid="${e[0]}" data-findfile="${e[6]}">${esc(findShort(e[1]))}
+        <small>${findTwin(e) ? 'catalogue entry with cheapest transfers' : esc(FIND_CLASS[e[3]] || e[3] || '') + (e[4] ? ' · near-Earth' : '')}</small></button>`).join('');
+    show((top && cat ? '<h3>Asteroids and comets</h3>' : '') + cat
+      + (r.more && r.res.length < 12 ? '<p class="caveat">Type more letters to see all matches.</p>' : !cat && !top && !near ? '<p class="caveat">No match.</p>' : ''), r);
   };
+  FIND.run = run;
   q.addEventListener('input', run);
-  q.addEventListener('keydown', ev => { if (ev.key === 'Enter' && out._hits && out._hits[0]) findPick(out._hits[0]); });
-  out.addEventListener('click', ev => { const b = ev.target.closest('[data-findid]'); if (b) findPick(out._hits.find(e => String(e[0]) === b.dataset.findid)); });
+  q.addEventListener('keydown', async ev => { if (ev.key !== 'Enter') return; if (!out._first) await run(); if (out._first) out._first(); });
+  out.addEventListener('click', ev => {
+    const s = ev.target.closest('[data-findsite]'); if (s) { const k = s.dataset.findsite; findGo(out._site[k[0] === 'h' ? 'hits' : 'near'][+k.slice(1)]); return; }
+    const b = ev.target.closest('[data-findid]'); if (b) findPick(out._hits.find(e => String(e[0]) === b.dataset.findid)); });
   const P = $('panel');
   P.querySelectorAll('[data-findq]').forEach(b => b.addEventListener('click', async () => {
     q.value = b.dataset.findq; await run(); if (out._hits && out._hits[0]) findPick(out._hits[0]);
   }));
+  P.querySelectorAll('[data-findbody]').forEach(b => b.addEventListener('click', () => { state.find = false; select(b.dataset.findbody); }));
   P.querySelectorAll('[data-findfly]').forEach(b => b.addEventListener('click', () => { const [h, d] = b.dataset.findfly.split(':'); findFly(h, +d); }));
 }
 function findOpen() {
+  for (const [b, v] of [['btnTable', state.tableView], ['btnNet3', state.net3d], ['btnNet', state.netView], ['btnTrade', state.tradeView], ['btnMission', state.mView], ['btnClose', CA.on], ['btnMoons', MO.on]]) if (v) $(b).click();      // the map has to be visible
+  findLocal();
   state.find = true; state.sel = null; state.follow = null; state.journey = false; $('btnJourney').setAttribute('aria-pressed', false);
   openPanel(true); renderPanel(); const q = $('findQ'); if (q) q.focus();
 }
@@ -132,4 +183,5 @@ $('btnFind').addEventListener('click', findOpen);
 $('btnJourney').addEventListener('click', () => { if (state.find) { state.find = false; renderPanel(); } });
 { const m = location.hash.match(/^#find=([^&]+)/);                      // shared link: #find=apophis
   if (m) setTimeout(async () => { findOpen(); const q = $('findQ'); q.value = decodeURIComponent(m[1]); q.dispatchEvent(new Event('input'));
-    try { const r = await findLookup(q.value); if (r.res[0]) findPick(r.res[0]); } catch (e) {} }, 1800); }
+    const w = findNorm(q.value), s = await findOnSite(q.value); let r = { res: [] }; try { r = await findLookup(q.value); } catch (e) {}
+    if (r.res[0] && (r.res[0][5] === w || !s.hits[0])) findPick(r.res[0]); else if (s.hits[0] || s.near[0]) findGo(s.hits[0] || s.near[0]); }, 1800); }

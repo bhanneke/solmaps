@@ -53,6 +53,21 @@ def lead(x, n=620):
         out += (' ' if out else '') + s
     return out
 
+def craft(out, cache, clean, used):
+    """the live missions: key p-<mission id>; pictures and technical facts chosen in profiles_config.json, the facts as given in the article's infobox"""
+    ms = CFG['missions']; T = sorted({m['title'] for m in ms.values()}); files = sorted({m['img'] for m in ms.values()})
+    q = wiki(cache, 'craft_lead', prop='extracts|info', exintro=1, explaintext=1, exlimit=20, inprop='url', titles='|'.join(T))
+    im = {p['title'][5:]: p['imageinfo'][0] for p in wiki(cache, 'craft_img', prop='imageinfo', iiprop='url|extmetadata|mime', iiurlwidth=500, titles='|'.join('File:' + f for f in files))['pages'].values() if 'imageinfo' in p}
+    for mid, m in ms.items():
+        p = resolve(q, m['title']); x = re.sub(r'\s*\((?:Japanese|Chinese):[^)]*\)', '', p['extract']); o = out['p-' + mid] = {'t': p['title'], 'x': lead(x), 'u': p['fullurl'], **{k: m[k] for k in ('built', 'mass', 'size', 'power') if k in m}}
+        i = im[m['img']]; e = {k: v['value'] for k, v in i['extmetadata'].items()}; lic = clean(e.get('LicenseShortName')); assert re.match(r'(public domain|cc0|cc by)', lic, re.I) and not re.search(r'\bN[CD]\b', lic), (mid, lic)
+        name = re.sub(r'[^A-Za-z0-9]+', '-', pathlib.Path(m['img']).stem)[:60].strip('-').lower() + '.jpg'; raw, dst = cache / ('raw_' + name), ROOT / 'docs' / 'profiles' / name
+        if not raw.exists(): raw.write_bytes(get(i['thumburl'], True)); time.sleep(1.5)
+        if not dst.exists() and raw.read_bytes()[:4] == b'\x89PNG':       # cut-outs get the page's dark background (ffmpeg)
+            subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(raw), '-filter_complex', 'color=0x0b1220:s=16x16[b];[b][0]scale2ref[c][i];[c][i]overlay=shortest=1,scale=480:-2', '-frames:v', '1', '-q:v', '4', str(dst)], check=True)
+        if not dst.exists(): subprocess.run(['sips', '-s', 'format', 'jpeg', '-s', 'formatOptions', '72', '-Z', '480', str(raw), '--out', str(dst)], check=True, capture_output=True)
+        used.add(name); o['img'] = {'f': name, 'c': m.get('credit') or clean(e.get('Artist'))[:140] or 'Wikimedia Commons', 'l': lic, 'u': i['descriptionurl'], 'd': m['caption']}
+
 def main(cache):
     cache = pathlib.Path(cache); cache.mkdir(parents=True, exist_ok=True)
     h = (ROOT / 'atlas3d' / 'solar-system-3d.html').read_text(); i = h.index('[', h.find('"bodies":')); bodies, _ = json.JSONDecoder().raw_decode(h[i:])
@@ -98,8 +113,6 @@ def main(cache):
         cap = re.split(r'(?<=[a-z)][.])\s+(?=[A-Z])', re.sub(r'^English:\s*', '', clean(e.get('ImageDescription'))))[0]; cap = cap if 8 < len(cap) <= 170 else ''
         cap = CFG.get('caption', {}).get(key, cap)             # uploaders' notes and vandalised captions replaced or dropped
         used.add(name); out[key]['img'] = {'f': name, 'c': clean(e.get('Artist'))[:140] or 'Wikimedia Commons', 'l': lic, 'u': m['descriptionurl'], **({'d': cap} if cap else {})}
-    for q in (ROOT / 'docs' / 'profiles').iterdir():
-        if q.name not in used: q.unlink()
     for key in [b['id'] for b in bodies if b['type'] in ('asteroid', 'dwarf')] + ['eris', 'quaoar', 'orcus', 'salacia']:
         n = SBDB.get(key, key); f = cache / f'sbdb_{n}.json'
         if not f.exists(): f.write_text(get(f'https://ssd-api.jpl.nasa.gov/sbdb.api?sstr={n}&discovery=1&phys-par=1')); time.sleep(0.5)
@@ -114,6 +127,9 @@ def main(cache):
         if m.get('d') and m['y']: o['disc'] = f"Discovered {m['y']} by {m['d']}." if v['kind'] == 'planet' or pid == 'pluto' else f"Discovered {m['y']} ({m['d']})."
         if m.get('r'): o['diam'] = round(2 * m['r'], 1)
     for key, s in MADE.items(): out[key]['made'] = s
+    craft(out, cache, clean, used)
+    for q in (ROOT / 'docs' / 'profiles').iterdir():
+        if q.name not in used: q.unlink()
     for key, u in NASA.items(): out[key]['nasa'] = u
     (ROOT / 'docs' / 'profiles.json').write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')))
     print(len(want), 'bodies;', sum('x' in o for o in out.values()), 'descriptions;', sum('img' in o for o in out.values()), 'pictures in', len(used), 'files;', sum('disc' in o for o in out.values()), 'discoveries')

@@ -165,7 +165,7 @@ figcaption{font-size:12.5px;color:var(--dim);margin:0 0 4px}.xsurf{margin-top:14
   <button type="button" id="btnLive" aria-pressed="false">Live missions</button>
   <button type="button" id="btnClose" aria-pressed="false" title="Asteroids passing close to Earth in the coming weeks">Close approaches</button>
   <button type="button" id="btnMoons" aria-pressed="false" title="The moons of the planets, dwarf planets and asteroids">Moons</button>
-  <button type="button" id="btnFind" title="Find an asteroid or comet among 1.58 million">Find</button>
+  <button type="button" id="btnFind" title="Search planets, moons, spacecraft, asteroids and comets">Find</button>
   <button type="button" id="btnTour" title="Guided tour" aria-label="Guided tour">?</button>
   <details class="menu" id="mCamera"><summary>Camera</summary><div class="pop"><div class="grp"><button type="button" id="btnTop">Top view</button><button type="button" id="btnReset">Whole system</button><button type="button" id="btnLabels" aria-pressed="true">Labels</button></div></div></details>
   <div class="grp" id="viewOpts"><details class="menu" id="mDisplay" hidden><summary>Display</summary><div class="pop" id="dispPop"></div></details><span id="n3ctl" class="grp" hidden><select id="n3Color" aria-label="Line colour in the whole-network view"><option value="imbalance">colour = go-return imbalance</option><option value="time">colour = travel time</option><option value="cost">colour = km/s</option></select></span><select id="n3Scale" aria-label="Distance scale in the network views" hidden><option value="log">log scale</option><option value="sqrt">square-root scale</option><option value="linear">linear scale</option></select><select id="nvMetric" aria-label="Distance in the network view" hidden><option value="time">distance = travel time</option><option value="fuel">distance = fuel</option></select></div>
@@ -358,7 +358,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(css('--void'));
 const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 5000);
 const controls = new THREE.OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true; controls.dampingFactor = 0.08; controls.minDistance = 1.2; controls.maxDistance = 400;
+controls.enableDamping = true; controls.dampingFactor = 0.08; controls.minDistance = 0.8; controls.maxDistance = 400;
 function resetView() { camera.position.set(0, 55, 95); controls.target.set(0, 0, 0); state.follow = null; }
 resetView();
 scene.add(new THREE.AmbientLight(0x404858, 0.9));
@@ -565,7 +565,7 @@ function select(id) {
   state.sel = id; state.follow = id && pos3[id] ? id : null;
   if (state.follow) {
     const r = (objs[id] && objs[id].r) || 0.3, d = BY[id].type === 'population' ? 18 : Math.max(4, r * 9);
-    const p = pos3[id]; controls.target.copy(p); camera.position.copy(p.clone().add(new THREE.Vector3(d * 0.5, d * 0.45, d * 0.75)));
+    const p = pos3[id]; controls.target.copy(p); camera.position.copy(p.clone().add(new THREE.Vector3(d * 0.5, d * 0.45, d * 0.75))); if (BY[id].type === 'mission') liveLook(id);
   }
   renderPanel();
 }
@@ -925,13 +925,28 @@ $('btnReset').onclick = () => { select(null); resetView(); };
 $('btnLabels').onclick = () => { state.labels = !state.labels; $('btnLabels').setAttribute('aria-pressed', String(state.labels)); $('labels').hidden = !state.labels; };
 $('labels').style.pointerEvents = 'none';
 
-// picking: nearest projected body within 18 px
+// picking: the body under or within 18 px of the pointer (its drawn disc counts, the smaller one in front wins), else the label under it
+function pickAt(cx, cy) {
+  const w = innerWidth, h = innerHeight, f = h / 2 / Math.tan(camera.fov * D2R / 2); let best = null, bd = 18, br = 0;
+  for (const [id, p] of Object.entries(pos3)) {
+    const v = p.clone().project(camera); if (v.z > 1) continue;
+    const r = Math.min(400, ((objs[id] && objs[id].r) || 0) * f / camera.position.distanceTo(p));
+    const d = Math.max(0, Math.hypot((v.x + 1) / 2 * w - cx, (1 - v.y) / 2 * h - cy) - r);
+    if (d < bd || (d === bd && best && r < br)) { bd = d; best = id; br = r; }
+  }
+  if (best && bd < 6 && labels[best] && !labels[best].hidden) return best;      // clearly on a labelled body; otherwise a label under the pointer says more
+  if (state.labels) for (const [id, l] of Object.entries(labels)) {
+    if (l.hidden || !pos3[id]) continue; const b = l.getBoundingClientRect();
+    if (cx >= b.left - 2 && cx <= b.right + 2 && cy >= b.top - 2 && cy <= b.bottom + 2) return id;
+  }
+  return best;
+}
 let down = null;
+renderer.domElement.addEventListener('pointermove', e => { if (!e.buttons && e.pointerType !== 'touch') renderer.domElement.style.cursor = pickAt(e.clientX, e.clientY) ? 'pointer' : ''; });
 renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
 renderer.domElement.addEventListener('pointerup', e => {
   if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4) return;
-  let best = null, bd = 18; const w = innerWidth, h = innerHeight;
-  for (const [id, p] of Object.entries(pos3)) { const v = p.clone().project(camera); if (v.z > 1) continue; const x = (v.x + 1) / 2 * w, y = (1 - v.y) / 2 * h, d = Math.hypot(x - e.clientX, y - e.clientY); if (d < bd) { bd = d; best = id; } }
+  const best = pickAt(e.clientX, e.clientY);
   if (best) select(best);
 });
 
@@ -1065,7 +1080,7 @@ function rideStep() {
     const enc = st2 && st2.fly && w2 > 0 ? ` · <b>slingshot past ${esc(BY[st2.id] ? BY[st2.id].name : st2.id)} ${dt > 1 ? 'in ' + Math.round(dt) + ' days' : dt < -1 ? Math.round(-dt) + ' days ago' : 'now'}</b>` : '';
     $('rideTxt').innerHTML = r.done ? `<b>Arrived at ${esc(g.name)}</b> on ${isoOf(state.jd)} after ${Math.round(g.tof)} days${leg}`
       : state.jd < g.jdDep ? `<b>Waiting at ${esc(nodeName(g.from))}</b> until ${isoOf(g.jdDep)}${leg}`
-      : `<b>On board to ${esc(g.name)}</b>${leg} · <span class="num">${isoOf(state.jd)}</span> · day <span class="num">${day}</span> of ${Math.round(g.tof)} · <span class="num">${sun.toFixed(2)}</span> AU from the Sun${togo != null ? ` · <span class="num">${togo.toFixed(2)}</span> AU to go` : ''} · ${g.dv.toFixed(2)} km/s${enc}`;
+      : `<b>On board ${g.live ? '' : 'to '}${esc(g.name)}</b>${leg} · <span class="num">${isoOf(state.jd)}</span> · day <span class="num">${day}</span> of ${Math.round(g.tof)} · <span class="num">${sun.toFixed(2)}</span> AU from the Sun${togo != null ? ` · <span class="num">${togo.toFixed(2)}</span> AU to go` : ''}${g.live ? '' : ` · ${g.dv.toFixed(2)} km/s`}${enc}`;
   }
 }
 
@@ -1983,6 +1998,7 @@ addEventListener('hashchange', openFromHash);
 if (location.hash.length > 1) openFromHash();
 </script>
 <script>/*MISSION_JS*/</script>
+<script>/*PROBES_JS*/</script>
 <script>/*LIVE_JS*/</script>
 <script>/*CLOSE_JS*/</script>
 <script>/*FINDER_JS*/</script>

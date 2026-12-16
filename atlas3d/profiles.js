@@ -11,6 +11,7 @@ function pfHTML(id) {
   if (p.disc) rows.push(['Discovery', esc(p.disc)]);
   if (p.made) rows.push(['Made of', esc(p.made)]);
   else if (sp) rows.push(['Made of', `Spectral type ${esc(p.spec)} points to ${sp[1]}.`]);
+  for (const [k, t] of [['built', 'Built by'], ['mass', 'Mass'], ['size', 'Size'], ['power', 'Power']]) if (p[k]) rows.push([t, esc(p[k])]);
   if (p.diam) rows.push(['Diameter', pfNum(p.diam, 'km')]);
   if (p.rho) rows.push(['Density', `${esc(String(p.rho))} g/cm³ (water: 1)`]);
   if (p.rot) rows.push(['Rotation', pfNum(p.rot, 'hours')]);

@@ -48,6 +48,7 @@ live = json.load(open(here / 'missions_registry.json')) if (here / 'missions_reg
 html = html.replace('/*LIVE_DATA*/', j(live)).replace('/*LIVE_JS*/', (here / 'live.js').read_text())
 html = html.replace('/*TOUR_JS*/', (here / 'tour.js').read_text())
 html = html.replace('/*CLOSE_JS*/', (here / 'close.js').read_text())   # close approaches; data loaded at runtime
+html = html.replace('/*PROBES_JS*/', (here / 'probes.js').read_text())   # simple 3D models of the live missions
 html = html.replace('/*PROFILES_JS*/', (here / 'profiles.js').read_text())   # pictures and facts per body; data loaded at runtime
 html = html.replace('/*MOON_COUNT*/{}', j({k: v['total'] for k, v in json.load(open(root / 'docs' / 'moons.json'))['planets'].items()}))
 html = html.replace('/*MOONS_JS*/', (here / 'moons.js').read_text())   # moons of the outer planets; data loaded at runtime
