@@ -162,6 +162,10 @@ launched on the first Falcon Heavy, serves the map's hidden view.
 - **Environment.** Pinned container (`env/Dockerfile`: pykep 3.0.0, numpy 2.5.4, Python 3.14). Commits of
   github.com/bhanneke/solmaps: first run `adfd502`, repair `628eba2`, last stage `0455ea4`.
 
+  Reading flight times: each value holds for a launch on exactly that day. On a poor launch day the cheapest classic flight
+  runs up to the 2.5 Hohmann limit (Earth to Saturn on 2026-12-15: 5,521 days, 24.0 km/s; on 2027-07-03: 2,397 days,
+  11.7 km/s). Such a flight time is the limit of the search, so compare launch days before quoting a travel time.
+
 
 ### B. Flyby routes
 

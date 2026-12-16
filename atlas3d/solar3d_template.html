@@ -146,6 +146,7 @@ figcaption{font-size:12.5px;color:var(--dim);margin:0 0 4px}.xsurf{margin-top:14
 #moPlanets{display:flex;flex-wrap:wrap;gap:6px 16px}.mogrp{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}#moInfo h3{margin:4px 0;font-size:17px;color:var(--ink);text-transform:none;letter-spacing:0}#moInfo p{margin:4px 0}#moInfo .prof{max-height:34vh;overflow:auto;border-bottom:1px solid var(--rule);margin-bottom:8px}
 .prof figure{margin:0 0 8px}.prof img{display:block;width:100%;max-height:230px;object-fit:contain;background:#000;border-radius:6px}.prof figcaption,.prof .pfsrc{font-size:12px;color:var(--dim)}.prof p{font-size:14px;line-height:1.5;margin:6px 0}.prof dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:8px 0;font-size:13.5px}.prof dt{color:var(--dim)}.prof dd{margin:0}
 #moInfo .prof figure{float:left;width:150px;margin:0 12px 6px 0}@media (max-width:820px){#moInfo .prof{max-height:none}}
+.meta.warn{color:var(--sun)}
 .dgrp{margin:6px 0}.dlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;margin:4px 0 0 4px;font-size:13px}.dlist label{white-space:nowrap}
 #dispPop{max-height:70vh;overflow:auto;min-width:280px}
 </style>
@@ -590,13 +591,19 @@ function bestDirect(from, to, k, H) {
   for (let j = Math.max(0, k); j <= Math.min(k + H, NET.meta.n - 1); j++) { if (r.dep[j] == null) continue; const v = r.dep[j] + r.arr[j]; if (!b || v < b.dv) b = { dv: v, k: j, tof: r.tof[j] }; }
   return b;
 }
+function tofLimit(from, to) {                           // longest flight time the data on screen allows for a pair, days: 2.5 Hohmann times, or the chosen years
+  const y = /^(\d+)y$/.exec(state.cap || ''); if (y) return +y[1] * 365.25;
+  const a = id => { const k = BY[id] && elements(BY[id], 2461345.5); return k && k.a; }, a1 = a(from), a2 = a(to);
+  return a1 && a2 ? Math.min(36525, 2.5 * Math.PI * Math.pow((a1 + a2) / 2, 1.5) / Math.sqrt(2.9591220828e-4)) : Infinity;
+}
+const atLimit = (from, to, tof) => tof >= 0.97 * tofLimit(from, to);
 function windowsDirect(from, to, k, H) {               // every launch window inside the horizon: cheapest date of each dip in cost
   const r = ROUTES[from + '>' + to]; if (!r) return [];
   const j0 = Math.max(0, k), j1 = Math.min(k + H, NET.meta.n - 1), v = j => r.dep[j] == null ? Infinity : r.dep[j] + r.arr[j];
   const mins = [];
   for (let j = j0; j <= j1; j++) {
     const c = v(j); if (!isFinite(c)) continue;
-    if ((j === j0 || c <= v(j - 1)) && (j === j1 || c <= v(j + 1))) mins.push({ dv: c, k: j, tof: r.tof[j] });
+    if ((j === j0 || c <= v(j - 1)) && (j === j1 || c <= v(j + 1))) mins.push({ dv: c, k: j, tof: r.tof[j], next: j === j1 && v(j + 1) < c ? nextDip(v, j) : null });      // next: the period ends while the cost still falls
   }
   mins.sort((a, b) => a.dv - b.dv);
   const kept = [];
@@ -701,6 +708,7 @@ function drawFlyby(group, path, color, opacity) {
     ring.position.copy(S(arcAt(l.el, 0))); ring.lookAt(camera.position); group.add(ring);
   }
 }
+function nextDip(v, j) { let b = j + 1; while (b + 1 < NET.meta.n && v(b + 1) <= v(b)) b++; return { k: b, dv: v(b) }; }      // the launch day where the cost stops falling
 const SLING = 0x4fd6e8;
 function rampColor(dv) { const t = Math.min(1, Math.max(0, (dv - 3) / 12)), c = new THREE.Color(); c.setHSL(0.13 - 0.13 * t, 0.9, 0.62 - 0.18 * t); return c; }
 function clearGroup(g) { for (const c of [...g.children]) { g.remove(c); c.geometry && c.geometry.dispose(); c.material && c.material.dispose(); } }
@@ -715,7 +723,7 @@ function rebuildRoutes() {
     const wins = windowsDirect(from, to, k, state.H); if (!wins.length) continue;
     const rows = wins.map(b => {
       const jdDep = jdOfK(b.k);
-      return { key: n.id + '@' + b.k, site: n.id, from, to, name: n.name, dv: b.dv, jdDep, tof: b.tof, el: solveArc(from, to, jdDep, b.tof), fly: null };
+      return { key: n.id + '@' + b.k, site: n.id, from, to, name: n.name, dv: b.dv, jdDep, tof: b.tof, next: b.next, limit: atLimit(from, to, b.tof), el: solveArc(from, to, jdDep, b.tof), fly: null };
     });
     // each flyby route in the horizon goes with the window whose departure date lies closest
     const jd0 = jdOfK(k), jd1 = jdOfK(k + state.H);
@@ -812,16 +820,18 @@ function routesPanel() {
       const r = o.r, on = !!state.shown && state.shown.has(o.key);
       const kind = o.sling ? `<span style="color:#4fd6e8">Slingshot via ${esc(o.via)}</span>` : 'Direct flight';
       const note = o.sling ? (r.flyPath ? (r.flyPath.estimated ? ' · flyby dates estimated' : '') : ' · path not drawn') : (r.el ? '' : ' · path not drawn');
+      const hint = o.sling ? '' : [r.next ? `This is the last day of the chosen period; the cost keeps falling until ${isoOf(jdOfK(r.next.k))} (${r.next.dv.toFixed(2)} km/s).` : '',
+        r.limit ? `${state.cap === 'classic' ? 'The list looks at flights up to 2.5 times the textbook flight time' : 'The list looks at flights up to the chosen length'}, and this one reaches that limit. That is often a sign of a poor launch day; a longer flight could be cheaper.` : ''].filter(Boolean).join(' ');
       const can = o.sling ? !!r.flyPath : !!r.el;
       return `<div class="r${o.sling ? ' slingrow' : ''}" style="border-left-color:#${rampColor(o.dv).getHexString()}"><div class="head"><span class="name">${kind}</span><span class="vt" title="${DV_TIP}">${o.dv.toFixed(2)} km/s</span></div>
-        <div class="meta">leave ${isoOf(o.jd)} · ${o.days} days of flight${note}</div>
+        <div class="meta">leave ${isoOf(o.jd)} · ${o.days} days of flight${note}</div>${hint ? `<div class="meta warn">${hint}</div>` : ''}
         <div class="list"><button type="button" data-show="${o.key}" aria-pressed="${on}" ${can ? '' : 'disabled'}>Show on map</button><button type="button" ${o.sling ? `data-sling="${r.key}"` : `data-launch="${r.key}"`} ${can ? '' : 'disabled'}>Launch a ship and ride along</button><button type="button" data-gojd="${o.jd}">Jump to departure</button></div></div>`;
     }).join('');
   }).join('');
   const fl = state.flights.map((f, i) => { const t = state.jd - f.jdDep; const st = t < 0 ? `departs in ${Math.ceil(-t)} days` : t <= f.tof ? `in flight, day ${Math.floor(t)} of ${f.tof}` : 'arrived'; return `<div class="meta">${esc(nodeName(f.from))} to ${esc(f.name)}: ${st}</div>`; }).join('');
   return `<div><h2>Routes ${state.routeMode === 'to' ? 'to' : 'from'} ${esc(BY[from].name)}${state.routeOther && BY[state.routeOther] ? (state.routeMode === 'to' ? ' from ' : ' to ') + esc(BY[state.routeOther].name) : ''}</h2>${routeVisBar()}<p class="caveat">Each row is one way to fly there, cheapest first: a direct flight, or a slingshot that swings past a planet to save fuel. Launch dates between ${isoOf(jdOfK(k))} and ${isoOf(jdOfK(k + state.H))}.</p>
     <details class="caveat"><summary>How to read this list</summary><p>The cost is the speed change the engines must deliver (Δv): the more km/s, the more fuel. It counts the burn out of the parking orbit and the burn into orbit at the destination (matching speed at small bodies). Colours run from cheap (gold) to costly (red). ${DV_REF}</p>
-    <p>Direct flights: for every launch opportunity in the period the list keeps its cheapest departure day; opportunities more than 3 km/s above a destination's best are left out. Slingshots come from the solmaps flyby search, which has so far run for flights from Earth to Jupiter, Ceres, Vesta and Psyche; on the map they are dashed cyan, with a ring at each planet they pass.</p></p></div>
+    <p>Direct flights: for every launch opportunity in the period the list keeps its cheapest departure day; opportunities more than 3 km/s above a destination's best are left out. The flight time belongs to the cheapest flight leaving that day, so a poor launch day can show a very long flight; yellow notes mark such rows. Slingshots come from the solmaps flyby search, which has so far run for flights from Earth to Jupiter, Ceres, Vesta and Psyche; on the map they are dashed cyan, with a ring at each planet they pass.</p></p></div>
     ${state.flights.length ? `<div><h3>Your ships</h3>${fl}<div class="list"><button type="button" id="clearShips">Clear ships</button></div><p class="caveat">Press play to watch them fly, or launch another and ride along.</p></div>` : ''}
     <div class="res">${rows}</div>
     <p class="caveat">Costs: ${esc(NET.meta.ephemeris || '')}. ${esc(NET.meta.method)}</p>`;
@@ -1741,7 +1751,7 @@ function tableRows() {
   if (TROWS) return TROWS;
   const rows = [];
   for (const r of NET.routes) for (const w of windowsDirect(r.from, r.to, 0, NET.meta.n))
-    rows.push({ type: 'direct', from: r.from, to: r.to, leave: jdOfK(w.k), days: w.tof, dv: w.dv, via: '' });
+    rows.push({ type: 'direct', from: r.from, to: r.to, leave: jdOfK(w.k), days: w.tof, dv: w.dv, via: '', limit: atLimit(r.from, r.to, w.tof) });
   for (const f of FBR) {
     if (!f.feasible || f.seq.length < 3) continue;
     rows.push({ type: 'slingshot', from: f.origin, to: f.target, leave: f.launch_mjd2000 + 2451544.5, days: Math.round(f.tof_days), dv: f.dv,
@@ -1780,7 +1790,7 @@ function drawTable() {
   for (const th of document.querySelectorAll('.ttab th[data-k]')) th.toggleAttribute('aria-sort', th.dataset.k === k);
   const fmtD = n => n >= 730 ? (n / 365.25).toFixed(1) + ' y' : Math.round(n) + ' d';
   $('tBody').innerHTML = shown.map((r, i) => `<tr><td>${r.type}</td><td>${esc(nodeName(r.from))}</td><td>${esc(nodeName(r.to))}</td><td class="num">${isoOf(r.leave)}</td><td class="num">${isoOf(r.arrive)}</td>
-    <td class="num">${fmtD(r.days)}</td><td class="num">${r.dv.toFixed(2)}</td><td>${esc(r.via)}</td><td><button type="button" data-tride="${i}">Ride along</button> <button type="button" data-tgo="${i}">Date</button></td></tr>`).join('');
+    <td class="num"${r.limit ? ' title="The longest flight the table considers: often a sign of a poor launch day, and a longer flight could be cheaper."' : ''}>${fmtD(r.days)}${r.limit ? ' (limit)' : ''}</td><td class="num">${r.dv.toFixed(2)}</td><td>${esc(r.via)}</td><td><button type="button" data-tride="${i}">Ride along</button> <button type="button" data-tgo="${i}">Date</button></td></tr>`).join('');
   TSHOWN = shown;
 }
 let TSHOWN = [];
