@@ -1845,7 +1845,6 @@
    "id": "roadster",
    "name": "Tesla Roadster (Starman)",
    "short": "Roadster",
-   "egg": true,
    "agencies": [
     "SpaceX"
    ],
@@ -1924,7 +1923,7 @@
     "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='-143205'&MAKE_EPHEM=NO",
     "https://whereisroadster.com/"
    ],
-   "notes": "Easter egg: hidden from the Live missions list; type \"starman\" or open #roadster. Facts and encounters from the JPL Horizons header (solution #11, fit to 374 observations, 8 Feb to 19 Mar 2018). Encounter dates beyond the 2030s carry uncertainties of hours to days (3-sigma).",
+   "notes": "Listed since 2026-12-16; typing \"starman\" or opening #roadster also selects it. Facts and encounters from the JPL Horizons header (solution #11, fit to 374 observations, 8 Feb to 19 Mar 2018). Encounter dates beyond the 2030s carry uncertainties of hours to days (3-sigma).",
    "status_as_of": "2026-12-02 (JPL Horizons header, revised 2025-01-03)",
    "target_names": [
     "none: it keeps orbiting the Sun"

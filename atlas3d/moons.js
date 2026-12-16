@@ -88,7 +88,7 @@ function moPlanet(id) {                              // build the scene of one p
   const c2 = k => D.moons.filter(m => m.g === k).length, far = c2('pro') + c2('retro') > 0;
   for (const b of $('moPlanets').querySelectorAll('[data-mp]')) b.setAttribute('aria-pressed', String(b.dataset.mp === id));
   $('moZoom').hidden = !D.moons.some(m => m.el[0] > MO.reach * 1.2);
-  $('moMeta').textContent = `${D.total} known moon${D.total === 1 ? '' : 's'} of ${moName(id)}. Source: JPL Solar System Dynamics, orbits from JPL Horizons for 1 January 2027.` + (D.no_orbit ? ` ${D.no_orbit.map(x => x.n).join(', ')} has no orbit in JPL's table, so the figure shows ${D.moons.length}.` : '');
+  $('moMeta').innerHTML = esc(`${D.total} known moon${D.total === 1 ? '' : 's'} of ${moName(id)}. Source: JPL Solar System Dynamics, orbits from JPL Horizons for 1 January 2027.` + (D.no_orbit ? ` ${D.no_orbit.map(x => x.n).join(', ')} has no orbit in JPL's table, so the figure shows ${D.moons.length}.` : '')) + (BY[id] ? ` <button type="button" data-mobody="${esc(id)}">Show ${esc(moName(id))} on the map</button>` : '');
   $('moKey').innerHTML = D.kind !== 'planet' ? '' : Object.entries(MO_G).filter(([k]) => c2(k)).map(([k, g]) => `<span title="${esc(g[2])}"><i style="background:${g[0]}"></i>${esc(g[1])}: <b>${c2(k)}</b></span>`).join('');
   moZoom('inner'); moList(); moInfo(); if (D.moons.length === 1) moPick(D.moons[0].c);      // one moon: show it right away
 }
@@ -171,7 +171,7 @@ async function moOpen(on, planet) {
     try { const r = await fetch('moons.json', { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); MO.data = await r.json(); }
     catch (e) { $('moMeta').textContent = 'The moon data did not load. Please reload the page.'; return; }
     if (!MO.on) return;
-    moInit(); $('moPlanets').innerHTML = [['planet', 'Planets'], ['dwarf', 'Dwarf planets'], ['asteroid', 'Asteroids']].map(([k, t]) => `<span class="mogrp"><span class="lbl">${t}</span><span class="grp seg">${Object.entries(MO.data.planets).filter(([, v]) => v.kind === k).map(([id, v]) => `<button type="button" data-mp="${id}">${esc(v.name)} <small>${v.total}</small></button>`).join('')}</span></span>`).join('');
+    moInit(); $('moPlanets').innerHTML = [['planet', 'Planets'], ['dwarf', 'Dwarf planets and candidates'], ['asteroid', 'Asteroids']].map(([k, t]) => `<span class="mogrp"><span class="lbl">${t}</span><span class="grp seg">${Object.entries(MO.data.planets).filter(([, v]) => v.kind === k).map(([id, v]) => `<button type="button" data-mp="${id}">${esc(v.name)} <small>${v.total}</small></button>`).join('')}</span></span>`).join('');
   }
   MO.t = Date.now(); moSize(); moPlanet(MO.data.planets[planet] ? planet : MO.p); moSun(); moHash(); MO.last = 0;
   if (!MO.loop) { MO.loop = true; } requestAnimationFrame(moFrame);
@@ -187,6 +187,7 @@ $('moList').addEventListener('click', e => { const s = e.target.closest('[data-m
 $('moList').addEventListener('keydown', e => { const r = e.target.closest('tr[data-mo]'); if (r && e.key === 'Enter') moPick(r.dataset.mo); });
 $('moFilter').addEventListener('input', moList);
 $('moInfo').addEventListener('click', e => { const b = e.target.closest('[data-matlas]'); if (b) { moOpen(false); select(b.dataset.matlas); } });
+$('moMeta').addEventListener('click', e => { const b = e.target.closest('[data-mobody]'); if (b) { moOpen(false); select(b.dataset.mobody); } });
 $('moPlay').addEventListener('click', () => { MO.playing = !MO.playing; $('moPlay').textContent = MO.playing ? 'Pause' : 'Play'; });
 $('moNow').addEventListener('click', () => { MO.t = Date.now(); });
 $('moRate').addEventListener('change', e => { MO.rate = +e.target.value; });

@@ -5,7 +5,7 @@ marker at its position on the date shown; its path is solid where it has flown a
 Selecting a probe opens its card and lets the camera follow it, like a body. The page never extends a trajectory beyond
 the span Horizons holds: where it ends, the card says so. */
 const LIVE_REG = JSON.parse(document.getElementById('live-data').textContent);
-const LIVE = { tracks: null, loading: null, group: new THREE.Group(), items: {}, lastJd: null };
+const LIVE = { tracks: null, loading: null, group: new THREE.Group(), items: {}, lastJd: null, full: true };       // full: every probe shows its whole path, not only the part around the date
 scene.add(LIVE.group); LIVE.group.visible = false;
 Object.assign(state, { live: false });
 const LIVE_ON = 0x4fd6e8, LIVE_SEL = 0xf2b84b;
@@ -34,8 +34,10 @@ async function liveLoad() {
     const dot = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 8), new THREE.MeshBasicMaterial({ color: LIVE_ON }));
     const glowS = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture('rgba(150,240,255,0.9)', 'rgba(80,200,240,0)'), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
     glowS.scale.set(0.35, 0.35, 1); dot.add(glowS);
-    LIVE.group.add(flown, plan, dot);
-    LIVE.items[m.id] = { t, flown, plan, dot };
+    const faint = line => { const g = new THREE.BufferGeometry(); for (const k in line.geometry.attributes) g.setAttribute(k, line.geometry.attributes[k]); return new THREE.Line(g, line.material.clone()); };      // same points, own draw range
+    const past = faint(flown), ahead = faint(plan);
+    LIVE.group.add(past, ahead, flown, plan, dot);
+    LIVE.items[m.id] = { t, flown, plan, past, ahead, dot };
     if (!labels[liveId(m.id)]) makeLabel(liveId(m.id), m.short || m.name, false).classList.add('live');
   }
   return LIVE.tracks;
@@ -45,15 +47,18 @@ function liveUpdate(force) {
   LIVE.lastJd = state.jd;
   for (const m of LIVE_REG.missions) {
     const it = LIVE.items[m.id]; if (!it) continue;
-    if (m.egg && !LIVE.egg) { it.flown.visible = it.plan.visible = it.dot.visible = false; delete pos3[liveId(m.id)]; continue; }
     it.flown.visible = it.plan.visible = true;
-    // overview: a tail of half a year behind and ahead of each probe; a selected probe shows its whole path in gold
+    // overview: the whole path of each probe, faint, with a brighter half year behind and ahead of it; a selected probe shows its path in gold
     const t = it.t, i = Math.max(0, Math.min(t.n - 1, Math.floor((state.jd - t.jd0) / t.step_days)));
     const anySel = state.sel && state.sel.startsWith('m:'), sel = state.sel === liveId(m.id), col = sel ? LIVE_SEL : LIVE_ON;
     const tail = sel ? t.n : Math.max(2, Math.round(180 / t.step_days)), a = Math.max(0, i - tail);
     it.flown.geometry.setDrawRange(a, state.jd < t.jd0 ? 0 : i - a + 1); it.plan.geometry.setDrawRange(Math.min(i, t.n - 1), Math.min(tail, t.n - i));
     it.flown.material.color.setHex(col); it.plan.material.color.setHex(col); it.dot.material.color.setHex(col);
     it.flown.material.opacity = sel ? 1 : anySel ? 0.18 : 0.75; it.plan.material.opacity = sel ? 0.9 : anySel ? 0.12 : 0.5;
+    it.past.visible = it.ahead.visible = LIVE.full && !sel;
+    it.past.geometry.setDrawRange(0, state.jd < t.jd0 ? 0 : i + 1); it.ahead.geometry.setDrawRange(i, t.n - i);
+    const far = t.step_days > 5 ? 0.5 : 0.22;          // the few long paths out of the system stand out from the many loops around the Sun
+    it.past.material.opacity = anySel ? 0.06 : far; it.ahead.material.opacity = anySel ? 0.04 : far * 0.6;
     const p = liveAt(t, state.jd);
     it.dot.visible = !!p;
     if (p) { const v = S(p); it.dot.position.copy(v); pos3[liveId(m.id)] = v; } else delete pos3[liveId(m.id)];
@@ -66,10 +71,11 @@ function liveNext(m) {                                   // the next planned eve
   return ev[0] || null;
 }
 function liveList() {
-  const rows = LIVE_REG.missions.filter(m => !m.egg || LIVE.egg).map(m => ({ m, n: liveNext(m), t: LIVE.tracks && LIVE.tracks.tracks[m.id] }))
+  const rows = LIVE_REG.missions.map(m => ({ m, n: liveNext(m), t: LIVE.tracks && LIVE.tracks.tracks[m.id] }))
     .sort((a, b) => (a.n ? jdOfIso(a.n.date) : Infinity) - (b.n ? jdOfIso(b.n.date) : Infinity));
   const days = d => { const x = Math.round(jdOfIso(d) - state.jd); return x > 730 ? `in ${(x / 365.25).toFixed(1)} years` : x > 1 ? `in ${x} days` : 'now'; };
-  return `<div><h2>Live missions</h2><p class="caveat">Spacecraft in flight on ${isoOf(state.jd)}, sorted by their next event. Paths from JPL Horizons (fetched ${esc(LIVE.tracks ? LIVE.tracks.fetched : '…')}): solid where the probe has flown, dashed where the plan lies ahead. Click a probe for its card.</p></div>
+  return `<div><h2>Live missions</h2><p class="caveat">Spacecraft in flight on ${isoOf(state.jd)}, sorted by their next event. Paths from JPL Horizons (fetched ${esc(LIVE.tracks ? LIVE.tracks.fetched : '…')}): solid where the probe has flown, dashed where the plan lies ahead. Click a probe for its card.</p>
+    <div class="list"><button type="button" id="livePaths" aria-pressed="${LIVE.full}">Full paths</button></div></div>
     <div class="res">${rows.map(({ m, n, t }) => `<div class="r live"><div class="head"><span class="name">${esc(m.name)}</span><span class="vt">${esc((m.agencies || []).join(', '))}</span></div>
       <div class="meta">${n ? `${esc(n.what)}${n.body ? ' · ' + esc(n.body) : ''} · ${esc(liveFmt(n.date))} (${days(n.date)})` : esc(m.status || '')}${t ? '' : ' · no trajectory in Horizons'}</div>
       <div class="list"><button type="button" data-live="${esc(m.id)}">Show</button></div></div>`).join('')}</div>
@@ -128,6 +134,7 @@ function bindLive() {
     const r = P.querySelector('#liveRide'); if (r) r.addEventListener('click', () => liveRide(sel));
     const c = P.querySelector('#liveCmp'); if (c) c.addEventListener('click', () => liveCompare(sel));
   }
+  const lp = P.querySelector('#livePaths'); if (lp) lp.addEventListener('click', () => { LIVE.full = !LIVE.full; liveUpdate(true); lp.setAttribute('aria-pressed', LIVE.full); });
   const back = P.querySelector('#liveBack'); if (back) back.addEventListener('click', () => { state.sel = null; state.follow = null; renderPanel(); });
 }
 async function liveSet(on) {
@@ -145,9 +152,8 @@ async function liveSet(on) {
 }
 async function liveSelect(id) { if (!state.live) await liveSet(true); liveUpdate(true); select(liveId(id)); }
 $('btnLive').addEventListener('click', () => liveSet(!state.live));
-/* Easter egg: type "starman" anywhere, or open #roadster, and the Tesla Roadster launched on the first Falcon Heavy joins
-   the live missions, selected, with its predicted close passes by Earth and Mars from JPL. */
-async function liveEgg() { LIVE.egg = true; await liveSelect('roadster'); }
+/* Shortcut: typing "starman" anywhere, or opening #roadster, selects the Tesla Roadster from the live missions. */
+const liveEgg = () => liveSelect('roadster');
 let eggKeys = '';
 addEventListener('keydown', e => {
   if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;

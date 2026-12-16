@@ -1,5 +1,5 @@
 {
- "fetched": "2026-11-09",
+ "fetched": "2026-12-16",
  "bodies": [
   {
    "id": "2",
@@ -375,6 +375,174 @@
     }
    },
    "note": "listed for its transfers; the resource atlas has no entry for it"
+  },
+  {
+   "id": "eris",
+   "name": "Eris",
+   "type": "dwarf",
+   "iau": true,
+   "parent": "Sun",
+   "orbit": {
+    "source": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=136199&full-prec=1",
+    "verification": "fetched",
+    "table": "JPL Small-Body Database API (full precision), heliocentric ecliptic J2000",
+    "semi_major_axis_au": 67.93394687853566,
+    "eccentricity": 0.4382385347971672,
+    "inclination_deg": 43.9258279471791,
+    "elements": {
+     "a_au": 67.93394687853566,
+     "e": 0.4382385347971672,
+     "i_deg": 43.9258279471791,
+     "node_deg": 36.00477044417249,
+     "arg_peri_deg": 150.7949235840312,
+     "M_deg": 211.774434275007,
+     "epoch_jd_tdb": 2461200.5
+    }
+   }
+  },
+  {
+   "id": "haumea",
+   "name": "Haumea",
+   "type": "dwarf",
+   "iau": true,
+   "parent": "Sun",
+   "orbit": {
+    "source": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=136108&full-prec=1",
+    "verification": "fetched",
+    "table": "JPL Small-Body Database API (full precision), heliocentric ecliptic J2000",
+    "semi_major_axis_au": 43.06029023650952,
+    "eccentricity": 0.1944430148898797,
+    "inclination_deg": 28.20847393040364,
+    "elements": {
+     "a_au": 43.06029023650952,
+     "e": 0.1944430148898797,
+     "i_deg": 28.20847393040364,
+     "node_deg": 121.7860561329425,
+     "arg_peri_deg": 240.6905472508661,
+     "M_deg": 223.2104118812299,
+     "epoch_jd_tdb": 2461200.5
+    }
+   }
+  },
+  {
+   "id": "makemake",
+   "name": "Makemake",
+   "type": "dwarf",
+   "iau": true,
+   "parent": "Sun",
+   "orbit": {
+    "source": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=136472&full-prec=1",
+    "verification": "fetched",
+    "table": "JPL Small-Body Database API (full precision), heliocentric ecliptic J2000",
+    "semi_major_axis_au": 45.57093317300052,
+    "eccentricity": 0.1588889953992523,
+    "inclination_deg": 29.02785603743067,
+    "elements": {
+     "a_au": 45.57093317300052,
+     "e": 0.1588889953992523,
+     "i_deg": 29.02785603743067,
+     "node_deg": 79.2948338209406,
+     "arg_peri_deg": 297.0922733397207,
+     "M_deg": 169.9379962048232,
+     "epoch_jd_tdb": 2461200.5
+    }
+   }
+  },
+  {
+   "id": "gonggong",
+   "name": "Gonggong",
+   "type": "dwarf",
+   "iau": false,
+   "parent": "Sun",
+   "orbit": {
+    "source": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=225088&full-prec=1",
+    "verification": "fetched",
+    "table": "JPL Small-Body Database API (full precision), heliocentric ecliptic J2000",
+    "semi_major_axis_au": 66.86666567773766,
+    "eccentricity": 0.5042510000302973,
+    "inclination_deg": 30.89906721170288,
+    "elements": {
+     "a_au": 66.86666567773766,
+     "e": 0.5042510000302973,
+     "i_deg": 30.89906721170288,
+     "node_deg": 336.8383156185827,
+     "arg_peri_deg": 206.6232839773693,
+     "M_deg": 111.664541568459,
+     "epoch_jd_tdb": 2461200.5
+    }
+   }
+  },
+  {
+   "id": "quaoar",
+   "name": "Quaoar",
+   "type": "dwarf",
+   "iau": false,
+   "parent": "Sun",
+   "orbit": {
+    "source": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=50000&full-prec=1",
+    "verification": "fetched",
+    "table": "JPL Small-Body Database API (full precision), heliocentric ecliptic J2000",
+    "semi_major_axis_au": 43.15617622670811,
+    "eccentricity": 0.03520019261837198,
+    "inclination_deg": 7.991575800732639,
+    "elements": {
+     "a_au": 43.15617622670811,
+     "e": 0.03520019261837198,
+     "i_deg": 7.991575800732639,
+     "node_deg": 188.9191248092036,
+     "arg_peri_deg": 163.209046106457,
+     "M_deg": 292.8487574842713,
+     "epoch_jd_tdb": 2461200.5
+    }
+   }
+  },
+  {
+   "id": "orcus",
+   "name": "Orcus",
+   "type": "dwarf",
+   "iau": false,
+   "parent": "Sun",
+   "orbit": {
+    "source": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=90482&full-prec=1",
+    "verification": "fetched",
+    "table": "JPL Small-Body Database API (full precision), heliocentric ecliptic J2000",
+    "semi_major_axis_au": 39.37686537914865,
+    "eccentricity": 0.2205240628250881,
+    "inclination_deg": 20.55681019612,
+    "elements": {
+     "a_au": 39.37686537914865,
+     "e": 0.2205240628250881,
+     "i_deg": 20.55681019612,
+     "node_deg": 268.4053519455824,
+     "arg_peri_deg": 73.56848606705262,
+     "M_deg": 189.0972913554275,
+     "epoch_jd_tdb": 2461200.5
+    }
+   }
+  },
+  {
+   "id": "salacia",
+   "name": "Salacia",
+   "type": "dwarf",
+   "iau": false,
+   "parent": "Sun",
+   "orbit": {
+    "source": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=120347&full-prec=1",
+    "verification": "fetched",
+    "table": "JPL Small-Body Database API (full precision), heliocentric ecliptic J2000",
+    "semi_major_axis_au": 42.05521225409177,
+    "eccentricity": 0.1046039838127425,
+    "inclination_deg": 23.92719899399624,
+    "elements": {
+     "a_au": 42.05521225409177,
+     "e": 0.1046039838127425,
+     "i_deg": 23.92719899399624,
+     "node_deg": 280.254342318715,
+     "arg_peri_deg": 308.9773054038262,
+     "M_deg": 134.6779349662037,
+     "epoch_jd_tdb": 2461200.5
+    }
+   }
   }
  ]
 }

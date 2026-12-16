@@ -51,7 +51,10 @@
   "99942": "Apophis's surface composition probably matches that of LL chondrites.",
   "25143": "Itokawa's composition was found to match the common type of meteorites known as \"low-total-iron, low metal ordinary chondrites\".",
   "341843": "Visible and near-infrared spectroscopy show that 2008 EV5's composition is similar to that of carbonaceous chondrite meteorites.",
-  "moon": "Geochemical mapping made from orbit suggests a crust of mostly anorthosite."
+  "moon": "Geochemical mapping made from orbit suggests a crust of mostly anorthosite.",
+  "haumea": "Best-fit modeling of the surface spectra suggested that 66% to 80% of the Haumean surface appears to be pure crystalline water ice, with one contributor to the high albedo possibly hydrogen cyanide or phyllosilicate clays.",
+  "makemake": "Makemake's surface is similar to that of Pluto: it is highly reflective, covered largely by frozen methane, and stained reddish-brown by tholins.",
+  "gonggong": "Gonggong is very red, likely due to the presence of organic compounds called tholins on its surface."
  },
  "nasa": {
   "mercury": "https://science.nasa.gov/mercury/",

@@ -15,8 +15,8 @@ API = 'https://en.wikipedia.org/w/api.php?'
 TITLE = {'mercury': 'Mercury (planet)', 'moon': 'Moon', 'phobos': 'Phobos (moon)', 'deimos': 'Deimos (moon)', 'io': 'Io (moon)', 'europa': 'Europa (moon)',
          'ganymede': 'Ganymede (moon)', 'callisto': 'Callisto (moon)', 'titan': 'Titan (moon)', 'triton': 'Triton (moon)', 'charon': 'Charon (moon)', 'ceres': 'Ceres (dwarf planet)', 'vesta': '4 Vesta',
          'nea': 'Near-Earth object', 'main_belt_inner': 'Asteroid belt', 'main_belt_outer': 'Asteroid belt', 'hildas': 'Hilda asteroid', 'jupiter_trojans': 'Jupiter trojan',
-         'kuiper_belt': 'Kuiper belt', '341843': '(341843) 2008 EV5', '175706': '(175706) 1996 FG3', 'eris': 'Eris (dwarf planet)', 'quaoar': 'Quaoar', 'orcus': '90482 Orcus', 'salacia': '120347 Salacia'}
-SBDB = {'ceres': '1', 'vesta': '4', 'psyche': '16', 'pluto': '134340', 'eris': '136199', 'quaoar': '50000', 'orcus': '90482', 'salacia': '120347'}
+         'kuiper_belt': 'Kuiper belt', '341843': '(341843) 2008 EV5', '175706': '(175706) 1996 FG3', 'eris': 'Eris (dwarf planet)', 'haumea': 'Haumea', 'makemake': 'Makemake', 'gonggong': 'Gonggong (dwarf planet)', 'quaoar': 'Quaoar', 'orcus': '90482 Orcus', 'salacia': '120347 Salacia'}
+SBDB = {'ceres': '1', 'vesta': '4', 'psyche': '16', 'pluto': '134340', 'eris': '136199', 'haumea': '136108', 'makemake': '136472', 'gonggong': '225088', 'quaoar': '50000', 'orcus': '90482', 'salacia': '120347'}
 BAD = re.compile(r'orbit|diagram|animation|comparison|\.gif$|\.svg|\.webm|\.ogv|light.?curve|symbol|trajector|chart|plot|inclination|distribution', re.I)
 CFG = json.load(open(ROOT / 'atlas3d' / 'profiles_config.json')) if (ROOT / 'atlas3d' / 'profiles_config.json').exists() else {}
 SKIP, MADE, NASA, IMG = set(CFG.get('skip', [])), CFG.get('made', {}), CFG.get('nasa', {}), CFG.get('img', {})

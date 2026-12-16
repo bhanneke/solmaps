@@ -343,8 +343,8 @@ function moonLocal(b, jd) {
 const SC = 12, R0 = 0.3;
 const dispR = r => SC * Math.log(1 + r / R0);
 function S(p) { const r = Math.hypot(p[0], p[1], p[2]); if (!r) return new THREE.Vector3(); const k = dispR(r) / r; return new THREE.Vector3(p[0] * k, p[2] * k, -p[1] * k); }   // ecliptic z is up
-const SIZE = { mercury: 0.35, venus: 0.58, earth: 0.62, mars: 0.45, jupiter: 1.7, saturn: 1.45, uranus: 1.05, neptune: 1.0, pluto: 0.26, ceres: 0.26, vesta: 0.2, psyche: 0.18 };
-const COLOR = { mercury: 0x9b9189, venus: 0xd9b56c, earth: 0x4f88c8, mars: 0xc4532f, jupiter: 0xd3a874, saturn: 0xe2cf96, uranus: 0x92d4dc, neptune: 0x4d70d8, pluto: 0xc9b49c,
+const SIZE = { mercury: 0.35, venus: 0.58, earth: 0.62, mars: 0.45, jupiter: 1.7, saturn: 1.45, uranus: 1.05, neptune: 1.0, pluto: 0.26, eris: 0.26, haumea: 0.2, makemake: 0.2, gonggong: 0.19, quaoar: 0.18, orcus: 0.17, salacia: 0.16, ceres: 0.26, vesta: 0.2, psyche: 0.18 };
+const COLOR = { mercury: 0x9b9189, venus: 0xd9b56c, earth: 0x4f88c8, mars: 0xc4532f, jupiter: 0xd3a874, saturn: 0xe2cf96, uranus: 0x92d4dc, neptune: 0x4d70d8, pluto: 0xc9b49c, eris: 0xdedcd6, haumea: 0xcfd6da, makemake: 0xb98566, gonggong: 0xa8624a, quaoar: 0x9c7360, orcus: 0xa9adb0, salacia: 0x7d7a77,
   moon: 0xb9b9b9, phobos: 0x8a7a6a, deimos: 0x9a8a7a, io: 0xe4d26a, europa: 0xd8cbb0, ganymede: 0x9d9285, callisto: 0x6d6258, titan: 0xd8a650, enceladus: 0xf0f4f6, triton: 0xc9cfd6, charon: 0x9c958f,
   ceres: 0x8d8b88, vesta: 0xa59a8c, psyche: 0x9aa0a8 };
 const MOON_SIZE = { moon: 0.22, ganymede: 0.22, titan: 0.22, callisto: 0.2, io: 0.18, europa: 0.16, triton: 0.16, charon: 0.14, enceladus: 0.1, phobos: 0.08, deimos: 0.07 };
@@ -520,6 +520,7 @@ function intro() {
     <div class="legend">${CATS.map(c => `<div>${glyph(c, 13)}<span>${c.label}</span></div>`).join('')}</div>
     <div><h3>Evidence</h3><div class="legend"><div>${pill('confirmed')}<span>measured in place or in a returned sample</span></div><div>${pill('strong')}<span>several independent remote-sensing lines</span></div><div>${pill('inferred')}<span>spectral class or density analogy</span></div><div>${pill('speculative/disputed')}<span>hypothesis or contested</span></div></div></div>
     <div><h3>Jump to</h3><div class="list">${['earth', 'moon', 'mars', 'phobos', 'ceres', 'vesta', 'psyche', 'jupiter', 'europa', 'saturn', 'enceladus', 'titan', 'kuiper_belt'].map(id => `<button type="button" data-open="${id}">${esc(BY[id].name.replace(/\s*\(.*\)/, ''))}</button>`).join('')}</div></div>
+    <div><h3>Dwarf planets and candidates</h3><div class="list">${BODIES.filter(b => b.type === 'dwarf').sort((a, b) => a.orbit.semi_major_axis_au - b.orbit.semi_major_axis_au).map(b => `<button type="button" data-open="${esc(b.id)}">${esc(b.name)}</button>`).join('')}</div></div>
     <p class="caveat">Data: ${esc(DATA.meta.title)}, compiled ${esc(DATA.meta.compiled)}. Planet positions use JPL Table 1 elements (valid 1800 to 2050; later dates are approximate), small bodies JPL Small-Body Database elements, moons JPL mean elements. Moon distances are spread out for visibility.</p>`;
 }
 const MOON_COUNT = /*MOON_COUNT*/{};                // body -> number of moons, from docs/moons.json
@@ -527,7 +528,7 @@ function dossier(b) {
   const o = b.orbit || {}, ph = b.physical || {};
   const moons = BODIES.filter(x => x.parent === b.id);
   const res = (b.resources || []).filter(r => (EV[r.evidence] ?? 0) >= state.evMin);
-  return `<div><h2>${esc(b.name)}</h2><p class="caveat">${esc(b.type)}${b.parent && b.parent !== 'Sun' ? ' · around ' + esc(BY[b.parent]?.name || b.parent) : ''}${b.use ? ' · ' + esc(b.use) : ''}</p></div>
+  return `<div><h2>${esc(b.name)}</h2><p class="caveat">${b.type === 'dwarf' ? (b.iau === false ? 'dwarf planet candidate' : 'dwarf planet') : esc(b.type)}${b.parent && b.parent !== 'Sun' ? ' · around ' + esc(BY[b.parent]?.name || b.parent) : ''}${b.use ? ' · ' + esc(b.use) : ''}</p></div>
     <div class="prof" data-prof="${esc(b.id)}"></div>
     <div class="kv">${now(b)}
       ${o.semi_major_axis_au ? `<span>Orbit</span><b>${(+o.semi_major_axis_au).toFixed(3)} AU · e ${(+o.eccentricity).toFixed(3)} · i ${(+o.inclination_deg).toFixed(1)}°</b>` : ''}
