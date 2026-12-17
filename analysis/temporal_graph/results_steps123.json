@@ -1,0 +1,602 @@
+{
+ "meta": {
+  "grid_days": 10,
+  "tolerance_kms": 0.1,
+  "stages": {
+   "1": [
+    "earth"
+   ],
+   "2": [
+    "earth",
+    "eml1",
+    "moon"
+   ],
+   "3": [
+    "earth",
+    "eml1",
+    "moon",
+    "mars",
+    "ceres",
+    "101955",
+    "162173"
+   ]
+  },
+  "nodes": [
+   "earth",
+   "venus",
+   "mercury",
+   "mars",
+   "ceres",
+   "vesta",
+   "psyche",
+   "433",
+   "101955",
+   "162173",
+   "jupiter",
+   "saturn",
+   "eml1",
+   "moon"
+  ],
+  "ends": [
+   "earth",
+   "venus",
+   "mercury",
+   "mars",
+   "ceres",
+   "vesta",
+   "psyche",
+   "433",
+   "101955",
+   "162173",
+   "jupiter",
+   "saturn",
+   "eml1"
+  ],
+  "cap": "2.5 Hohmann times per pair",
+  "max_stops": 3,
+  "jd0": 2461345.5,
+  "start_dates": [
+   2461345.5,
+   2480025.5,
+   1869
+  ],
+  "share_options_at_limit": 0.0
+ },
+ "W120": {
+  "step1": {
+   "journeys": 291564,
+   "stop_better": 102851,
+   "stop_better_tol": 100265,
+   "median_saving_when_better": 2.438728556774473
+  },
+  "stages": {
+   "1": {
+    "mean_cost_kms": 10.548788070678711,
+    "unreachable": 0,
+    "share_with_stop": 0.43279348616427266,
+    "places": {
+     "earth": {
+      "betweenness": 0.5052653339170193,
+      "detour_mean_kms": 2.441669464111328,
+      "detour_mean_pct": 19.926332473754883,
+      "detour_median_pct": 1.7806380987167358,
+      "detour_p90_pct": 61.33317184448242,
+      "share_changed": 0.5052653339170193,
+      "no_alternative": 0,
+      "detour_median_pct_changed": 31.32545280456543
+     }
+    }
+   },
+   "2": {
+    "mean_cost_kms": 8.675151824951172,
+    "unreachable": 0,
+    "share_with_stop": 0.7079063258838539,
+    "places": {
+     "earth": {
+      "betweenness": 0.1455418281260978,
+      "detour_mean_kms": 0.1362263262271881,
+      "detour_mean_pct": 1.8537306785583496,
+      "detour_median_pct": 0.0,
+      "detour_p90_pct": 2.797708749771118,
+      "share_changed": 0.12108241321724468,
+      "no_alternative": 0,
+      "detour_median_pct_changed": 8.053971290588379
+     },
+     "eml1": {
+      "betweenness": 0.7958308337521821,
+      "detour_mean_kms": 1.6598777770996094,
+      "detour_mean_pct": 19.124221801757812,
+      "detour_median_pct": 20.537857055664062,
+      "detour_p90_pct": 30.84975814819336,
+      "share_changed": 0.7957747620668969,
+      "no_alternative": 0,
+      "detour_median_pct_changed": 23.364444732666016
+     },
+     "moon": {
+      "betweenness": 0.16296021913999445,
+      "detour_mean_kms": 0.18439868092536926,
+      "detour_mean_pct": 2.735243320465088,
+      "detour_median_pct": 0.0,
+      "detour_p90_pct": 5.829464435577393,
+      "share_changed": 0.14237354405893732,
+      "no_alternative": 0,
+      "detour_median_pct_changed": 11.797384262084961
+     }
+    }
+   },
+   "3": {
+    "mean_cost_kms": 7.786972999572754,
+    "unreachable": 0,
+    "share_with_stop": 0.8215520434621558,
+    "places": {
+     "101955": {
+      "betweenness": 0.12932609227343286,
+      "detour_mean_kms": 0.07541529089212418,
+      "detour_mean_pct": 1.1073830127716064,
+      "detour_median_pct": 0.0,
+      "detour_p90_pct": 0.4823627769947052,
+      "share_changed": 0.09131848176791997,
+      "no_alternative": 0,
+      "detour_median_pct_changed": 8.05519962310791
+     },
+     "162173": {
+      "betweenness": 0.12064676246558266,
+      "detour_mean_kms": 0.07148778438568115,
+      "detour_mean_pct": 1.134739637374878,
+      "detour_median_pct": 0.0,
+      "detour_p90_pct": 0.06920520961284637,
+      "share_changed": 0.0840791543038734,
+      "no_alternative": 0,
+      "detour_median_pct_changed": 8.057398796081543
+     },
+     "ceres": {
+      "betweenness": 0.1824420947452527,
+      "detour_mean_kms": 0.16797581315040588,
+      "detour_mean_pct": 2.2526426315307617,
+      "detour_median_pct": 0.0,
+      "detour_p90_pct": 8.067009925842285,
+      "share_changed": 0.17063086726008075,
+      "no_alternative": 0,
+      "detour_median_pct_changed": 10.07848834991455
+     },
+     "moon": {
+      "betweenness": 0.1562725561534571,
+      "detour_mean_kms": 0.07010325789451599,
+      "detour_mean_pct": 1.399258017539978,
+      "detour_median_pct": 0.0,
+      "detour_p90_pct": 0.0,
+      "share_changed": 0.08605657762961134,
+      "no_alternative": 0,
+      "detour_median_pct_changed": 11.59062671661377
+     },
+     "earth": {
+      "betweenness": 0.08164950599969929,
+      "detour_mean_kms": 0.02257024683058262,
+      "detour_mean_pct": 0.42702382802963257,
+      "detour_median_pct": 0.0,
+      "detour_p90_pct": 0.0,
+      "share_changed": 0.032264863725537885,
+      "no_alternative": 0,
+      "detour_median_pct_changed": 8.614280700683594
+     },
+     "eml1": {
+      "betweenness": 0.6194587086716142,
+      "detour_mean_kms": 0.7373062968254089,
+      "detour_mean_pct": 9.124885559082031,
+      "detour_median_pct": 4.183032035827637,
+      "detour_p90_pct": 23.59842300415039,
+      "share_changed": 0.5605736336073415,
+      "no_alternative": 0,
+      "detour_median_pct_changed": 16.255882263183594
+     },
+     "mars": {
+      "betweenness": 0.494374374313969,
+      "detour_mean_kms": 0.5777992010116577,
+      "detour_mean_pct": 8.093256950378418,
+      "detour_median_pct": 0.0,
+      "detour_p90_pct": 26.900981903076172,
+      "share_changed": 0.458570455761467,
+      "no_alternative": 0,
+      "detour_median_pct_changed": 12.45211410522461
+     }
+    }
+   }
+  },
+  "marginal": [
+   [
+    "direct only",
+    12.614813557229288
+   ],
+   [
+    "earth",
+    10.548786029825356
+   ],
+   [
+    "eml1",
+    8.859550561797754
+   ],
+   [
+    "mars",
+    8.215235762988572
+   ],
+   [
+    "ceres",
+    8.046300297704793
+   ],
+   [
+    "101955",
+    7.925485485176496
+   ],
+   [
+    "moon",
+    7.847461449287292
+   ],
+   [
+    "162173",
+    7.786971299611749
+   ]
+  ],
+  "paper_check": {
+   "direct": 13.37166103247564,
+   "one_stop_at_L1": 9.121007425782707
+  }
+ },
+ "W1100": {
+  "step1": {
+   "journeys": 291564,
+   "stop_better": 102330,
+   "stop_better_tol": 98088,
+   "median_saving_when_better": 1.6143687446319532
+  },
+  "stages": {
+   "1": {
+    "mean_cost_kms": 8.691203117370605,
+    "unreachable": 0,
+    "share_with_stop": 0.393844919125818,
+    "places": {
+     "earth": {
+      "betweenness": 0.45727337581270167,
+      "detour_mean_kms": 1.5473345518112183,
+      "detour_mean_pct": 13.670221328735352,
+      "detour_median_pct": 0.0,
+      "detour_p90_pct": 42.24712371826172,
+      "share_changed": 0.45727337581270167,
+      "no_alternative": 0,
+      "detour_median_pct_changed": 23.910512924194336
+     }
+    }
+   },
+   "2": {
+    "mean_cost_kms": 7.162148952484131,
+    "unreachable": 0,
+    "share_with_stop": 0.6826905928029523,
+    "places": {
+     "earth": {
+      "betweenness": 0.053038409779982816,
+      "detour_mean_kms": 0.015669194981455803,
+      "detour_mean_pct": 0.22050027549266815,
+      "detour_median_pct": 0.0,
+      "detour_p90_pct": 0.0,
+      "share_changed": 0.03712486015856802,
+      "no_alternative": 0,
+      "detour_median_pct_changed": 4.401675224304199
+     },
+     "eml1": {
+      "betweenness": 0.7906999367673525,
+      "detour_mean_kms": 1.4063286781311035,
+      "detour_mean_pct": 18.847408294677734,
+      "detour_median_pct": 23.39406967163086,
+      "detour_p90_pct": 30.181673049926758,
+      "share_changed": 0.7906999367673525,
+      "no_alternative": 0,
+      "detour_median_pct_changed": 24.77175521850586
+     },
+     "moon": {
+      "betweenness": 0.0834293671372323,
+      "detour_mean_kms": 0.033474814146757126,
+      "detour_mean_pct": 0.6166213750839233,
+      "detour_median_pct": 0.0,
+      "detour_p90_pct": 0.003347027115523815,
+      "share_changed": 0.06996748569782278,
+      "no_alternative": 0,
+      "detour_median_pct_changed": 5.855849266052246
+     }
+    }
+   },
+   "3": {
+    "mean_cost_kms": 6.454348087310791,
+    "unreachable": 0,
+    "share_with_stop": 0.793222071311959,
+    "places": {
+     "101955": {
+      "betweenness": 0.030948639724988,
+      "detour_mean_kms": 0.0016369434306398034,
+      "detour_mean_pct": 0.027260955423116684,
+      "detour_median_pct": 0.0,
+      "detour_p90_pct": 0.0,
+      "share_changed": 0.005540963406131945,
+      "no_alternative": 0,
+      "detour_median_pct_changed": 3.6829464435577393
+     },
+     "162173": {
+      "betweenness": 0.04520624687313366,
+      "detour_mean_kms": 0.006730769760906696,
+      "detour_mean_pct": 0.13306595385074615,
+      "detour_median_pct": 0.0,
+      "detour_p90_pct": 0.0,
+      "share_changed": 0.014032783695705044,
+      "no_alternative": 0,
+      "detour_median_pct_changed": 6.997726917266846
+     },
+     "ceres": {
+      "betweenness": 0.27244324310551166,
+      "detour_mean_kms": 0.3102494180202484,
+      "detour_mean_pct": 4.481754302978516,
+      "detour_median_pct": 0.0,
+      "detour_p90_pct": 19.24372100830078,
+      "share_changed": 0.2681955996562738,
+      "no_alternative": 0,
+      "detour_median_pct_changed": 15.09260368347168
+     },
+     "moon": {
+      "betweenness": 0.10021350413913457,
+      "detour_mean_kms": 0.014277706854045391,
+      "detour_mean_pct": 0.35741549730300903,
+      "detour_median_pct": 0.0,
+      "detour_p90_pct": 0.0,
+      "share_changed": 0.03347121043750257,
+      "no_alternative": 0,
+      "detour_median_pct_changed": 6.986790180206299
+     },
+     "earth": {
+      "betweenness": 0.025287164722098663,
+      "detour_mean_kms": 5.439356027636677e-05,
+      "detour_mean_pct": 0.0012481958838179708,
+      "detour_median_pct": 0.0,
+      "detour_p90_pct": 0.0,
+      "share_changed": 0.00021888224135415148,
+      "no_alternative": 0,
+      "detour_median_pct_changed": 3.102564573287964
+     },
+     "eml1": {
+      "betweenness": 0.5152656665151193,
+      "detour_mean_kms": 0.5521708726882935,
+      "detour_mean_pct": 7.90941047668457,
+      "detour_median_pct": 0.0,
+      "detour_p90_pct": 23.675373077392578,
+      "share_changed": 0.44034242910647403,
+      "no_alternative": 0,
+      "detour_median_pct_changed": 18.969614028930664
+     },
+     "mars": {
+      "betweenness": 0.45964298785023744,
+      "detour_mean_kms": 0.6239815950393677,
+      "detour_mean_pct": 10.55459213256836,
+      "detour_median_pct": 0.0,
+      "detour_p90_pct": 34.37886047363281,
+      "share_changed": 0.44262447914133307,
+      "no_alternative": 0,
+      "detour_median_pct_changed": 23.443035125732422
+     }
+    }
+   }
+  },
+  "marginal": [
+   [
+    "direct only",
+    10.00048531368756
+   ],
+   [
+    "earth",
+    8.691203303562855
+   ],
+   [
+    "eml1",
+    7.195621715986885
+   ],
+   [
+    "mars",
+    6.754236205430026
+   ],
+   [
+    "ceres",
+    6.486512823942599
+   ],
+   [
+    "moon",
+    6.462705015022431
+   ],
+   [
+    "162173",
+    6.455731846181284
+   ],
+   [
+    "101955",
+    6.454347073026848
+   ]
+  ],
+  "paper_check": {
+   "direct": 10.690821740681292,
+   "one_stop_at_L1": 7.39968910614978
+  }
+ },
+ "W120_no_limit_flights": {
+  "step1": {
+   "journeys": 291564,
+   "stop_better": 104765,
+   "stop_better_tol": 102316,
+   "median_saving_when_better": 2.72465000781904
+  },
+  "stages": {
+   "1": {
+    "mean_cost_kms": 10.740378379821777,
+    "unreachable": 0,
+    "share_with_stop": 0.4338155602200546,
+    "places": {
+     "earth": {
+      "betweenness": 0.5072150072150072,
+      "detour_mean_kms": 2.623891592025757,
+      "detour_mean_pct": 21.403125762939453,
+      "detour_median_pct": 2.0811731815338135,
+      "detour_p90_pct": 66.39114379882812,
+      "share_changed": 0.5072150072150072,
+      "no_alternative": 0,
+      "detour_median_pct_changed": 32.29478454589844
+     }
+    }
+   },
+   "2": {
+    "mean_cost_kms": 8.801156044006348,
+    "unreachable": 0,
+    "share_with_stop": 0.7080949637129412,
+    "places": {
+     "earth": {
+      "betweenness": 0.15241331182342416,
+      "detour_mean_kms": 0.1539614349603653,
+      "detour_mean_pct": 2.0520999431610107,
+      "detour_median_pct": 0.0,
+      "detour_p90_pct": 3.335395097732544,
+      "share_changed": 0.12655041587625857,
+      "no_alternative": 0,
+      "detour_median_pct_changed": 8.349071502685547
+     },
+     "eml1": {
+      "betweenness": 0.7947955342618264,
+      "detour_mean_kms": 1.6780707836151123,
+      "detour_mean_pct": 19.153230667114258,
+      "detour_median_pct": 20.33639907836914,
+      "detour_p90_pct": 30.765148162841797,
+      "share_changed": 0.7946884576098059,
+      "no_alternative": 0,
+      "detour_median_pct_changed": 23.26118278503418
+     },
+     "moon": {
+      "betweenness": 0.16848845079182156,
+      "detour_mean_kms": 0.20342357456684113,
+      "detour_mean_pct": 2.959066390991211,
+      "detour_median_pct": 0.0,
+      "detour_p90_pct": 6.3613762855529785,
+      "share_changed": 0.1466916354556804,
+      "no_alternative": 0,
+      "detour_median_pct_changed": 12.188969612121582
+     }
+    }
+   },
+   "3": {
+    "mean_cost_kms": 7.874107360839844,
+    "unreachable": 0,
+    "share_with_stop": 0.8227456064534716,
+    "places": {
+     "101955": {
+      "betweenness": 0.12444341291649433,
+      "detour_mean_kms": 0.07838454842567444,
+      "detour_mean_pct": 1.128182053565979,
+      "detour_median_pct": 0.0,
+      "detour_p90_pct": 0.2279413342475891,
+      "share_changed": 0.08866757462263081,
+      "no_alternative": 0,
+      "detour_median_pct_changed": 8.403817176818848
+     },
+     "162173": {
+      "betweenness": 0.122839252024261,
+      "detour_mean_kms": 0.08356478810310364,
+      "detour_mean_pct": 1.2953386306762695,
+      "detour_median_pct": 0.0,
+      "detour_p90_pct": 0.07061384618282318,
+      "share_changed": 0.08643011171101059,
+      "no_alternative": 0,
+      "detour_median_pct_changed": 8.685659408569336
+     },
+     "ceres": {
+      "betweenness": 0.17785396781700105,
+      "detour_mean_kms": 0.16287973523139954,
+      "detour_mean_pct": 2.171903371810913,
+      "detour_median_pct": 0.0,
+      "detour_p90_pct": 7.802988052368164,
+      "share_changed": 0.16561278920829484,
+      "no_alternative": 0,
+      "detour_median_pct_changed": 9.91183090209961
+     },
+     "moon": {
+      "betweenness": 0.1572745986326716,
+      "detour_mean_kms": 0.07508919388055801,
+      "detour_mean_pct": 1.4735842943191528,
+      "detour_median_pct": 0.0,
+      "detour_p90_pct": 0.0,
+      "share_changed": 0.08720555349768833,
+      "no_alternative": 0,
+      "detour_median_pct_changed": 11.941699028015137
+     },
+     "earth": {
+      "betweenness": 0.08630093229094674,
+      "detour_mean_kms": 0.0268805343657732,
+      "detour_mean_pct": 0.499936044216156,
+      "detour_median_pct": 0.0,
+      "detour_p90_pct": 0.0,
+      "share_changed": 0.034790116250790405,
+      "no_alternative": 0,
+      "detour_median_pct_changed": 9.172426223754883
+     },
+     "eml1": {
+      "betweenness": 0.6236002606564286,
+      "detour_mean_kms": 0.7539268136024475,
+      "detour_mean_pct": 9.248531341552734,
+      "detour_median_pct": 4.183032035827637,
+      "detour_p90_pct": 23.602319717407227,
+      "share_changed": 0.5662483583831899,
+      "no_alternative": 0,
+      "detour_median_pct_changed": 16.146860122680664
+     },
+     "mars": {
+      "betweenness": 0.49185694512497874,
+      "detour_mean_kms": 0.5853069424629211,
+      "detour_mean_pct": 8.150288581848145,
+      "detour_median_pct": 0.0,
+      "detour_p90_pct": 26.871009826660156,
+      "share_changed": 0.45420902443374356,
+      "no_alternative": 0,
+      "detour_median_pct_changed": 12.465163230895996
+     }
+    }
+   }
+  },
+  "marginal": [
+   [
+    "direct only",
+    12.960594414948348
+   ],
+   [
+    "earth",
+    10.740377755827193
+   ],
+   [
+    "eml1",
+    9.0045770396894
+   ],
+   [
+    "mars",
+    8.317961922596755
+   ],
+   [
+    "ceres",
+    8.152767488441645
+   ],
+   [
+    "101955",
+    8.031601123595506
+   ],
+   [
+    "moon",
+    7.944815717989876
+   ],
+   [
+    "162173",
+    7.874108257535224
+   ]
+  ],
+  "paper_check": {
+   "direct": 13.718603571833908,
+   "one_stop_at_L1": 9.290135504320897
+  }
+ }
+}
