@@ -1,0 +1,863 @@
+{
+ "meta": {
+  "exhaust_speed_kms": 4.4,
+  "lambdas_per_year": [
+   0.1,
+   0.5,
+   2.0,
+   10.0
+  ],
+  "wait_days": "no limit",
+  "slingshots": false,
+  "price_unit": "one kg of fuel in low Earth orbit",
+  "surface_prices": [
+   0.25,
+   0.5,
+   0.75,
+   1.0,
+   1.3,
+   2.0
+  ],
+  "dv_leo_to_l1": 3.7699999999999996,
+  "dv_leo_to_low_moon_orbit": 3.9277002839531354,
+  "dv_low_moon_orbit_to_l1": 0.6820747517795558,
+  "lift_surface_to_l1": 2.6,
+  "lift_surface_to_low_moon_orbit": 1.9179252482204443,
+  "price_from_earth": {
+   "eml1": 2.3556534956471933,
+   "moon": 2.4416136567271107
+  },
+  "kg_at_surface_per_kg_delivered": {
+   "eml1": 1.805629150542104,
+   "moon": 1.5463419383416488
+  },
+  "surface_price_where_sources_tie": {
+   "eml1": 1.3046164518001693,
+   "moon": 1.5789610280799748
+  },
+  "prices": {
+   "earth_only": {
+    "eml1": 1.0,
+    "moon": 1.0
+   },
+   "equal_prices": {
+    "eml1": 1.0,
+    "moon": 1.0
+   },
+   "earth_supplied": {
+    "eml1": 2.3556534956471933,
+    "moon": 2.4416136567271107
+   },
+   "moon_0.25": {
+    "eml1": 0.451407287635526,
+    "moon": 0.3865854845854122
+   },
+   "moon_0.5": {
+    "eml1": 0.902814575271052,
+    "moon": 0.7731709691708244
+   },
+   "moon_0.75": {
+    "eml1": 1.354221862906578,
+    "moon": 1.1597564537562366
+   },
+   "moon_1.0": {
+    "eml1": 1.805629150542104,
+    "moon": 1.5463419383416488
+   },
+   "moon_1.3": {
+    "eml1": 2.347317895704735,
+    "moon": 2.0102445198441434
+   },
+   "moon_2.0": {
+    "eml1": 2.3556534956471933,
+    "moon": 2.4416136567271107
+   }
+  },
+  "restriction": "at most one stop without buying fuel between two purchases",
+  "not_in_the_model": "cost of building and running a base; tank mass; return of tankers"
+ },
+ "regression": {
+  "0.1": 0.0,
+  "0.5": 0.0,
+  "2.0": 0.0,
+  "10.0": 0.0
+ },
+ "results": {
+  "0.1": {
+   "earth_only": {
+    "earth_cost": 7.672096593516098,
+    "earth_saving_pct": 0.0,
+    "earth_buy_l1_pct": 0.0,
+    "earth_buy_moon_pct": 0.0,
+    "earth_years": 4.90333875269946,
+    "earth_saving_by_destination_pct": {
+     "venus": 0.0,
+     "mercury": 0.0,
+     "mars": 0.0,
+     "ceres": 0.0,
+     "vesta": 0.0,
+     "psyche": 0.0,
+     "433": 0.0,
+     "101955": 0.0,
+     "162173": 0.0,
+     "jupiter": 0.0,
+     "saturn": 0.0
+    },
+    "all_cost": 8.633514747349144,
+    "all_saving_pct": 0.0,
+    "all_buy_l1_pct": 0.0,
+    "all_buy_moon_pct": 0.0
+   },
+   "earth_supplied": {
+    "earth_cost": 7.672096593516098,
+    "earth_saving_pct": 0.0,
+    "earth_buy_l1_pct": 0.0,
+    "earth_buy_moon_pct": 0.0,
+    "earth_years": 4.90333875269946,
+    "earth_saving_by_destination_pct": {
+     "venus": 0.0,
+     "mercury": 0.0,
+     "mars": 0.0,
+     "ceres": 0.0,
+     "vesta": 0.0,
+     "psyche": 0.0,
+     "433": 0.0,
+     "101955": 0.0,
+     "162173": 0.0,
+     "jupiter": 0.0,
+     "saturn": 0.0
+    },
+    "all_cost": 8.209910447946964,
+    "all_saving_pct": 4.906510405072806,
+    "all_buy_l1_pct": 27.65979339013047,
+    "all_buy_moon_pct": 0.0
+   },
+   "moon_0.25": {
+    "earth_cost": 3.458822332973778,
+    "earth_saving_pct": 54.91685628805919,
+    "earth_buy_l1_pct": 99.99513595019212,
+    "earth_buy_moon_pct": 0.0,
+    "earth_years": 3.6426474826149504,
+    "earth_saving_by_destination_pct": {
+     "venus": 43.181867295520206,
+     "mercury": 66.32050304380297,
+     "mars": 30.668503534546332,
+     "ceres": 57.5140642479455,
+     "vesta": 54.10390670244256,
+     "psyche": 57.188826243757454,
+     "433": 35.02198057011925,
+     "101955": 17.345085438408205,
+     "162173": 10.356223396116393,
+     "jupiter": 61.443761635607494,
+     "saturn": 59.725666511217625
+    },
+    "all_cost": 4.789422980803689,
+    "all_saving_pct": 44.52522384033403,
+    "all_buy_l1_pct": 66.32951941940706,
+    "all_buy_moon_pct": 0.0
+   },
+   "moon_0.5": {
+    "earth_cost": 5.153481849817586,
+    "earth_saving_pct": 32.82824600809984,
+    "earth_buy_l1_pct": 90.49564667542197,
+    "earth_buy_moon_pct": 0.009728099615740065,
+    "earth_years": 4.3660735473956835,
+    "earth_saving_by_destination_pct": {
+     "venus": 21.95682509018322,
+     "mercury": 41.99888855286766,
+     "mars": 12.56609892038194,
+     "ceres": 35.008290248847885,
+     "vesta": 31.99387762026602,
+     "psyche": 34.739946065280904,
+     "433": 16.817166660970162,
+     "101955": 2.029016614420376,
+     "162173": 0.5001551170382812,
+     "jupiter": 38.036232580051454,
+     "saturn": 36.88544645560731
+    },
+    "all_cost": 5.882735398224794,
+    "all_saving_pct": 31.861639548006295,
+    "all_buy_l1_pct": 60.56474736250017,
+    "all_buy_moon_pct": 0.0006859557421355175
+   },
+   "moon_0.75": {
+    "earth_cost": 6.755553009057508,
+    "earth_saving_pct": 11.94645522624398,
+    "earth_buy_l1_pct": 65.51388686220146,
+    "earth_buy_moon_pct": 0.894985164648086,
+    "earth_years": 4.7391736027299896,
+    "earth_saving_by_destination_pct": {
+     "venus": 2.3622466367210992,
+     "mercury": 17.695988085993985,
+     "mars": 0.0,
+     "ceres": 12.84313526451455,
+     "vesta": 10.557025060842074,
+     "psyche": 12.299979799346294,
+     "433": 0.46748492410423337,
+     "101955": 0.0,
+     "162173": 0.0,
+     "jupiter": 14.856943343257301,
+     "saturn": 14.586175000503431
+    },
+    "all_cost": 6.86718823184553,
+    "all_saving_pct": 20.458950580306258,
+    "all_buy_l1_pct": 51.12256657200478,
+    "all_buy_moon_pct": 0.0631079282764676
+   },
+   "moon_1.0": {
+    "earth_cost": 7.672096593516098,
+    "earth_saving_pct": 0.0,
+    "earth_buy_l1_pct": 0.0,
+    "earth_buy_moon_pct": 0.0,
+    "earth_years": 4.90333875269946,
+    "earth_saving_by_destination_pct": {
+     "venus": 0.0,
+     "mercury": 0.0,
+     "mars": 0.0,
+     "ceres": 0.0,
+     "vesta": 0.0,
+     "psyche": 0.0,
+     "433": 0.0,
+     "101955": 0.0,
+     "162173": 0.0,
+     "jupiter": 0.0,
+     "saturn": 0.0
+    },
+    "all_cost": 7.6520800754582,
+    "all_saving_pct": 11.367730300018152,
+    "all_buy_l1_pct": 33.01813666982206,
+    "all_buy_moon_pct": 0.0
+   },
+   "moon_1.3": {
+    "earth_cost": 7.672096593516098,
+    "earth_saving_pct": 0.0,
+    "earth_buy_l1_pct": 0.0,
+    "earth_buy_moon_pct": 0.0,
+    "earth_years": 4.90333875269946,
+    "earth_saving_by_destination_pct": {
+     "venus": 0.0,
+     "mercury": 0.0,
+     "mars": 0.0,
+     "ceres": 0.0,
+     "vesta": 0.0,
+     "psyche": 0.0,
+     "433": 0.0,
+     "101955": 0.0,
+     "162173": 0.0,
+     "jupiter": 0.0,
+     "saturn": 0.0
+    },
+    "all_cost": 8.204332973343545,
+    "all_saving_pct": 4.971113000500472,
+    "all_buy_l1_pct": 27.682086951749874,
+    "all_buy_moon_pct": 0.0
+   },
+   "moon_2.0": {
+    "earth_cost": 7.672096593516098,
+    "earth_saving_pct": 0.0,
+    "earth_buy_l1_pct": 0.0,
+    "earth_buy_moon_pct": 0.0,
+    "earth_years": 4.90333875269946,
+    "earth_saving_by_destination_pct": {
+     "venus": 0.0,
+     "mercury": 0.0,
+     "mars": 0.0,
+     "ceres": 0.0,
+     "vesta": 0.0,
+     "psyche": 0.0,
+     "433": 0.0,
+     "101955": 0.0,
+     "162173": 0.0,
+     "jupiter": 0.0,
+     "saturn": 0.0
+    },
+    "all_cost": 8.209910447946964,
+    "all_saving_pct": 4.906510405072806,
+    "all_buy_l1_pct": 27.65979339013047,
+    "all_buy_moon_pct": 0.0
+   }
+  },
+  "0.5": {
+   "earth_only": {
+    "earth_cost": 9.269632059454791,
+    "earth_saving_pct": 0.0,
+    "earth_buy_l1_pct": 0.0,
+    "earth_buy_moon_pct": 0.0,
+    "earth_years": 3.4458206742275412,
+    "earth_saving_by_destination_pct": {
+     "venus": 0.0,
+     "mercury": 0.0,
+     "mars": 0.0,
+     "ceres": 0.0,
+     "vesta": 0.0,
+     "psyche": 0.0,
+     "433": 0.0,
+     "101955": 0.0,
+     "162173": 0.0,
+     "jupiter": 0.0,
+     "saturn": 0.0
+    },
+    "all_cost": 10.922519944441854,
+    "all_saving_pct": 0.0,
+    "all_buy_l1_pct": 0.0,
+    "all_buy_moon_pct": 0.0
+   },
+   "earth_supplied": {
+    "earth_cost": 9.269632059454791,
+    "earth_saving_pct": 0.0,
+    "earth_buy_l1_pct": 0.0,
+    "earth_buy_moon_pct": 0.0,
+    "earth_years": 3.4458206742275412,
+    "earth_saving_by_destination_pct": {
+     "venus": 0.0,
+     "mercury": 0.0,
+     "mars": 0.0,
+     "ceres": 0.0,
+     "vesta": 0.0,
+     "psyche": 0.0,
+     "433": 0.0,
+     "101955": 0.0,
+     "162173": 0.0,
+     "jupiter": 0.0,
+     "saturn": 0.0
+    },
+    "all_cost": 10.444306549271731,
+    "all_saving_pct": 4.378233206280124,
+    "all_buy_l1_pct": 26.9361100821775,
+    "all_buy_moon_pct": 0.0
+   },
+   "moon_0.25": {
+    "earth_cost": 4.55839540173744,
+    "earth_saving_pct": 50.82441921642411,
+    "earth_buy_l1_pct": 99.9854078505764,
+    "earth_buy_moon_pct": 0.009728099615740065,
+    "earth_years": 2.341203881902599,
+    "earth_saving_by_destination_pct": {
+     "venus": 42.109658229077986,
+     "mercury": 63.03792156703395,
+     "mars": 26.26159351291485,
+     "ceres": 54.17576284217154,
+     "vesta": 50.26081185177065,
+     "psyche": 52.609959145631976,
+     "433": 35.81081058204042,
+     "101955": 22.012673505695744,
+     "162173": 13.985492774696585,
+     "jupiter": 57.06596401138311,
+     "saturn": 54.543628048848646
+    },
+    "all_cost": 6.747413568499822,
+    "all_saving_pct": 38.22475396867203,
+    "all_buy_l1_pct": 63.37270719293191,
+    "all_buy_moon_pct": 0.0010289336132032762
+   },
+   "moon_0.5": {
+    "earth_cost": 6.503036311484016,
+    "earth_saving_pct": 29.84579895109123,
+    "earth_buy_l1_pct": 94.96570844885451,
+    "earth_buy_moon_pct": 0.034048348655090224,
+    "earth_years": 2.7747112021229112,
+    "earth_saving_by_destination_pct": {
+     "venus": 22.87211328984029,
+     "mercury": 39.572472294863246,
+     "mars": 10.97016691979692,
+     "ceres": 32.14642577191974,
+     "vesta": 29.37189043992703,
+     "psyche": 30.73893206203373,
+     "433": 17.00471146681014,
+     "101955": 5.867865818728513,
+     "162173": 2.0426697114723225,
+     "jupiter": 35.20600730103679,
+     "saturn": 33.12971844773741
+    },
+    "all_cost": 7.94496011902232,
+    "all_saving_pct": 27.26074056687555,
+    "all_buy_l1_pct": 57.26255641985979,
+    "all_buy_moon_pct": 0.00274382296854207
+   },
+   "moon_0.75": {
+    "earth_cost": 8.276503559851825,
+    "earth_saving_pct": 10.713785544378752,
+    "earth_buy_l1_pct": 66.37968772800234,
+    "earth_buy_moon_pct": 1.687825283330901,
+    "earth_years": 3.2333529611548943,
+    "earth_saving_by_destination_pct": {
+     "venus": 3.8531572101986433,
+     "mercury": 16.632246813813932,
+     "mars": 0.0006574891907029645,
+     "ceres": 11.88617112559326,
+     "vesta": 9.953990959081182,
+     "psyche": 10.379601699438822,
+     "433": 1.8878621383148109,
+     "101955": 0.001467646955455315,
+     "162173": 0.0028104353117952563,
+     "jupiter": 13.683888695396195,
+     "saturn": 12.752176173952556
+    },
+    "all_cost": 8.992357472117538,
+    "all_saving_pct": 17.671402589715733,
+    "all_buy_l1_pct": 49.44540478248343,
+    "all_buy_moon_pct": 0.11935629913158002
+   },
+   "moon_1.0": {
+    "earth_cost": 9.269632059454791,
+    "earth_saving_pct": 0.0,
+    "earth_buy_l1_pct": 0.0,
+    "earth_buy_moon_pct": 0.0,
+    "earth_years": 3.4458206742275412,
+    "earth_saving_by_destination_pct": {
+     "venus": 0.0,
+     "mercury": 0.0,
+     "mars": 0.0,
+     "ceres": 0.0,
+     "vesta": 0.0,
+     "psyche": 0.0,
+     "433": 0.0,
+     "101955": 0.0,
+     "162173": 0.0,
+     "jupiter": 0.0,
+     "saturn": 0.0
+    },
+    "all_cost": 9.844008069870963,
+    "all_saving_pct": 9.874203755697541,
+    "all_buy_l1_pct": 34.506317652385064,
+    "all_buy_moon_pct": 0.0
+   },
+   "moon_1.3": {
+    "earth_cost": 9.269632059454791,
+    "earth_saving_pct": 0.0,
+    "earth_buy_l1_pct": 0.0,
+    "earth_buy_moon_pct": 0.0,
+    "earth_years": 3.4458206742275412,
+    "earth_saving_by_destination_pct": {
+     "venus": 0.0,
+     "mercury": 0.0,
+     "mars": 0.0,
+     "ceres": 0.0,
+     "vesta": 0.0,
+     "psyche": 0.0,
+     "433": 0.0,
+     "101955": 0.0,
+     "162173": 0.0,
+     "jupiter": 0.0,
+     "saturn": 0.0
+    },
+    "all_cost": 10.438682650422452,
+    "all_saving_pct": 4.42972222967295,
+    "all_buy_l1_pct": 26.946056440438465,
+    "all_buy_moon_pct": 0.0
+   },
+   "moon_2.0": {
+    "earth_cost": 9.269632059454791,
+    "earth_saving_pct": 0.0,
+    "earth_buy_l1_pct": 0.0,
+    "earth_buy_moon_pct": 0.0,
+    "earth_years": 3.4458206742275412,
+    "earth_saving_by_destination_pct": {
+     "venus": 0.0,
+     "mercury": 0.0,
+     "mars": 0.0,
+     "ceres": 0.0,
+     "vesta": 0.0,
+     "psyche": 0.0,
+     "433": 0.0,
+     "101955": 0.0,
+     "162173": 0.0,
+     "jupiter": 0.0,
+     "saturn": 0.0
+    },
+    "all_cost": 10.444306549271731,
+    "all_saving_pct": 4.378233206280124,
+    "all_buy_l1_pct": 26.9361100821775,
+    "all_buy_moon_pct": 0.0
+   }
+  },
+  "2.0": {
+   "earth_only": {
+    "earth_cost": 13.235959371386084,
+    "earth_saving_pct": 0.0,
+    "earth_buy_l1_pct": 0.0,
+    "earth_buy_moon_pct": 0.0,
+    "earth_years": 2.2989224976866254,
+    "earth_saving_by_destination_pct": {
+     "venus": 0.0,
+     "mercury": 0.0,
+     "mars": 0.0,
+     "ceres": 0.0,
+     "vesta": 0.0,
+     "psyche": 0.0,
+     "433": 0.0,
+     "101955": 0.0,
+     "162173": 0.0,
+     "jupiter": 0.0,
+     "saturn": 0.0
+    },
+    "all_cost": 16.550521448406656,
+    "all_saving_pct": 0.0,
+    "all_buy_l1_pct": 0.0,
+    "all_buy_moon_pct": 0.0
+   },
+   "earth_supplied": {
+    "earth_cost": 13.235959371386084,
+    "earth_saving_pct": 0.0,
+    "earth_buy_l1_pct": 0.0,
+    "earth_buy_moon_pct": 0.0,
+    "earth_years": 2.2989224976866254,
+    "earth_saving_by_destination_pct": {
+     "venus": 0.0,
+     "mercury": 0.0,
+     "mars": 0.0,
+     "ceres": 0.0,
+     "vesta": 0.0,
+     "psyche": 0.0,
+     "433": 0.0,
+     "101955": 0.0,
+     "162173": 0.0,
+     "jupiter": 0.0,
+     "saturn": 0.0
+    },
+    "all_cost": 15.982939502155702,
+    "all_saving_pct": 3.429390113298192,
+    "all_buy_l1_pct": 25.246944067168787,
+    "all_buy_moon_pct": 0.0
+   },
+   "moon_0.25": {
+    "earth_cost": 7.502456882654823,
+    "earth_saving_pct": 43.31761928135054,
+    "earth_buy_l1_pct": 99.86867065518751,
+    "earth_buy_moon_pct": 0.29184298847220197,
+    "earth_years": 1.7958971727954867,
+    "earth_saving_by_destination_pct": {
+     "venus": 33.65852157149117,
+     "mercury": 61.42531361886911,
+     "mars": 19.816812582106813,
+     "ceres": 46.02200131892536,
+     "vesta": 47.484231102103614,
+     "psyche": 44.363067441623706,
+     "433": 30.626884178657754,
+     "101955": 27.30728750907051,
+     "162173": 23.488944391271804,
+     "jupiter": 45.64106355734858,
+     "saturn": 41.96084492480673
+    },
+    "all_cost": 11.680777670687815,
+    "all_saving_pct": 29.423506642370224,
+    "all_buy_l1_pct": 61.74219039387579,
+    "all_buy_moon_pct": 0.11386865319449589
+   },
+   "moon_0.5": {
+    "earth_cost": 9.897993449593367,
+    "earth_saving_pct": 25.218919370581006,
+    "earth_buy_l1_pct": 98.80344374726397,
+    "earth_buy_moon_pct": 0.35507563597451236,
+    "earth_years": 1.9939277603932057,
+    "earth_saving_by_destination_pct": {
+     "venus": 17.627151299523824,
+     "mercury": 37.12015112514906,
+     "mars": 7.85751353326658,
+     "ceres": 27.84801131177117,
+     "vesta": 28.239699276613983,
+     "psyche": 25.645086110467663,
+     "433": 16.091276902387552,
+     "101955": 12.602451924210968,
+     "162173": 8.862069897330194,
+     "jupiter": 27.899587699539875,
+     "saturn": 25.328484056642576
+    },
+    "all_cost": 13.132746268481007,
+    "all_saving_pct": 20.650558899790326,
+    "all_buy_l1_pct": 54.44362129755388,
+    "all_buy_moon_pct": 0.027781207556488455
+   },
+   "moon_0.75": {
+    "earth_cost": 12.050585240033257,
+    "earth_saving_pct": 8.95570995718985,
+    "earth_buy_l1_pct": 75.17875383043922,
+    "earth_buy_moon_pct": 0.8706649156087358,
+    "earth_years": 2.2037271550605557,
+    "earth_saving_by_destination_pct": {
+     "venus": 2.7836786673313685,
+     "mercury": 15.068346375040232,
+     "mars": 0.026370057109692535,
+     "ceres": 10.674351418194394,
+     "vesta": 9.691744010875514,
+     "psyche": 9.014506319680004,
+     "433": 3.1985362965485487,
+     "101955": 1.6094907697649985,
+     "162173": 0.5556884238879345,
+     "jupiter": 10.867252092168622,
+     "saturn": 10.06138332793467
+    },
+    "all_cost": 14.329184475682132,
+    "all_saving_pct": 13.421552787017333,
+    "all_buy_l1_pct": 46.71770177388155,
+    "all_buy_moon_pct": 0.06447983976073864
+   },
+   "moon_1.0": {
+    "earth_cost": 13.235959371386084,
+    "earth_saving_pct": 0.0,
+    "earth_buy_l1_pct": 0.0,
+    "earth_buy_moon_pct": 0.0,
+    "earth_years": 2.2989224976866254,
+    "earth_saving_by_destination_pct": {
+     "venus": 0.0,
+     "mercury": 0.0,
+     "mars": 0.0,
+     "ceres": 0.0,
+     "vesta": 0.0,
+     "psyche": 0.0,
+     "433": 0.0,
+     "101955": 0.0,
+     "162173": 0.0,
+     "jupiter": 0.0,
+     "saturn": 0.0
+    },
+    "all_cost": 15.298189564360241,
+    "all_saving_pct": 7.566721616296734,
+    "all_buy_l1_pct": 34.58966127505453,
+    "all_buy_moon_pct": 0.0
+   },
+   "moon_1.3": {
+    "earth_cost": 13.235959371386084,
+    "earth_saving_pct": 0.0,
+    "earth_buy_l1_pct": 0.0,
+    "earth_buy_moon_pct": 0.0,
+    "earth_years": 2.2989224976866254,
+    "earth_saving_by_destination_pct": {
+     "venus": 0.0,
+     "mercury": 0.0,
+     "mars": 0.0,
+     "ceres": 0.0,
+     "vesta": 0.0,
+     "psyche": 0.0,
+     "433": 0.0,
+     "101955": 0.0,
+     "162173": 0.0,
+     "jupiter": 0.0,
+     "saturn": 0.0
+    },
+    "all_cost": 15.97737670594293,
+    "all_saving_pct": 3.4630011160095675,
+    "all_buy_l1_pct": 25.362527609718622,
+    "all_buy_moon_pct": 0.0
+   },
+   "moon_2.0": {
+    "earth_cost": 13.235959371386084,
+    "earth_saving_pct": 0.0,
+    "earth_buy_l1_pct": 0.0,
+    "earth_buy_moon_pct": 0.0,
+    "earth_years": 2.2989224976866254,
+    "earth_saving_by_destination_pct": {
+     "venus": 0.0,
+     "mercury": 0.0,
+     "mars": 0.0,
+     "ceres": 0.0,
+     "vesta": 0.0,
+     "psyche": 0.0,
+     "433": 0.0,
+     "101955": 0.0,
+     "162173": 0.0,
+     "jupiter": 0.0,
+     "saturn": 0.0
+    },
+    "all_cost": 15.982939502155702,
+    "all_saving_pct": 3.429390113298192,
+    "all_buy_l1_pct": 25.246944067168787,
+    "all_buy_moon_pct": 0.0
+   }
+  },
+  "10.0": {
+   "earth_only": {
+    "earth_cost": 28.248779163898973,
+    "earth_saving_pct": 0.0,
+    "earth_buy_l1_pct": 0.0,
+    "earth_buy_moon_pct": 0.0,
+    "earth_years": 1.69674253089833,
+    "earth_saving_by_destination_pct": {
+     "venus": 0.0,
+     "mercury": 0.0,
+     "mars": 0.0,
+     "ceres": 0.0,
+     "vesta": 0.0,
+     "psyche": 0.0,
+     "433": 0.0,
+     "101955": 0.0,
+     "162173": 0.0,
+     "jupiter": 0.0,
+     "saturn": 0.0
+    },
+    "all_cost": 37.37791389690106,
+    "all_saving_pct": 0.0,
+    "all_buy_l1_pct": 0.0,
+    "all_buy_moon_pct": 0.0
+   },
+   "earth_supplied": {
+    "earth_cost": 28.248779163898973,
+    "earth_saving_pct": 0.0,
+    "earth_buy_l1_pct": 0.0,
+    "earth_buy_moon_pct": 0.0,
+    "earth_years": 1.69674253089833,
+    "earth_saving_by_destination_pct": {
+     "venus": 0.0,
+     "mercury": 0.0,
+     "mars": 0.0,
+     "ceres": 0.0,
+     "vesta": 0.0,
+     "psyche": 0.0,
+     "433": 0.0,
+     "101955": 0.0,
+     "162173": 0.0,
+     "jupiter": 0.0,
+     "saturn": 0.0
+    },
+    "all_cost": 36.59372700616438,
+    "all_saving_pct": 2.0979953372991744,
+    "all_buy_l1_pct": 27.0424332222085,
+    "all_buy_moon_pct": 0.0
+   },
+   "moon_0.25": {
+    "earth_cost": 19.699819233834127,
+    "earth_saving_pct": 30.263112895831412,
+    "earth_buy_l1_pct": 99.00773383919451,
+    "earth_buy_moon_pct": 1.6683690840994212,
+    "earth_years": 1.3856920029628073,
+    "earth_saving_by_destination_pct": {
+     "venus": 27.82601535217787,
+     "mercury": 55.7631531497206,
+     "mars": 18.35096151355301,
+     "ceres": 35.856515685338195,
+     "vesta": 29.426630974391564,
+     "psyche": 28.430198853482402,
+     "433": 24.623191883469396,
+     "101955": 23.18357848889614,
+     "162173": 24.023065721377222,
+     "jupiter": 26.875902219212065,
+     "saturn": 27.05404717842772
+    },
+    "all_cost": 30.415434311440173,
+    "all_saving_pct": 18.627255669391808,
+    "all_buy_l1_pct": 57.61513767131745,
+    "all_buy_moon_pct": 0.7027616578178376
+   },
+   "moon_0.5": {
+    "earth_cost": 23.533621813538748,
+    "earth_saving_pct": 16.691543811514677,
+    "earth_buy_l1_pct": 98.13706892358579,
+    "earth_buy_moon_pct": 1.6780971837151615,
+    "earth_years": 1.5407400768180823,
+    "earth_saving_by_destination_pct": {
+     "venus": 12.134487260303361,
+     "mercury": 34.665289120936315,
+     "mars": 7.44368301393461,
+     "ceres": 20.962452170050526,
+     "vesta": 17.025256074725338,
+     "psyche": 16.016245255500948,
+     "433": 11.666534342075751,
+     "101955": 10.804471974994435,
+     "162173": 11.204065983058896,
+     "jupiter": 15.01848231201487,
+     "saturn": 14.834994941320401
+    },
+    "all_cost": 32.660569540095175,
+    "all_saving_pct": 12.620673186357234,
+    "all_buy_l1_pct": 52.66836783690716,
+    "all_buy_moon_pct": 0.45444567916478024
+   },
+   "moon_0.75": {
+    "earth_cost": 26.609266954097766,
+    "earth_saving_pct": 5.803833858761765,
+    "earth_buy_l1_pct": 87.11999610876016,
+    "earth_buy_moon_pct": 1.1284595554258476,
+    "earth_years": 1.6446961994604088,
+    "earth_saving_by_destination_pct": {
+     "venus": 1.66965525239553,
+     "mercury": 14.61596151838258,
+     "mars": 0.6593786525789014,
+     "ceres": 7.62880477981116,
+     "vesta": 6.195224745737549,
+     "psyche": 5.622705792006388,
+     "433": 2.8666518136738484,
+     "101955": 2.263093233554514,
+     "162173": 2.3230921250032677,
+     "jupiter": 5.627263928763659,
+     "saturn": 5.580490178207819
+    },
+    "all_cost": 34.38469853133097,
+    "all_saving_pct": 8.007978652383429,
+    "all_buy_l1_pct": 46.91491404974551,
+    "all_buy_moon_pct": 0.22567943916258523
+   },
+   "moon_1.0": {
+    "earth_cost": 28.248779163898973,
+    "earth_saving_pct": 0.0,
+    "earth_buy_l1_pct": 0.0,
+    "earth_buy_moon_pct": 0.0,
+    "earth_years": 1.69674253089833,
+    "earth_saving_by_destination_pct": {
+     "venus": 0.0,
+     "mercury": 0.0,
+     "mars": 0.0,
+     "ceres": 0.0,
+     "vesta": 0.0,
+     "psyche": 0.0,
+     "433": 0.0,
+     "101955": 0.0,
+     "162173": 0.0,
+     "jupiter": 0.0,
+     "saturn": 0.0
+    },
+    "all_cost": 35.727053162264134,
+    "all_saving_pct": 4.41667434729095,
+    "all_buy_l1_pct": 35.22622820375629,
+    "all_buy_moon_pct": 0.11764140977624123
+   },
+   "moon_1.3": {
+    "earth_cost": 28.248779163898973,
+    "earth_saving_pct": 0.0,
+    "earth_buy_l1_pct": 0.0,
+    "earth_buy_moon_pct": 0.0,
+    "earth_years": 1.69674253089833,
+    "earth_saving_by_destination_pct": {
+     "venus": 0.0,
+     "mercury": 0.0,
+     "mars": 0.0,
+     "ceres": 0.0,
+     "vesta": 0.0,
+     "psyche": 0.0,
+     "433": 0.0,
+     "101955": 0.0,
+     "162173": 0.0,
+     "jupiter": 0.0,
+     "saturn": 0.0
+    },
+    "all_cost": 36.586846901304774,
+    "all_saving_pct": 2.1164022095461976,
+    "all_buy_l1_pct": 27.089764168415854,
+    "all_buy_moon_pct": 0.08917424647761726
+   },
+   "moon_2.0": {
+    "earth_cost": 28.248779163898973,
+    "earth_saving_pct": 0.0,
+    "earth_buy_l1_pct": 0.0,
+    "earth_buy_moon_pct": 0.0,
+    "earth_years": 1.69674253089833,
+    "earth_saving_by_destination_pct": {
+     "venus": 0.0,
+     "mercury": 0.0,
+     "mars": 0.0,
+     "ceres": 0.0,
+     "vesta": 0.0,
+     "psyche": 0.0,
+     "433": 0.0,
+     "101955": 0.0,
+     "162173": 0.0,
+     "jupiter": 0.0,
+     "saturn": 0.0
+    },
+    "all_cost": 36.59372700616438,
+    "all_saving_pct": 2.0979953372991744,
+    "all_buy_l1_pct": 27.0424332222085,
+    "all_buy_moon_pct": 0.0
+   }
+  }
+ }
+}

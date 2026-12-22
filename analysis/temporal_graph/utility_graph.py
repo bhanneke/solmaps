@@ -99,14 +99,22 @@ class Problem:
                 best = np.minimum(best, p[:, :, w:w + n_start] + lam * self.stepy * w)
         return best[:, self.dest, :].transpose(1, 0, 2)
 
-    def solve(self, fuel, removed=(), lam=0.0, track=False, nonfuel_stops=True, lmax=L_MAX):
+    def solve(self, fuel, removed=(), lam=0.0, track=False, nonfuel_stops=True, lmax=L_MAX, prices=None, mask='stops'):
         """C[j, k, a]: lowest cost of reaching destination j for a ship that stands in k on day a and buys fuel there.
         fuel = places where a stopping ship refuels; removed = places no ship may use.
-        With track: also the journey time in years and the set of stops (bit mask) of the journey found."""
+        With track: also the journey time in years and the set of stops (bit mask) of the journey found;
+        mask='purchases' records only the places where the ship buys fuel.
+        prices = fuel price per place (the price a ship pays that starts there; at places that sell no fuel it
+        applies to the fuel on board at the start only). With prices a ship may pass a fuel place without buying."""
         N, n, K, W, J, dest, stepy = self.N, self.n, self.K, self.W, self.J, self.dest, self.stepy
         fuel = sorted(set(fuel) - set(removed)); rem = sorted(set(removed))
         F = np.array(fuel, dtype=np.int64)
-        Q = np.array([q for q in range(N) if q not in fuel and q not in rem] if nonfuel_stops else [], dtype=np.int64)
+        if prices is None:                                               # equal prices: a ship refuels wherever it can
+            qk = np.ones(N)
+            Q = np.array([q for q in range(N) if q not in fuel and q not in rem] if nonfuel_stops else [], dtype=np.int64)
+        else:                                                            # a ship may also pass a fuel place without buying
+            qk = np.asarray(prices, dtype=float)
+            Q = np.array([q for q in range(N) if q not in rem] if nonfuel_stops else [], dtype=np.int64)
         nq = len(Q); ja = np.arange(J); jj = ja[:, None, None]
         Val = np.full((J, N, n + 1), INF); Val[ja, dest, :] = 0.0        # value on arrival: refuel and go on, or done
         Cst = np.full((J, N, n), INF)
@@ -118,7 +126,7 @@ class Problem:
         if nq:
             EnvX = np.ones((J, nq, n, lmax)); EnvA = np.full((J, nq, n, lmax), INF)
             QI = np.arange(nq)[None, :, None]; qdest = Q[None, :] == dest[:, None]
-            mmin = self.FX[:, Q].min(axis=(0, 2, 3))                     # smallest mass ratio of a flight into each stop
+            mmin = (qk[:, None, None, None] * self.FX[:, Q]).min(axis=(0, 2, 3))   # smallest price x mass ratio arriving at each stop
             mrep = np.repeat(np.arange(N), K)
         if track:
             ValM = np.zeros((J, N, n + 1), np.int64); ValT = np.zeros((J, N, n + 1))
@@ -137,7 +145,7 @@ class Problem:
             arr = np.minimum(b + bins, n)
             tdir = np.broadcast_to(self.BINY[:, :, b, :], (J, N, N, K)).copy()
             tdir[ja, :, dest, :] = self.TOFY[:, dest, b, :].transpose(1, 0, 2)   # the last flight counts its own time
-            cand = self.FX[:, :, b, :][None] - 1.0 + lam * tdir + Val[:, MI, arr]
+            cand = (qk[:, None, None] * (self.FX[:, :, b, :] - 1.0))[None] + lam * tdir + Val[:, MI, arr]
             flat = cand.reshape(J, N, N * K)
             if track:
                 i1 = flat.argmin(-1); best = pick(flat, i1)
@@ -149,12 +157,12 @@ class Problem:
             if nq:
                 a1 = b + bins[:, Q, :]                                   # (k, q, o): day of arrival at the stop
                 ok = a1 < n; a1c = np.minimum(a1, n - 1)
-                M = np.where(ok, self.FX[:, Q, b, :], INF)
+                M = np.where(ok, qk[:, None, None] * self.FX[:, Q, b, :], INF)   # price x mass ratio of the first flight
                 cc = M[None, :, :, :, None] * EnvX[:, QI, a1c, :wc] + EnvA[:, QI, a1c, :wc]      # (J, k, q, o, line)
                 t1 = self.BINY[:, Q, b, :][None]
                 if track:
-                    l1 = cc.argmin(-1); comp = pick(cc, l1) - 1.0 + lam * t1
-                    em = pick(EnvM[:, QI, a1c, :wc], l1) | bit[Q][None, None, :, None]
+                    l1 = cc.argmin(-1); comp = pick(cc, l1) - qk[None, :, None, None] + lam * t1
+                    em = pick(EnvM[:, QI, a1c, :wc], l1) | (bit[Q][None, None, :, None] if mask == 'stops' else 0)
                     et = pick(EnvT[:, QI, a1c, :wc], l1) + t1
                     fc = comp.reshape(J, N, nq * K); i2 = fc.argmin(-1); bc = pick(fc, i2)
                     use = bc < best
@@ -162,7 +170,7 @@ class Problem:
                     bt = np.where(use, pick(et.reshape(J, N, nq * K), i2), bt)
                     best = np.where(use, bc, best)
                 else:
-                    best = np.minimum(best, (cc.min(-1) - 1.0 + lam * t1).reshape(J, N, nq * K).min(-1))
+                    best = np.minimum(best, (cc.min(-1) - qk[None, :, None, None] + lam * t1).reshape(J, N, nq * K).min(-1))
             if rem:
                 best[:, rem] = INF
             # ---- wait before leaving
@@ -274,12 +282,13 @@ def _envelope(pay, fills, cnt):
 
 # ---------------------------------------------------------------- independent reference implementations (tests)
 
-def reference(P, fuel, removed, lam, nonfuel_stops=True):
+def reference(P, fuel, removed, lam, nonfuel_stops=True, prices=None):
     """top-down recursion with plain loops: the same model, no sorting, no envelopes"""
     import functools
     N, n, K = P.N, P.n, P.K
     W = n if P.W is None else P.W
     fuel = set(fuel) - set(removed); rem = set(removed)
+    qk = np.ones(N) if prices is None else np.asarray(prices, dtype=float)
     out = np.full((P.J, N, n), INF)
     for j, d in enumerate(P.dest):
         @functools.lru_cache(maxsize=None)
@@ -297,13 +306,15 @@ def reference(P, fuel, removed, lam, nonfuel_stops=True):
                         if not np.isfinite(x1):
                             continue
                         if m == d:
-                            best = min(best, x1 - 1 + lam * (w * P.stepy + P.TOFY[k, m, u, o])); continue
+                            best = min(best, qk[k] * (x1 - 1) + lam * (w * P.stepy + P.TOFY[k, m, u, o])); continue
                         a1 = u + int(P.BIN[k, m, u, o])
                         if a1 >= n:
                             continue
                         t1 = lam * (w + int(P.BIN[k, m, u, o])) * P.stepy
                         if m in fuel:
-                            best = min(best, x1 - 1 + t1 + go(m, a1)); continue
+                            best = min(best, qk[k] * (x1 - 1) + t1 + go(m, a1))
+                            if prices is None:
+                                continue
                         if not nonfuel_stops:
                             continue
                         for w2 in range(W + 1):                          # stop at m without refuelling
@@ -318,11 +329,11 @@ def reference(P, fuel, removed, lam, nonfuel_stops=True):
                                     if not np.isfinite(x2):
                                         continue
                                     if m2 == d:
-                                        best = min(best, x1 * x2 - 1 + t1 + lam * (w2 * P.stepy + P.TOFY[m, m2, u2, o2]))
+                                        best = min(best, qk[k] * (x1 * x2 - 1) + t1 + lam * (w2 * P.stepy + P.TOFY[m, m2, u2, o2]))
                                     elif m2 in fuel:
                                         a2 = u2 + int(P.BIN[m, m2, u2, o2])
                                         if a2 < n:
-                                            best = min(best, x1 * x2 - 1 + t1 + lam * (w2 + int(P.BIN[m, m2, u2, o2])) * P.stepy + go(m2, a2))
+                                            best = min(best, qk[k] * (x1 * x2 - 1) + t1 + lam * (w2 + int(P.BIN[m, m2, u2, o2])) * P.stepy + go(m2, a2))
             return best
         for k in range(N):
             if k in rem or k == d:
@@ -332,12 +343,13 @@ def reference(P, fuel, removed, lam, nonfuel_stops=True):
     return out
 
 
-def enumerate_all(P, fuel, removed, lam, j, k0, a0):
+def enumerate_all(P, fuel, removed, lam, j, k0, a0, prices=None):
     """every journey, refuelling optional at fuel places, at most one stop without refuelling per stretch"""
     N, n, K = P.N, P.n, P.K
     W = n if P.W is None else P.W
     fuel = set(fuel) - set(removed); rem = set(removed); d = int(P.dest[j]); best = [INF]
-    def go(k, a, X, skipped, acc, tt):
+    qk = np.ones(N) if prices is None else np.asarray(prices, dtype=float)
+    def go(k, a, X, skipped, acc, tt, pr):
         for w in range(W + 1):
             u = a + w
             if u >= n:
@@ -350,16 +362,16 @@ def enumerate_all(P, fuel, removed, lam, j, k0, a0):
                     if not np.isfinite(x):
                         continue
                     if m == d:
-                        best[0] = min(best[0], acc + X * x - 1 + lam * (tt + w * P.stepy + P.TOFY[k, m, u, o])); continue
+                        best[0] = min(best[0], acc + pr * (X * x - 1) + lam * (tt + w * P.stepy + P.TOFY[k, m, u, o])); continue
                     a1 = u + int(P.BIN[k, m, u, o])
                     if a1 >= n:
                         continue
                     t1 = tt + (w + int(P.BIN[k, m, u, o])) * P.stepy
                     if m in fuel:
-                        go(m, a1, 1.0, 0, acc + X * x - 1, t1)
+                        go(m, a1, 1.0, 0, acc + pr * (X * x - 1), t1, qk[m])
                     if skipped == 0:
-                        go(m, a1, X * x, 1, acc, t1)
-    go(k0, a0, 1.0, 0, 0.0, 0.0)
+                        go(m, a1, X * x, 1, acc, t1, pr)
+    go(k0, a0, 1.0, 0, 0.0, 0.0, qk[k0])
     return best[0]
 
 
@@ -426,6 +438,39 @@ def selftest():
             e1[g1] = d1[g1] - c1[g1] <= 1e-9 * (1 + c1[g1]); e3[g3] = d1[g3] - c3[g3] <= 1e-9 * (1 + c3[g3])
             assert not (e3 & ~e1).any()
         out.append(f'{label}: direct flight never cheaper than the best journey; more depots: no higher cost, no new essential link')
+        worst3 = worst4 = 0.0; cases3 = cases4 = 0
+        for trial in range(3):                                          # prices that differ by place
+            N = 5; P = random_problem(rng, N, 14 if W else 9, 2, W)
+            for fuel in ((0,), (0, 1, 2), (1, 3)):
+                pr = np.ones(N); pr[list(fuel)] = rng.uniform(0.3, 3.0, len(fuel))
+                for lam in (0.0, 1.5):
+                    a = P.solve(fuel, (), lam, prices=pr); r = reference(P, fuel, (), lam, prices=pr)
+                    c, ct, cm = P.solve(fuel, (), lam, prices=pr, track=True, mask='purchases')
+                    assert np.array_equal(a, c)
+                    for j, d in enumerate(P.dest):
+                        r[j, d] = a[j, d]
+                    assert (np.isfinite(a) == np.isfinite(r)).all()
+                    f = np.isfinite(r); worst3 = max(worst3, float(np.abs(a[f] - r[f]).max(initial=0.0))); cases3 += int(f.sum())
+                    assert ((cm[f] & ~sum(1 << x for x in fuel)) == 0).all()   # fuel is bought at fuel places only
+            N = 4; P = random_problem(rng, N, 7 if W else 6, 2, 1 if W else None)
+            for fuel in ((0,), (0, 1), (1, 2)):
+                pr = np.ones(N); pr[list(fuel)] = rng.uniform(0.3, 3.0, len(fuel))
+                a = P.solve(fuel, (), 1.5, prices=pr)
+                for j in range(P.J):
+                    for k in range(N):
+                        if k == P.dest[j]:
+                            continue
+                        for a0 in range(P.n):
+                            e = enumerate_all(P, fuel, (), 1.5, j, k, a0, prices=pr)
+                            assert np.isfinite(e) == np.isfinite(a[j, k, a0])
+                            if np.isfinite(e):
+                                worst4 = max(worst4, abs(e - a[j, k, a0]))
+                            cases4 += 1
+        out.append(f'{label}: prices by place, vs recursion {cases3} values (largest difference {worst3:.2e}), vs enumeration {cases4} values ({worst4:.2e})')
+        P = random_problem(rng, 5, 12, 2, W)                            # equal prices: passing a depot never beats buying
+        same = np.abs(np.nan_to_num(P.solve((0, 1), (), 0.7, prices=np.ones(5)), posinf=0) - np.nan_to_num(P.solve((0, 1), (), 0.7), posinf=0)).max()
+        assert same < 1e-9
+        out.append(f'{label}: with equal prices the priced solver gives the plain result (largest difference {same:.2e})')
     out.append(f'=== Summary === self-test passed in {time.time() - t0:.1f} s')
     print('\n'.join(out))
 

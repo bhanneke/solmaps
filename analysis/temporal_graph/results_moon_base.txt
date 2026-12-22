@@ -1,0 +1,43 @@
+prices at L1 / low Moon orbit: earth_only: 1.00 / 1.00; equal_prices: 1.00 / 1.00; earth_supplied: 2.36 / 2.44; moon_0.25: 0.45 / 0.39; moon_0.5: 0.90 / 0.77; moon_0.75: 1.35 / 1.16; moon_1.0: 1.81 / 1.55; moon_1.3: 2.35 / 2.01; moon_2.0: 2.36 / 2.44
+surface price where lunar and Earth fuel tie: L1 1.305, low Moon orbit 1.579
+regression against the plain run (largest difference): 0.00e+00
+--- a year is worth 0.1
+scenario | from Earth to the 11 sites: cost, saving %, buy at L1 %, buy in Moon orbit %, years | all 156 pairs: cost, saving %
+  earth_only      | 7.67   0.0    0    0 4.90 | 8.63   0.0 (buy at L1 0%, Moon orbit 0%)
+  earth_supplied  | 7.67   0.0    0    0 4.90 | 8.21   4.9 (buy at L1 28%, Moon orbit 0%)
+  moon_0.25       | 3.46  54.9  100    0 3.64 | 4.79  44.5 (buy at L1 66%, Moon orbit 0%)
+  moon_0.5        | 5.15  32.8   90    0 4.37 | 5.88  31.9 (buy at L1 61%, Moon orbit 0%)
+  moon_0.75       | 6.76  11.9   66    1 4.74 | 6.87  20.5 (buy at L1 51%, Moon orbit 0%)
+  moon_1.0        | 7.67   0.0    0    0 4.90 | 7.65  11.4 (buy at L1 33%, Moon orbit 0%)
+  moon_1.3        | 7.67   0.0    0    0 4.90 | 8.20   5.0 (buy at L1 28%, Moon orbit 0%)
+  moon_2.0        | 7.67   0.0    0    0 4.90 | 8.21   4.9 (buy at L1 28%, Moon orbit 0%)
+--- a year is worth 0.5
+scenario | from Earth to the 11 sites: cost, saving %, buy at L1 %, buy in Moon orbit %, years | all 156 pairs: cost, saving %
+  earth_only      | 9.27   0.0    0    0 3.45 | 10.92   0.0 (buy at L1 0%, Moon orbit 0%)
+  earth_supplied  | 9.27   0.0    0    0 3.45 | 10.44   4.4 (buy at L1 27%, Moon orbit 0%)
+  moon_0.25       | 4.56  50.8  100    0 2.34 | 6.75  38.2 (buy at L1 63%, Moon orbit 0%)
+  moon_0.5        | 6.50  29.8   95    0 2.77 | 7.94  27.3 (buy at L1 57%, Moon orbit 0%)
+  moon_0.75       | 8.28  10.7   66    2 3.23 | 8.99  17.7 (buy at L1 49%, Moon orbit 0%)
+  moon_1.0        | 9.27   0.0    0    0 3.45 | 9.84   9.9 (buy at L1 35%, Moon orbit 0%)
+  moon_1.3        | 9.27   0.0    0    0 3.45 | 10.44   4.4 (buy at L1 27%, Moon orbit 0%)
+  moon_2.0        | 9.27   0.0    0    0 3.45 | 10.44   4.4 (buy at L1 27%, Moon orbit 0%)
+--- a year is worth 2.0
+scenario | from Earth to the 11 sites: cost, saving %, buy at L1 %, buy in Moon orbit %, years | all 156 pairs: cost, saving %
+  earth_only      | 13.24   0.0    0    0 2.30 | 16.55   0.0 (buy at L1 0%, Moon orbit 0%)
+  earth_supplied  | 13.24   0.0    0    0 2.30 | 15.98   3.4 (buy at L1 25%, Moon orbit 0%)
+  moon_0.25       | 7.50  43.3  100    0 1.80 | 11.68  29.4 (buy at L1 62%, Moon orbit 0%)
+  moon_0.5        | 9.90  25.2   99    0 1.99 | 13.13  20.7 (buy at L1 54%, Moon orbit 0%)
+  moon_0.75       | 12.05   9.0   75    1 2.20 | 14.33  13.4 (buy at L1 47%, Moon orbit 0%)
+  moon_1.0        | 13.24   0.0    0    0 2.30 | 15.30   7.6 (buy at L1 35%, Moon orbit 0%)
+  moon_1.3        | 13.24   0.0    0    0 2.30 | 15.98   3.5 (buy at L1 25%, Moon orbit 0%)
+  moon_2.0        | 13.24   0.0    0    0 2.30 | 15.98   3.4 (buy at L1 25%, Moon orbit 0%)
+--- a year is worth 10.0
+scenario | from Earth to the 11 sites: cost, saving %, buy at L1 %, buy in Moon orbit %, years | all 156 pairs: cost, saving %
+  earth_only      | 28.25   0.0    0    0 1.70 | 37.38   0.0 (buy at L1 0%, Moon orbit 0%)
+  earth_supplied  | 28.25   0.0    0    0 1.70 | 36.59   2.1 (buy at L1 27%, Moon orbit 0%)
+  moon_0.25       | 19.70  30.3   99    2 1.39 | 30.42  18.6 (buy at L1 58%, Moon orbit 1%)
+  moon_0.5        | 23.53  16.7   98    2 1.54 | 32.66  12.6 (buy at L1 53%, Moon orbit 0%)
+  moon_0.75       | 26.61   5.8   87    1 1.64 | 34.38   8.0 (buy at L1 47%, Moon orbit 0%)
+  moon_1.0        | 28.25   0.0    0    0 1.70 | 35.73   4.4 (buy at L1 35%, Moon orbit 0%)
+  moon_1.3        | 28.25   0.0    0    0 1.70 | 36.59   2.1 (buy at L1 27%, Moon orbit 0%)
+  moon_2.0        | 28.25   0.0    0    0 1.70 | 36.59   2.1 (buy at L1 27%, Moon orbit 0%)
