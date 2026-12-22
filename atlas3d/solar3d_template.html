@@ -147,6 +147,13 @@ figcaption{font-size:12.5px;color:var(--dim);margin:0 0 4px}.xsurf{margin-top:14
 .prof figure{margin:0 0 8px}.prof img{display:block;width:100%;max-height:230px;object-fit:contain;background:#000;border-radius:6px}.prof figcaption,.prof .pfsrc{font-size:12px;color:var(--dim)}.prof p{font-size:14px;line-height:1.5;margin:6px 0}.prof dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:8px 0;font-size:13.5px}.prof dt{color:var(--dim)}.prof dd{margin:0}
 #moInfo .prof figure{float:left;width:150px;margin:0 12px 6px 0}@media (max-width:820px){#moInfo .prof{max-height:none}}
 .meta.warn{color:var(--sun)}
+.pcctl{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:0}#pcSwap{padding:4px 9px}
+.pcwrap{display:grid;grid-template-columns:22px 1fr;grid-template-rows:1fr 18px;gap:2px 6px;margin:8px 0 4px}.pcaxy{writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px;color:var(--dim);text-align:center}.pcaxx{grid-column:2;font-size:12px;color:var(--dim);text-align:center}
+.pcstage{position:relative;height:min(58vh,560px);border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:#080a12}#pcCanvas{width:100%;height:100%;display:block;image-rendering:auto;cursor:crosshair}
+#pcOver{position:absolute;inset:0;pointer-events:none;font-size:11.5px;color:#d8deea}.pcx{position:absolute;bottom:3px;transform:translateX(-50%);text-shadow:0 0 3px #000}.pcg{position:absolute;top:0;bottom:0;border-left:1px dashed rgba(255,255,255,.12)}
+.pcy{position:absolute;left:5px;transform:translateY(-50%);text-shadow:0 0 3px #000}.pcm{position:absolute;width:9px;height:9px;margin:-5px 0 0 -5px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 6px #fff8}
+.pcml{position:absolute;transform:translate(7px,-19px);font-weight:600;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}.pch{position:absolute;top:0;bottom:0;border-left:1px solid rgba(255,255,255,.55)}.pcv{position:absolute;left:0;right:0;border-top:1px solid rgba(255,255,255,.55)}
+.pcfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;align-items:center}.pcinfo{min-height:1.4em;margin:2px 0;font-size:14px}.pckey{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim)}.pckey i{display:block;width:140px;height:10px;border-radius:3px;background:linear-gradient(90deg,#ffd23d,#ff8a1f,#d9342b,#5a1a24)}
 .dgrp{margin:6px 0}.dlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;margin:4px 0 0 4px;font-size:13px}.dlist label{white-space:nowrap}
 #dispPop{max-height:70vh;overflow:auto;min-width:280px}
 </style>
@@ -165,6 +172,7 @@ figcaption{font-size:12.5px;color:var(--dim);margin:0 0 4px}.xsurf{margin-top:14
   <button type="button" id="btnJourney" aria-pressed="false">Trips</button>
   <button type="button" id="btnLive" aria-pressed="false">Live missions</button>
   <button type="button" id="btnClose" aria-pressed="false" title="Asteroids passing close to Earth in the coming weeks">Close approaches</button>
+  <button type="button" id="btnWindows" aria-pressed="false" title="When to leave: every launch window of a route at a glance">Launch windows</button>
   <button type="button" id="btnMoons" aria-pressed="false" title="The moons of the planets, dwarf planets and asteroids">Moons</button>
   <button type="button" id="btnFind" title="Search planets, moons, spacecraft, asteroids and comets">Find</button>
   <button type="button" id="btnTour" title="Guided tour" aria-label="Guided tour">?</button>
@@ -203,6 +211,14 @@ figcaption{font-size:12.5px;color:var(--dim);margin:0 0 4px}.xsurf{margin-top:14
     <div class="caside"><p id="caInfo"></p><div id="caList"></div></div>
   </div>
   <p class="caveat">Distances in lunar distances (LD): the Moon orbits Earth at about 1 LD (384,400 km). Earth and the Moon are drawn at true size inside a glow that marks them. Sizes come from each object's brightness and span dark to bright surfaces. "To reach" is the speed change (Δv) to leave a 300 km Earth orbit at the object's own speed and meet it near the flyby: a first estimate, without the timing and direction a real mission needs.</p>
+</section>
+<section id="pcView" class="tview" hidden aria-label="Launch windows of a route">
+  <div class="mohead"><h2>Launch windows</h2><div class="tfilters pcctl"><label>From <select id="pcFrom"></select></label><button type="button" id="pcSwap" title="Swap" aria-label="Swap origin and destination">⇄</button><label>To <select id="pcTo"></select></label>
+    <label>Departures over <select id="pcYears"><option value="4">4 years</option><option value="8">8 years</option><option value="16">16 years</option><option value="30">30 years</option></select></label></div></div>
+  <p class="caveat" id="pcMeta"></p>
+  <div class="pcwrap"><div class="pcaxy">flight time</div><div class="pcstage"><canvas id="pcCanvas" width="520" height="230"></canvas><div id="pcOver"></div></div><div class="pcaxx">departure date</div></div>
+  <div class="pcfoot"><p id="pcInfo" class="pcinfo"></p><div class="pckey"><span>cheapest</span><i></i><span>6 km/s more</span></div></div>
+  <p class="caveat">Gold valleys are launch windows: the planets line up, and a flight costs least. The marks show the best departure of each window, with its speed change in km/s (from and to a parking orbit as everywhere on this page; a rendezvous at small bodies). The dark line through many valleys marks flights that go exactly halfway around the Sun: there the two orbits' tilt forces an expensive change of plane. Flights run up to 2.5 times the textbook flight time, the longest the solmaps data calls classic, so the top edge is a limit, not a travel time. Your browser computes the chart from the orbits on the map, single-revolution transfers without flybys; the solmaps data adds flights that circle the Sun more than once, which can be cheaper for long flights.</p>
 </section>
 <section id="moonView" class="tview" hidden aria-label="Moons of the planets">
   <div class="mohead"><h2>Moons</h2><div id="moPlanets" role="group" aria-label="Body"></div></div>
@@ -539,7 +555,7 @@ function dossier(b) {
       ${ph.surface_gravity_m_s2 != null ? `<span>Gravity</span><b>${ph.surface_gravity_m_s2} m/s² · escape ${ph.escape_velocity_km_s} km/s</b>` : ''}</div>
     ${(b.delta_v || []).length ? `<div><h3>Δv from low Earth orbit</h3><div class="res">${b.delta_v.map(d => `<div class="r"><div class="head"><span class="name">${esc(d.value_km_s)} km/s</span>${vtag(d.verification)} ${src(d.source)}</div><div class="loc">${esc(d.description || '')}</div></div>`).join('')}</div><p class="caveat">Sources define Δv differently; compare within one source only.</p></div>` : ''}
     ${b.note ? `<p class="caveat">${esc(b.note)}.</p>` : ''}
-    ${(DATA.transfer_bodies || []).includes(b.id) ? `<div class="list"><button type="button" data-routes="${esc(b.id)}">Routes from ${esc(b.name.replace(/\s*\(.*\)/, ''))}</button></div>` : ''}
+    ${(DATA.transfer_bodies || []).includes(b.id) ? `<div class="list"><button type="button" data-routes="${esc(b.id)}">Routes from ${esc(b.name.replace(/\s*\(.*\)/, ''))}</button>${b.id !== 'earth' ? `<button type="button" data-windows="earth>${esc(b.id)}">Launch windows from Earth</button>` : ''}</div>` : ''}
     <div><h3>Resources</h3>${res.length ? `<div class="res">${res.map(resRow).join('')}</div>` : '<p class="caveat">No resource entries at this evidence level.</p>'}</div>
     ${MOON_COUNT[b.id] ? `<div class="list"><button type="button" data-moons="${esc(b.id)}">${MOON_COUNT[b.id] === 1 ? 'See its moon in motion' : `See all ${MOON_COUNT[b.id]} moons`}</button></div>` : ''}
     ${moons.length ? `<div><h3>Moons and points</h3><div class="list">${moons.map(m => `<button type="button" data-open="${esc(m.id)}">${esc(m.name)}</button>`).join('')}</div></div>` : ''}
@@ -825,7 +841,7 @@ function routesPanel() {
       const can = o.sling ? !!r.flyPath : !!r.el;
       return `<div class="r${o.sling ? ' slingrow' : ''}" style="border-left-color:#${rampColor(o.dv).getHexString()}"><div class="head"><span class="name">${kind}</span><span class="vt" title="${DV_TIP}">${o.dv.toFixed(2)} km/s</span></div>
         <div class="meta">leave ${isoOf(o.jd)} · ${o.days} days of flight${note}</div>${hint ? `<div class="meta warn">${hint}</div>` : ''}
-        <div class="list"><button type="button" data-show="${o.key}" aria-pressed="${on}" ${can ? '' : 'disabled'}>Show on map</button><button type="button" ${o.sling ? `data-sling="${r.key}"` : `data-launch="${r.key}"`} ${can ? '' : 'disabled'}>Launch a ship and ride along</button><button type="button" data-gojd="${o.jd}">Jump to departure</button></div></div>`;
+        <div class="list"><button type="button" data-show="${o.key}" aria-pressed="${on}" ${can ? '' : 'disabled'}>Show on map</button><button type="button" ${o.sling ? `data-sling="${r.key}"` : `data-launch="${r.key}"`} ${can ? '' : 'disabled'}>Launch a ship and ride along</button><button type="button" data-gojd="${o.jd}">Jump to departure</button>${o.sling ? '' : `<button type="button" data-windows="${r.from}>${r.to}">All launch windows</button>`}</div></div>`;
     }).join('');
   }).join('');
   const fl = state.flights.map((f, i) => { const t = state.jd - f.jdDep; const st = t < 0 ? `departs in ${Math.ceil(-t)} days` : t <= f.tof ? `in flight, day ${Math.floor(t)} of ${f.tof}` : 'arrived'; return `<div class="meta">${esc(nodeName(f.from))} to ${esc(f.name)}: ${st}</div>`; }).join('');
@@ -2014,4 +2030,5 @@ if (location.hash.length > 1) openFromHash();
 <script>/*FINDER_JS*/</script>
 <script>/*PROFILES_JS*/</script>
 <script>/*MOONS_JS*/</script>
+<script>/*PORKCHOP_JS*/</script>
 <script>/*TOUR_JS*/</script>
