@@ -1,0 +1,112 @@
+checks (all should be 0): {'best_above_direct': 0, 'stop_only_below_depot': 0, 'removed_below_stop_only': 0, 'more_depots_higher_cost': 0, 'more_depots_new_link': 0}
+--- stage 1: fuel at earth
+direct flights only, mean cost by lambda: 0.1: 15.97 (no direct flight: 0), 0.5: 18.36 (no direct flight: 0), 2.0: 24.31 (no direct flight: 0), 10.0: 46.29 (no direct flight: 0)
+lambda | cost fuel years | stop% nofuelstop% | links/date mean[min-max] of 156 | dates with change % | always/never/switching pairs
+  0.1 | 8.63 7.88 7.54 | 35 20 | 100.8 [97-105] | 4 (0.04/date) | 93/45/18 | unreachable 0 | back at origin 0.0%
+  0.5 | 10.92 8.55 4.75 | 31 15 | 108.1 [102-116] | 16 (0.17/date) | 85/31/40 | unreachable 0 | back at origin 0.0%
+  2.0 | 16.55 10.03 3.26 | 27 10 | 113.8 [102-122] | 34 (0.43/date) | 76/17/63 | unreachable 0 | back at origin 0.0%
+ 10.0 | 37.38 14.64 2.27 | 23 3 | 120.1 [108-131] | 67 (1.13/date) | 45/12/99 | unreachable 0 | back at origin 0.0%
+  travellers 0.1 vs 0.5: links differ 6.2% of pair-dates, stop sets differ 6.7%
+  travellers 0.1 vs 2.0: links differ 12.1% of pair-dates, stop sets differ 14.4%
+  travellers 0.1 vs 10.0: links differ 21.6% of pair-dates, stop sets differ 27.2%
+  travellers 0.5 vs 2.0: links differ 7.0% of pair-dates, stop sets differ 9.0%
+  travellers 0.5 vs 10.0: links differ 17.0% of pair-dates, stop sets differ 22.1%
+  travellers 2.0 vs 10.0: links differ 12.3% of pair-dates, stop sets differ 15.8%
+place | lambda: use% | dependence mean/median/p90 % | position % + fuel % | position share | no alternative
+  earth     0.1: 18 | 10.6/0.0/20.0 | 0.0 + 10.6 | 0.0 | 0
+  earth     0.5: 19 | 10.1/0.0/18.8 | 0.0 + 10.1 | 0.0 | 0
+  earth     2.0: 20 | 9.3/0.0/19.1 | 0.0 + 9.3 | 0.0 | 0
+  earth    10.0: 24 | 8.2/0.0/20.9 | 0.0 + 8.2 | 0.0 | 0
+  eml1      0.1: 23.1 (stop without fuel)
+  eml1      0.5: 17.0 (stop without fuel)
+  eml1      2.0: 11.0 (stop without fuel)
+  eml1     10.0: 3.2 (stop without fuel)
+--- stage 2: fuel at earth, eml1, moon
+direct flights only, mean cost by lambda: 0.1: 15.97 (no direct flight: 0), 0.5: 18.36 (no direct flight: 0), 2.0: 24.31 (no direct flight: 0), 10.0: 46.29 (no direct flight: 0)
+lambda | cost fuel years | stop% nofuelstop% | links/date mean[min-max] of 156 | dates with change % | always/never/switching pairs
+  0.1 | 6.10 5.42 6.81 | 58 0 | 65.0 [58-71] | 9 (0.10/date) | 53/76/27 | unreachable 0 | back at origin 0.0%
+  0.5 | 8.18 6.04 4.28 | 56 0 | 69.2 [63-79] | 20 (0.23/date) | 52/64/40 | unreachable 0 | back at origin 0.0%
+  2.0 | 13.41 7.33 3.04 | 53 0 | 73.0 [63-83] | 46 (0.64/date) | 29/54/73 | unreachable 0 | back at origin 0.0%
+ 10.0 | 33.07 11.32 2.17 | 52 0 | 75.3 [63-92] | 75 (1.41/date) | 20/33/103 | unreachable 0 | back at origin 0.0%
+  travellers 0.1 vs 0.5: links differ 5.3% of pair-dates, stop sets differ 5.3%
+  travellers 0.1 vs 2.0: links differ 11.7% of pair-dates, stop sets differ 11.8%
+  travellers 0.1 vs 10.0: links differ 24.4% of pair-dates, stop sets differ 24.5%
+  travellers 0.5 vs 2.0: links differ 7.8% of pair-dates, stop sets differ 7.9%
+  travellers 0.5 vs 10.0: links differ 21.3% of pair-dates, stop sets differ 21.4%
+  travellers 2.0 vs 10.0: links differ 15.1% of pair-dates, stop sets differ 15.2%
+place | lambda: use% | dependence mean/median/p90 % | position % + fuel % | position share | no alternative
+  earth     0.1: 0 | 0.0/0.0/0.0 | 0.0 + 0.0 | None | 0
+  earth     0.5: 0 | 0.0/0.0/0.0 | 0.0 + 0.0 | None | 0
+  earth     2.0: 0 | 0.0/0.0/0.0 | 0.0 + 0.0 | None | 0
+  earth    10.0: 0 | 0.0/0.0/0.0 | 0.0 + 0.0 | None | 0
+  eml1      0.1: 69 | 34.1/29.1/81.1 | 22.6 + 11.5 | 0.7106681106792064 | 0
+  eml1      0.5: 66 | 27.9/21.8/69.1 | 18.5 + 9.4 | 0.7052773174433092 | 0
+  eml1      2.0: 63 | 20.5/13.1/52.4 | 13.7 + 6.8 | 0.7028796179411732 | 0
+  eml1     10.0: 61 | 12.5/8.0/34.1 | 7.9 + 4.5 | 0.6568851538430381 | 0
+  moon      0.1: 0 | 0.0/0.0/0.0 | 0.0 + 0.0 | None | 0
+  moon      0.5: 0 | 0.0/0.0/0.0 | 0.0 + 0.0 | None | 0
+  moon      2.0: 0 | 0.0/0.0/0.0 | 0.0 + 0.0 | None | 0
+  moon     10.0: 0 | 0.0/0.0/0.0 | 0.0 + 0.0 | None | 0
+--- stage 3: fuel at earth, eml1, moon, mars, ceres, 101955, 162173
+direct flights only, mean cost by lambda: 0.1: 15.97 (no direct flight: 0), 0.5: 18.36 (no direct flight: 0), 2.0: 24.31 (no direct flight: 0), 10.0: 46.29 (no direct flight: 0)
+lambda | cost fuel years | stop% nofuelstop% | links/date mean[min-max] of 156 | dates with change % | always/never/switching pairs
+  0.1 | 6.00 5.30 6.94 | 62 0 | 58.5 [51-64] | 12 (0.13/date) | 41/77/38 | unreachable 0 | back at origin 0.0%
+  0.5 | 8.07 5.91 4.32 | 58 0 | 65.3 [58-73] | 25 (0.29/date) | 37/69/50 | unreachable 0 | back at origin 0.0%
+  2.0 | 13.32 7.26 3.03 | 55 0 | 70.1 [59-80] | 49 (0.71/date) | 19/54/83 | unreachable 0 | back at origin 0.0%
+ 10.0 | 32.91 11.24 2.17 | 53 0 | 72.8 [60-89] | 77 (1.47/date) | 16/33/107 | unreachable 0 | back at origin 0.0%
+  travellers 0.1 vs 0.5: links differ 7.2% of pair-dates, stop sets differ 16.1%
+  travellers 0.1 vs 2.0: links differ 15.0% of pair-dates, stop sets differ 27.7%
+  travellers 0.1 vs 10.0: links differ 26.3% of pair-dates, stop sets differ 39.3%
+  travellers 0.5 vs 2.0: links differ 9.6% of pair-dates, stop sets differ 16.6%
+  travellers 0.5 vs 10.0: links differ 22.4% of pair-dates, stop sets differ 30.9%
+  travellers 2.0 vs 10.0: links differ 15.0% of pair-dates, stop sets differ 19.8%
+place | lambda: use% | dependence mean/median/p90 % | position % + fuel % | position share | no alternative
+  earth     0.1: 0 | 0.0/0.0/0.0 | 0.0 + 0.0 | None | 0
+  earth     0.5: 0 | 0.0/0.0/0.0 | 0.0 + 0.0 | None | 0
+  earth     2.0: 0 | 0.0/0.0/0.0 | 0.0 + 0.0 | None | 0
+  earth    10.0: 0 | 0.0/0.0/0.0 | 0.0 + 0.0 | None | 0
+  mars      0.1: 22 | 2.0/0.0/8.2 | 0.0 + 2.0 | 0.0 | 0
+  mars      0.5: 14 | 1.6/0.0/4.2 | 0.0 + 1.6 | 0.0 | 0
+  mars      2.0: 8 | 0.8/0.0/0.0 | 0.0 + 0.8 | 0.006234253431037166 | 0
+  mars     10.0: 5 | 0.5/0.0/0.0 | 0.0 + 0.4 | 0.010202545665892003 | 0
+  ceres     0.1: 2 | 0.1/0.0/0.0 | 0.0 + 0.1 | 0.0 | 0
+  ceres     0.5: 0 | 0.0/0.0/0.0 | 0.0 + 0.0 | 0.0 | 0
+  ceres     2.0: 0 | 0.0/0.0/0.0 | 0.0 + 0.0 | 0.0 | 0
+  ceres    10.0: 0 | 0.0/0.0/0.0 | 0.0 + 0.0 | 0.0 | 0
+  101955    0.1: 0 | 0.0/0.0/0.0 | 0.0 + 0.0 | None | 0
+  101955    0.5: 0 | 0.0/0.0/0.0 | 0.0 + 0.0 | None | 0
+  101955    2.0: 0 | 0.0/0.0/0.0 | 0.0 + 0.0 | 0.0 | 0
+  101955   10.0: 0 | 0.0/0.0/0.0 | 0.0 + 0.0 | 0.0 | 0
+  162173    0.1: 0 | 0.0/0.0/0.0 | 0.0 + 0.0 | 0.0 | 0
+  162173    0.5: 0 | 0.0/0.0/0.0 | 0.0 + 0.0 | 0.0 | 0
+  162173    2.0: 0 | 0.0/0.0/0.0 | 0.0 + 0.0 | 0.0 | 0
+  162173   10.0: 0 | 0.0/0.0/0.0 | 0.0 + 0.0 | 0.0 | 0
+  eml1      0.1: 63 | 18.0/7.8/66.1 | 9.8 + 8.3 | 0.63969663803355 | 0
+  eml1      0.5: 61 | 17.1/7.3/59.4 | 9.6 + 7.5 | 0.6332031771137069 | 0
+  eml1      2.0: 59 | 15.7/6.4/49.4 | 9.6 + 6.1 | 0.655232392434548 | 0
+  eml1     10.0: 58 | 11.2/5.1/33.6 | 7.0 + 4.2 | 0.6407807323900883 | 0
+  moon      0.1: 0 | 0.0/0.0/0.0 | 0.0 + 0.0 | None | 0
+  moon      0.5: 0 | 0.0/0.0/0.0 | 0.0 + 0.0 | None | 0
+  moon      2.0: 0 | 0.0/0.0/0.0 | 0.0 + 0.0 | None | 0
+  moon     10.0: 0 | 0.0/0.0/0.0 | 0.0 + 0.0 | None | 0
+--- examples, stage 3, first start date
+  earth>mars lam 0.1: cost 2.55 = fuel 2.46 + time 0.86 y; stops ['eml1']; direct 2.71
+  earth>mars lam 0.5: cost 2.88 = fuel 2.46 + time 0.84 y; stops ['eml1']; direct 3.05
+  earth>mars lam 2.0: cost 4.15 = fuel 2.46 + time 0.84 y; stops ['eml1']; direct 4.33
+  earth>mars lam 10.0: cost 9.68 = fuel 3.56 + time 0.61 y; stops ['eml1']; direct 10.49
+  earth>ceres lam 0.1: cost 5.84 = fuel 5.38 + time 4.60 y; stops ['mars', 'eml1']; direct 10.16
+  earth>ceres lam 0.5: cost 7.68 = fuel 5.38 + time 4.60 y; stops ['mars', 'eml1']; direct 13.61
+  earth>ceres lam 2.0: cost 14.56 = fuel 5.59 + time 4.48 y; stops ['mars', 'eml1']; direct 20.93
+  earth>ceres lam 10.0: cost 27.09 = fuel 17.14 + time 0.99 y; stops ['eml1']; direct 37.42
+  mars>vesta lam 0.1: cost 2.85 = fuel 2.39 + time 4.64 y; stops none; direct 2.85
+  mars>vesta lam 0.5: cost 4.69 = fuel 2.40 + time 4.57 y; stops none; direct 4.69
+  mars>vesta lam 2.0: cost 11.48 = fuel 2.58 + time 4.45 y; stops none; direct 11.48
+  mars>vesta lam 10.0: cost 31.04 = fuel 10.50 + time 2.05 y; stops ['eml1']; direct 41.36
+  earth>jupiter lam 0.1: cost 7.83 = fuel 7.31 + time 5.17 y; stops ['eml1']; direct 11.66
+  earth>jupiter lam 0.5: cost 9.75 = fuel 7.59 + time 4.32 y; stops ['eml1']; direct 13.68
+  earth>jupiter lam 2.0: cost 14.37 = fuel 9.55 + time 2.41 y; stops ['eml1']; direct 18.18
+  earth>jupiter lam 10.0: cost 33.62 = fuel 9.55 + time 2.41 y; stops ['eml1']; direct 36.32
+  venus>mars lam 0.1: cost 3.79 = fuel 3.51 + time 2.88 y; stops ['eml1']; direct 6.16
+  venus>mars lam 0.5: cost 4.94 = fuel 3.51 + time 2.88 y; stops ['eml1']; direct 7.18
+  venus>mars lam 2.0: cost 8.71 = fuel 7.51 + time 0.60 y; stops none; direct 8.71
+  venus>mars lam 10.0: cost 13.38 = fuel 7.61 + time 0.58 y; stops none; direct 13.38
