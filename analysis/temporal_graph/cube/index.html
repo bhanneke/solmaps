@@ -67,6 +67,11 @@ summary{font:600 12px/1.2 var(--f-display);letter-spacing:.12em;text-transform:u
 .key{display:flex;align-items:center;gap:8px}
 .ramp{width:92px;height:9px;background:linear-gradient(90deg,#f5c04a,#ee7a22,#c9301c);border-radius:1px;flex:none}
 .note{color:var(--dim);font-size:12px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+#film{position:fixed;inset:0;background:rgba(2,3,6,.92);display:none;place-items:center;z-index:20;padding:24px}
+#film.open{display:grid}
+#film div{display:grid;gap:10px;justify-items:end;width:min(1280px,100%)}
+#film video{width:100%;height:auto;max-height:calc(100vh - 110px);background:#000;border:1px solid var(--rule)}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .lab{position:absolute;left:0;top:0;white-space:nowrap;font:500 12px/1 var(--f-mono);color:var(--dim);transform:translate(-9999px,-9999px);will-change:transform,opacity}
 .lab.layer{color:var(--ink);font:600 15px/1 var(--f-display);letter-spacing:.04em;text-transform:uppercase;pointer-events:auto;cursor:pointer;padding:4px 2px}
@@ -104,7 +109,7 @@ summary{font:600 12px/1.2 var(--f-display);letter-spacing:.12em;text-transform:u
       <dt>Across</dt><dd>where it flies to</dd>
       <dt>Along</dt><dd>the day it leaves, 2026 to 2100</dd>
     </dl>
-    <button class="main" id="tourBtn" type="button">Build the cube step by step</button>
+    <div class="btns"><button class="main" id="tourBtn" type="button">Build the cube step by step</button><button id="filmBtn" type="button">Watch the film</button></div>
   </header>
 
   <section class="grid" aria-label="Journey">
@@ -136,9 +141,9 @@ summary{font:600 12px/1.2 var(--f-display);letter-spacing:.12em;text-transform:u
     <div class="grid">
       <label class="f">Windows shown: up to <span class="val" id="spanVal"></span> above the best
         <input type="range" id="span" min="0.5" max="8" step="0.5" value="3"></label>
-      <label class="f">Widen the rows <input type="range" id="rows" min="1.5" max="9" step="0.5" value="4.5"></label>
-      <label class="f">Spread the layers <input type="range" id="gap" min="3" max="18" step="0.5" value="8"></label>
-      <label class="f">Stretch the calendar <input type="range" id="stretch" min="0.5" max="4" step="0.25" value="1"></label>
+      <label class="f">Widen the rows <input type="range" id="rows" min="3" max="14" step="0.5" value="9"></label>
+      <label class="f">Spread the layers <input type="range" id="gap" min="3" max="20" step="0.5" value="9.5"></label>
+      <label class="f">Stretch the calendar <input type="range" id="stretch" min="1" max="12" step="0.5" value="1"></label>
       <div class="checks"><label><input type="checkbox" id="all"> Light all layers</label></div>
       <button id="frame" type="button">Centre on the journey</button>
     </div>
@@ -162,6 +167,8 @@ summary{font:600 12px/1.2 var(--f-display);letter-spacing:.12em;text-transform:u
   </div>
   <div id="err"></div>
 </main>
+
+<div id="film" role="dialog" aria-label="Film: how the launch window cube is built"><div><video id="filmVideo" src="film.mp4" controls playsinline preload="none"></video><button id="filmClose" type="button">Close</button></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -210,10 +217,10 @@ function journey(mv, from, to, day) {
 }
 
 /* ------------------------------------------------------------------ scene */
-const CW = 0.2;                                             // width of one 10-day step along the calendar
-const state = { from: META.nodes.indexOf('earth'), to: META.nodes.indexOf('ceres'), day: 0, span: 3, rows: 4.5, gap: 8, stretch: 1,
+const state = { from: META.nodes.indexOf('earth'), to: META.nodes.indexOf('ceres'), day: 0, span: 3, rows: 9, gap: 9.5, stretch: 1,
   show: { cargo: true, crew: true }, solo: null, all: false };
-const X = day => day * CW * state.stretch, Y = layer => layer * state.gap, Z = row => (row + 0.5) * state.rows, depth = () => N * state.rows;
+const depth = () => N * state.rows, cw = () => depth() / DAYS * state.stretch;   // square layers: the calendar to 2100 is as long as the rows are deep
+const X = day => day * cw(), Y = layer => layer * state.gap, Z = row => (row + 0.5) * state.rows;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ease = t => t * t * (3 - 2 * t), clamp01 = t => Math.min(1, Math.max(0, t)), mix = (a, b, t) => a + (b - a) * t;
 
@@ -307,7 +314,7 @@ function buildLayers() {
   }
   placeLayers();
 }
-function placeLayers() { for (const L of layers) { L.group.position.y = Y(L.index); L.group.scale.set(CW * state.stretch, 1, state.rows); } }
+function placeLayers() { for (const L of layers) { L.group.position.y = Y(L.index); L.group.scale.set(cw(), 1, state.rows); } }
 function showAlpha(L, a) {
   L.group.visible = a > 0.004;
   L.cells.material.uniforms.uAlpha.value = a; L.floor.material.opacity = 0.3 * Math.min(1, a * 1.8);
@@ -337,9 +344,9 @@ function drawJourneys(animate) {
     const jr = journey(policy[tr.id], state.from, state.to, state.day);
     current[tr.id] = jr;
     if (!jr || !state.show[tr.id]) return;
-    const color = new THREE.Color(css(tr.css)), lift = 0.14 + ti * 0.1, side = (ti - 0.5) * Math.min(1.1, state.rows * 0.24);   // the two journeys run side by side
+    const color = new THREE.Color(css(tr.css)), lift = 0.25 + ti * 0.12, side = (ti - 0.5) * Math.min(2.0, state.rows * 0.2);   // the two journeys run side by side
     const solid = new THREE.MeshBasicMaterial({ color }), soft = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.55 });
-    const marker = s => { const m = new THREE.Mesh(ti === 0 ? new THREE.SphereGeometry(0.62, 18, 12) : new THREE.OctahedronGeometry(0.78), solid); m.userData.size = s; return m; };
+    const marker = s => { const m = new THREE.Mesh(ti === 0 ? new THREE.SphereGeometry(1.15, 18, 12) : new THREE.OctahedronGeometry(1.4), solid); m.userData.size = s; return m; };
     const P = (day, layer, row) => new THREE.Vector3(X(day), Y(layer) + lift, Z(row) + side);
     const mine = []; let landed = null, total = 0;
     const add = (mesh, length, kind) => { routeGroup.add(mesh); mine.push({ mesh, kind, a: total, b: total + length }); total += length; };
@@ -347,15 +354,15 @@ function drawJourneys(animate) {
       const lk = LAYER[leg.from], lm = LAYER[leg.to];
       const wait0 = landed || P(leg.ready, lk, lk), wait1 = P(leg.dep, lk, lk), cell = P(leg.dep, lk, lm), land = P(leg.dep + leg.tof / STEP, lm, lm);
       if (n === 0) { const s = marker(0.7); s.position.copy(wait0); add(s, 0, 'dot'); }
-      if (wait1.x - wait0.x > 1e-6) { const w = tube(wait0, wait1, 0.09, soft); add(w, w.userData.len, 'tube'); }      // waiting: along the calendar, in the row of the place itself
-      const across = tube(wait1, cell, 0.09, solid); add(across, across.userData.len, 'tube');                           // across to the window it takes
+      if (wait1.x - wait0.x > 1e-6) { const w = tube(wait0, wait1, 0.16, soft); add(w, w.userData.len, 'tube'); }      // waiting: along the calendar, in the row of the place itself
+      const across = tube(wait1, cell, 0.16, solid); add(across, across.userData.len, 'tube');                           // across to the window it takes
       const m0 = marker(1); m0.position.copy(cell); add(m0, 0, 'dot');
-      const fly = tube(cell, land, 0.26, solid); add(fly, fly.userData.len, 'tube');                                      // the flight: to the layer of the place it reaches, later on the calendar
+      const fly = tube(cell, land, 0.5, solid); add(fly, fly.userData.len, 'tube');                                      // the flight: to the layer of the place it reaches, later on the calendar
       const m1 = marker(0.8); m1.position.copy(land); add(m1, 0, 'dot');
       const key = `${leg.to}:${leg.dep}`;
       if (!used.has(key)) {                                  // one label per landing, shared if both ships land together
         used.add(key);
-        const l = addLabel('stop ' + tr.id, `${META.labels[leg.to]} \u00b7 ${fmtDate(leg.dep + leg.tof / STEP)}`, land.clone().add(new THREE.Vector3(0, 1.4, 0)));
+        const l = addLabel('stop ' + tr.id, `${META.labels[leg.to]} \u00b7 ${fmtDate(leg.dep + leg.tof / STEP)}`, land.clone().add(new THREE.Vector3(0, 2.6, 0)));
         mine.push({ label: l, kind: 'label', a: total, b: total });
       }
       landed = land;
@@ -412,13 +419,13 @@ function buildFixedLabels() {
     l.el.addEventListener('click', () => { if (!tour) soloLayer(i); });
     const r = addLabel('row', 'to ' + META.labels[p], new THREE.Vector3()); r.ax = -1; rowLabels.push(r);
   }
-  for (let y = 2030; y <= 2100; y += 5) { const l = addLabel('year', String(y), new THREE.Vector3()); l.day = yearDay(y); l.ax = -0.5; l.ay = 0; }
+  for (let y = 2030; y <= 2100; y += 5) { const l = addLabel('year', String(y), new THREE.Vector3()); l.day = yearDay(y); l.year = y; l.ax = -0.5; l.ay = 0; }
 }
 function placeFixedLabels() {
-  const x = X(state.day) - 1.2, own = state.solo !== null ? state.solo : LAYER[state.from];
-  layerLabels.forEach((l, i) => l.pos.set(x, Y(i), depth() + 0.8));
-  rowLabels.forEach((l, i) => { l.pos.set(x, Y(own) + 0.05, Z(i)); l.alpha = i === own ? 0 : 1; });
-  for (const l of labels) if (l.kind === 'year') l.pos.set(X(l.day), -1, depth() + 1.6);
+  const far = depth(), own = state.solo !== null ? state.solo : LAYER[state.from];
+  layerLabels.forEach((l, i) => l.pos.set(-0.14 * far, Y(i), -0.14 * far));
+  rowLabels.forEach((l, i) => { l.pos.set(-0.025 * far, Y(own) + 0.05, Z(i)); l.alpha = i === own ? 0 : 1; });
+  for (const l of labels) if (l.kind === 'year') { l.pos.set(X(l.day), -0.5, far * 1.03); l.alpha = l.year % 10 === 0 || state.stretch >= 2.5 ? 1 : 0; }
 }
 function projectLabels() {
   const w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight, v = new THREE.Vector3();
@@ -446,9 +453,11 @@ function fly(pose, ms) {
   if (calm || !ms) { camera.position.copy(pose.pos); controls.target.copy(pose.target); controls.update(); flight = null; return; }
   flight = { t0: performance.now(), ms, p0: camera.position.clone(), p1: pose.pos, c0: controls.target.clone(), c1: pose.target };
 }
-const framePose = () => poseFor(journeyBox(), VIEW);
+const cubeBox = () => new THREE.Box3(new THREE.Vector3(-0.2 * depth(), 0, -0.1 * depth()), new THREE.Vector3(X(DAYS), Y(N - 1), depth()));
+const whole = () => state.stretch <= 1.05;
+const framePose = () => poseFor(whole() ? cubeBox() : journeyBox(), VIEW, whole() ? 0.84 : 0.8);
 function follow() {                                          // keep the viewer's own angle and distance, move along with the journey
-  if (state.solo !== null || tour) return;
+  if (state.solo !== null || tour || whole()) return;
   const centre = journeyBox().getCenter(new THREE.Vector3());
   fly({ pos: centre.clone().add(camera.position).sub(controls.target), target: centre }, 650);
 }
@@ -457,7 +466,7 @@ function soloLayer(i) {                                      // one layer alone:
   if (state.solo === null) savedPose = { pos: camera.position.clone(), target: controls.target.clone() };
   state.solo = leaving ? null : i; aim(); placeFixedLabels();
   if (leaving) { if (savedPose) fly(savedPose, 800); return; }
-  const b = journeyBox(); b.min.y = b.max.y = Y(i);
+  const b = whole() ? cubeBox() : journeyBox(); b.min.y = b.max.y = Y(i);
   fly(poseFor(b, new THREE.Vector3(-0.22, 0.84, 0.5).normalize(), 0.92), 800);
 }
 
@@ -479,7 +488,7 @@ function hover(ev) {
   rowLabels.forEach((l, i) => l.el.classList.toggle('hit', !!c && c.row === i));
   if (!c) { tip.style.display = 'none'; hoverBox.visible = false; return; }
   hoverBox.visible = c.from !== c.to;
-  hoverBox.position.set(X(c.day), Y(c.layer) + 0.06, c.row * state.rows); hoverBox.scale.set(CW * state.stretch, 1, state.rows);
+  hoverBox.position.set(X(c.day), Y(c.layer) + 0.06, c.row * state.rows); hoverBox.scale.set(cw(), 1, state.rows);
   const q = heat[(c.from * N + c.to) * DAYS + c.day];
   const head = `From <b>${META.labels[c.from]}</b> to <b>${META.labels[c.to]}</b>`;
   tip.innerHTML = c.from === c.to ? `<b>${META.labels[c.from]}</b>: a ship waits in this row`
@@ -504,7 +513,7 @@ function syncControls() {
 }
 function setDay(day, animate) { state.day = Math.max(0, Math.min(STARTS - 1, day)); syncControls(); drawJourneys(animate); }
 function stopPlay() { playing = false; $('play').textContent = 'Play'; }
-function reshape() { placeLayers(); drawJourneys(false); follow(); }
+function reshape() { placeLayers(); drawJourneys(false); if (whole()) fly(framePose(), 500); else follow(); }
 function buildControls() {
   for (const id of ['from', 'to']) for (const p of ORDER) if (DEST[p] !== undefined) {
     const o = document.createElement('option'); o.value = p; o.textContent = META.labels[p]; $(id).append(o);
@@ -528,6 +537,9 @@ function buildControls() {
   $('showCrew').addEventListener('change', e => { state.show.crew = e.target.checked; drawJourneys(true); });
   $('frame').addEventListener('click', () => { if (state.solo !== null) { state.solo = null; aim(); placeFixedLabels(); } fly(framePose(), 800); });
   $('tourBtn').addEventListener('click', () => tour ? closeTour() : openTour());
+  const film = $('film'), video = $('filmVideo'), shut = () => { video.pause(); film.classList.remove('open'); };
+  $('filmBtn').addEventListener('click', () => { stopPlay(); film.classList.add('open'); const run = video.play(); if (run && run.catch) run.catch(() => {}); });
+  $('filmClose').addEventListener('click', shut); film.addEventListener('click', e => { if (e.target === film) shut(); });
   $('tourNext').addEventListener('click', () => tourGo(1)); $('tourBack').addEventListener('click', () => tourGo(-1)); $('tourClose').addEventListener('click', closeTour);
   addEventListener('keydown', e => { if (!tour) return; if (e.key === 'ArrowRight') tourGo(1); else if (e.key === 'ArrowLeft') tourGo(-1); else if (e.key === 'Escape') closeTour(); });
   const cv = renderer.domElement;
@@ -557,8 +569,8 @@ function buildTourProps() {
   const ink = new THREE.Color(css('--ink')), sun = new THREE.Color(css('--sun'));
   const circle = []; for (let a = 0; a < 96; a++) circle.push(new THREE.Vector3(Math.cos(a / 96 * 2 * Math.PI), 0, Math.sin(a / 96 * 2 * Math.PI)));
   for (let i = 0; i < N; i++) {
-    const a = new THREE.Mesh(new THREE.SphereGeometry(0.9, 20, 14), new THREE.MeshBasicMaterial({ color: FUEL.has(ORDER[i]) ? sun : ink }));
-    const b = new THREE.Mesh(new THREE.SphereGeometry(0.6, 16, 12), new THREE.MeshBasicMaterial({ color: ink }));
+    const a = new THREE.Mesh(new THREE.SphereGeometry(1.6, 20, 14), new THREE.MeshBasicMaterial({ color: FUEL.has(ORDER[i]) ? sun : ink }));
+    const b = new THREE.Mesh(new THREE.SphereGeometry(1.0, 16, 12), new THREE.MeshBasicMaterial({ color: ink }));
     const ring = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(circle), new THREE.LineBasicMaterial({ color: 0x3a4a6b, transparent: true }));
     propGroup.add(a, b, ring); dots.push({ a, b, phase: i * 2.4, speed: 1.5 / Math.sqrt(i + 1.5) }); rings.push(ring);
   }
@@ -591,13 +603,13 @@ function closeTour() {
 function runTour(now) {
   const p = calm ? 1 : ease(clamp01((now - tour.t0) / 1500)), A = STEPS[tour.was], B = STEPS[tour.i], at = k => mix(A[k], B[k], p);
   const line = at('line'), second = at('second'), own = at('own'), all = at('all'), route = at('route');
-  const lf = LAYER[state.from], x0 = X(state.day), far = depth(), box = journeyBox(), centre = box.getCenter(new THREE.Vector3());
+  const lf = LAYER[state.from], x0 = X(state.day), far = depth(), box = whole() ? cubeBox() : journeyBox(), centre = box.getCenter(new THREE.Vector3());
   const t = (now - tour.start) / 1000, reach = Math.min(far, box.max.x - box.min.x) * 0.46;
   dots.forEach((d, i) => {
     const ang = d.phase + t * d.speed, rad = reach * (0.16 + 0.84 * i / (N - 1));
-    const orbit = new THREE.Vector3(centre.x + Math.cos(ang) * rad, centre.y, centre.z + Math.sin(ang) * rad), inLine = new THREE.Vector3(x0 - 1.2, Y(i), far + 0.8);
+    const orbit = new THREE.Vector3(centre.x + Math.cos(ang) * rad, centre.y, centre.z + Math.sin(ang) * rad), inLine = new THREE.Vector3(-0.14 * far, Y(i), -0.14 * far);
     d.a.position.lerpVectors(orbit, inLine, line); d.a.scale.setScalar(mix(1, 0.55, all));
-    d.b.position.lerpVectors(inLine, new THREE.Vector3(x0 - 1.2, Y(lf) + 0.05, Z(i)), second); d.b.visible = second > 0.001; d.b.scale.setScalar(mix(1, 0.6, own));
+    d.b.position.lerpVectors(inLine, new THREE.Vector3(-0.025 * far, Y(lf) + 0.05, Z(i)), second); d.b.visible = second > 0.001; d.b.scale.setScalar(mix(1, 0.6, own));
     rings[i].visible = line < 0.999; rings[i].position.copy(centre); rings[i].scale.setScalar(rad); rings[i].material.opacity = 0.9 * (1 - line);
     layerLabels[i].pos.copy(d.a.position); layerLabels[i].alpha = 1; layerLabels[i].dim = false;
     rowLabels[i].pos.copy(d.b.position); rowLabels[i].alpha = i === lf ? 0 : second;
@@ -607,7 +619,7 @@ function runTour(now) {
     L.alpha = a; showAlpha(L, a);
     L.cells.material.uniforms.uReveal.value = L.index === lf && own < 1 ? state.day + own * 520 : DAYS + 1;   // the layer of the starting place sweeps in along the calendar
   }
-  for (const l of labels) if (l.kind === 'year') l.alpha = own;
+  for (const l of labels) if (l.kind === 'year') l.alpha = l.year % 10 === 0 ? own : 0;
   routeGroup.visible = route > 0.001;
   if (routeGroup.visible) growJourneys(route); else for (const part of parts) if (part.kind === 'label') part.label.alpha = 0;
   if (p < 1) {                                              // the view moves only while a step is changing
@@ -624,7 +636,8 @@ async function start(saved) {
   if (!('DecompressionStream' in window)) return fail('This page needs a current browser (Chrome, Edge, Firefox or Safari from 2023 on).');
   const v = saved && saved.view;                            // what the viewer had set before the page was replaced by a new version
   if (v) {
-    for (const k of ['span', 'rows', 'gap', 'stretch']) if (typeof v[k] === 'number') state[k] = v[k];
+    if (typeof v.span === 'number') state.span = v.span;
+    if (v.version === 3) for (const k of ['rows', 'gap', 'stretch']) if (typeof v[k] === 'number') state[k] = v[k];
     if (DEST[v.from] !== undefined && DEST[v.to] !== undefined && v.from !== v.to) { state.from = v.from; state.to = v.to; }
     if (Number.isInteger(v.day) && v.day >= 0 && v.day < STARTS) state.day = v.day;
     if (v.show) { state.show.cargo = v.show.cargo !== false; state.show.crew = v.show.crew !== false; }
@@ -638,7 +651,7 @@ async function start(saved) {
     for (let u = 0; u < STARTS; u++) { const q = heat[p * DAYS + u]; if (q < mn) mn = q; if (q > mx && q !== 255) mx = q; }
     lo[p] = mn * 0.1; flat[p] = mn !== 255 && mx === mn ? 1 : 0;
   }
-  VIEW = new THREE.Vector3(-0.58, 0.5, 0.64).normalize();   // from the front left, a little above: all three directions open up
+  VIEW = new THREE.Vector3(-0.60, 0.46, 0.65).normalize();  // corner-on, a little above: up, across and along each get their own direction
   ray = new THREE.Raycaster(); mouse = new THREE.Vector2();
   renderer = new THREE.WebGLRenderer({ canvas: $('c'), antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2.5));
@@ -652,7 +665,7 @@ async function start(saved) {
     new THREE.LineBasicMaterial({ color: 0xffffff })); hoverBox.visible = false; scene.add(hoverBox);
   buildLayers(); buildFixedLabels(); buildTourProps(); buildControls(); resize(); syncControls(); drawJourneys(true); fly(framePose(), 0);
   for (const L of layers) { L.alpha = L.target; showAlpha(L, L.alpha); }
-  window.claude?.hot?.snapshot?.(() => ({ view: { from: state.from, to: state.to, day: state.day, span: state.span, rows: state.rows, gap: state.gap, stretch: state.stretch, show: state.show, all: state.all } }));
+  window.claude?.hot?.snapshot?.(() => ({ view: { version: 3, from: state.from, to: state.to, day: state.day, span: state.span, rows: state.rows, gap: state.gap, stretch: state.stretch, show: state.show, all: state.all } }));
   requestAnimationFrame(loop);
 }
 function loop(now) {
@@ -661,7 +674,7 @@ function loop(now) {
     camera.position.lerpVectors(flight.p0, flight.p1, t); controls.target.lerpVectors(flight.c0, flight.c1, t);
     if (t >= 1) flight = null;
   }
-  if (playing && now - playClock > 110) {                   // the calendar runs: about three months a second
+  if (playing && now - playClock > 45) {                    // the calendar runs: about seven months a second
     playClock = now;
     if (state.day >= STARTS - 1) stopPlay();
     else { const dx = X(state.day + 1) - X(state.day); setDay(state.day + 1, false); camera.position.x += dx; controls.target.x += dx; }
@@ -674,7 +687,7 @@ function loop(now) {
   if (pointer) { hover(pointer); pointer = null; }
   controls.update();
   const reach = camera.position.distanceTo(controls.target);  // what lies far along the calendar fades out
-  scene.fog.near = reach * 1.5; scene.fog.far = reach * 4.2;
+  scene.fog.near = reach * 2.2; scene.fog.far = reach * 6;
   for (const L of layers) { const u = L.cells.material.uniforms; u.uFogNear.value = scene.fog.near; u.uFogFar.value = scene.fog.far; }
   renderer.render(scene, camera); projectLabels();
   requestAnimationFrame(loop);
