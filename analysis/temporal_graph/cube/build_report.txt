@@ -1,0 +1,11 @@
+places 14, days 2709 (every 10 days from JD 2461345.5), start dates 1869
+heatmap (14, 14, 2709), share of cells with a flight 0.929, cells above 25.4 km/s 0.136
+cargo (a year = 0.5): pass vs tested solver, largest difference 0.00e+00; replay of 3710 journeys, largest difference 2.65e-13; against the model with stops without refuelling: mean 0.014% higher, worst 31.40%, share above 0.1% 0.07%
+crew (a year = 10.0): pass vs tested solver, largest difference 0.00e+00; replay of 3710 journeys, largest difference 3.84e-13; against the model with stops without refuelling: mean 0.000% higher, worst 0.01%, share above 0.1% 0.00%
+heat: 0.53 MB raw, 0.25 MB packed
+cargo: 4.44 MB raw, 0.42 MB packed
+crew: 4.44 MB raw, 0.84 MB packed
+data.js 2.01 MB
+example Earth to Ceres, ready on day 0, cargo: cost 7.68, 4.60 years, stops ['eml1', 'mars']
+example Earth to Ceres, ready on day 0, crew: cost 27.09, 0.99 years, stops ['eml1']
+=== Summary === built in 22 s
