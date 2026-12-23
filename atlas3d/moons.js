@@ -68,7 +68,8 @@ function moPlanet(id) {                              // build the scene of one p
   const D = MO.data.planets[id], G = MO.group = new THREE.Group(), pole = moV(D.pole); MO.scene.add(G);
   MO.planet = new THREE.Mesh(new THREE.SphereGeometry(D.radius_km * MO.k, 48, 32), new THREE.MeshLambertMaterial({ color: moColor(id) }));
   MO.glow = caGlow(moColor(id), 0.75); G.add(MO.planet, MO.glow);
-  if (id === 'saturn') G.add(moRings(0, 0, pole));
+  MO.rings = null; if (id === 'saturn') G.add(MO.rings = moRings(0, 0, pole));
+  if (typeof skMoons === 'function') skMoons();      // the surface, once its picture is there
   const v = new THREE.Vector3(), O = { regular: [], pro: [], retro: [], triton: [] };   // Triton: backward but close in, so its orbit shows in both zooms
   MO.items = D.moons.map(m => {
     let p = null; for (let i = 0; i <= 96; i++) { moE(m, i / 96 * 2 * Math.PI, v); const q = [v.x, v.y, v.z]; if (p) O[m.n === 'Triton' ? 'triton' : m.g].push(...p, ...q); p = q; }

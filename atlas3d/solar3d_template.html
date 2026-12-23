@@ -232,7 +232,7 @@ body:has(#pcView:not([hidden])) #panelOpen,body:has(#caView:not([hidden])) #pane
       <div id="moKey" class="mokey"></div></div>
     <div class="caside"><div id="moInfo"></div><input type="search" id="moFilter" placeholder="Filter by name, e.g. Titan" aria-label="Filter the moons by name" autocomplete="off"><div id="moList"></div></div>
   </div>
-  <p class="caveat">Orbits and planets share one true scale; glows mark bodies too small to see. Regular moons formed around their planet or settled into orbits near its equator. Distant moons follow wide, tilted orbits, and most go round backward: astronomers read both as signs of capture. The figure moves each moon on a fixed ellipse from JPL Horizons. In checks against JPL on 64 moons, four in five were within 0.5° two months after 1 January 2027, the worst 8° off; years away from that date they are only indicative. Mercury and Venus have no moons. The dwarf planets Haumea (two moons), Makemake and Gonggong (one each) have moons too, but JPL publishes no orbits for them; many more asteroids have small companions.</p>
+  <p class="caveat">Orbits and planets share one true scale; glows mark bodies too small to see. Regular moons formed around their planet or settled into orbits near its equator. Distant moons follow wide, tilted orbits, and most go round backward: astronomers read both as signs of capture. The figure moves each moon on a fixed ellipse from JPL Horizons. In checks against JPL on 64 moons, four in five were within 0.5° two months after 1 January 2027, the worst 8° off; years away from that date they are only indicative. Mercury and Venus have no moons. Surfaces: Solar System Scope (CC BY 4.0, scaled down) and USGS Astrogeology / NASA; the surface of Eris is imagined, and the unseen part of Pluto is filled with similar terrain. The dwarf planets Haumea (two moons), Makemake and Gonggong (one each) have moons too, but JPL publishes no orbits for them; many more asteroids have small companions.</p>
 </section>
 <section id="missionView" class="tview" hidden aria-label="Mission planner">
   <h2 class="mh">Mission planner</h2>
@@ -539,15 +539,19 @@ function intro() {
     <div><h3>Evidence</h3><div class="legend"><div>${pill('confirmed')}<span>measured in place or in a returned sample</span></div><div>${pill('strong')}<span>several independent remote-sensing lines</span></div><div>${pill('inferred')}<span>spectral class or density analogy</span></div><div>${pill('speculative/disputed')}<span>hypothesis or contested</span></div></div></div>
     <div><h3>Jump to</h3><div class="list">${['earth', 'moon', 'mars', 'phobos', 'ceres', 'vesta', 'psyche', 'jupiter', 'europa', 'saturn', 'enceladus', 'titan', 'kuiper_belt'].map(id => `<button type="button" data-open="${id}">${esc(BY[id].name.replace(/\s*\(.*\)/, ''))}</button>`).join('')}</div></div>
     <div><h3>Dwarf planets and candidates</h3><div class="list">${BODIES.filter(b => b.type === 'dwarf').sort((a, b) => a.orbit.semi_major_axis_au - b.orbit.semi_major_axis_au).map(b => `<button type="button" data-open="${esc(b.id)}">${esc(b.name)}</button>`).join('')}</div></div>
-    <p class="caveat">Data: ${esc(DATA.meta.title)}, compiled ${esc(DATA.meta.compiled)}. Planet positions use JPL Table 1 elements (valid 1800 to 2050; later dates are approximate), small bodies JPL Small-Body Database elements, moons JPL mean elements. Moon distances are spread out for visibility.</p>`;
+    <p class="caveat">Data: ${esc(DATA.meta.title)}, compiled ${esc(DATA.meta.compiled)}. Planet positions use JPL Table 1 elements (valid 1800 to 2050; later dates are approximate), small bodies JPL Small-Body Database elements, moons JPL mean elements. Moon distances are spread out for visibility. Surfaces: <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, scaled down) and USGS Astrogeology / NASA.</p>`;
 }
 const MOON_COUNT = /*MOON_COUNT*/{};                // body -> number of moons, from docs/moons.json
+const SURFACE_NOTE = { eris: 'imagined', haumea: 'imagined', makemake: 'imagined', titan: 'titan', triton: 'filled', pluto: 'filled', charon: 'filled' };
+const surfaceNote = b => ({ imagined: `No spacecraft has visited ${b.name}: its surface on the map is imagined (Solar System Scope).`, filled: 'No spacecraft has photographed all of it: the map fills the unseen part with similar terrain.',
+  titan: 'Thick haze hides Titan\'s surface. The map shows the ground as Cassini saw it in infrared light and fills the unseen part with similar terrain.' })[SURFACE_NOTE[b.id]];
 function dossier(b) {
   const o = b.orbit || {}, ph = b.physical || {};
   const moons = BODIES.filter(x => x.parent === b.id);
   const res = (b.resources || []).filter(r => (EV[r.evidence] ?? 0) >= state.evMin);
   return `<div><h2>${esc(b.name)}</h2><p class="caveat">${b.type === 'dwarf' ? (b.iau === false ? 'dwarf planet candidate' : 'dwarf planet') : esc(b.type)}${b.parent && b.parent !== 'Sun' ? ' · around ' + esc(BY[b.parent]?.name || b.parent) : ''}${b.use ? ' · ' + esc(b.use) : ''}</p></div>
     <div class="prof" data-prof="${esc(b.id)}"></div>
+    ${SURFACE_NOTE[b.id] ? `<p class="caveat">${esc(surfaceNote(b))}</p>` : ''}
     <div class="kv">${now(b)}
       ${o.semi_major_axis_au ? `<span>Orbit</span><b>${(+o.semi_major_axis_au).toFixed(3)} AU · e ${(+o.eccentricity).toFixed(3)} · i ${(+o.inclination_deg).toFixed(1)}°</b>` : ''}
       ${o.semi_major_axis_km ? `<span>Orbit</span><b>${Math.round(o.semi_major_axis_km).toLocaleString('en')} km · i ${(+o.inclination_deg).toFixed(1)}°</b>` : ''}
@@ -583,7 +587,11 @@ function select(id) {
   state.sel = id; state.follow = id && pos3[id] ? id : null;
   if (state.follow) {
     const r = (objs[id] && objs[id].r) || 0.3, d = BY[id].type === 'population' ? 18 : Math.max(4, r * 9);
-    const p = pos3[id]; controls.target.copy(p); camera.position.copy(p.clone().add(new THREE.Vector3(d * 0.5, d * 0.45, d * 0.75))); if (BY[id].type === 'mission') liveLook(id);
+    const p = pos3[id]; controls.target.copy(p); camera.position.copy(p.clone().add(new THREE.Vector3(d * 0.5, d * 0.45, d * 0.75)));
+    if (/^(planet|dwarf|moon|asteroid)$/.test(BY[id].type)) {      // from the sunlit side, a little to one side and above
+      const day = p.clone().setY(0).negate().normalize(), side = new THREE.Vector3(-day.z, 0, day.x); camera.position.copy(p).addScaledVector(day, d * 0.72).addScaledVector(side, d * 0.56).add(new THREE.Vector3(0, d * 0.42, 0));
+    }
+    if (BY[id].type === 'mission') liveLook(id);
   }
   renderPanel();
 }
@@ -1656,7 +1664,7 @@ function n3draw() {
   n3edges.add(N3.lines);
   d.ids.forEach((id, i) => {
     const stn = id.startsWith('stn'), isF = i === fi, body = BY[id];
-    const color = isF ? 0xf2b84b : stn ? 0xf2b84b : (objs[id] && objs[id].mesh && objs[id].mesh.material.color) || 0xdfe5ef;
+    const color = isF ? 0xf2b84b : stn ? 0xf2b84b : (objs[id] && (objs[id].color || (objs[id].mesh && objs[id].mesh.material.color))) || 0xdfe5ef;
     const m = new THREE.Mesh(stn ? new THREE.OctahedronGeometry(0.22) : new THREE.SphereGeometry(isF ? 0.32 : 0.22, 20, 14), new THREE.MeshBasicMaterial({ color }));
     m.position.copy(P[i]); m.userData.id = id; n3nodes.add(m);
     let l = N3.labels[id];
@@ -2033,4 +2041,5 @@ if (location.hash.length > 1) openFromHash();
 <script>/*PROFILES_JS*/</script>
 <script>/*MOONS_JS*/</script>
 <script>/*PORKCHOP_JS*/</script>
+<script>/*SURFACES_JS*/</script>
 <script>/*TOUR_JS*/</script>

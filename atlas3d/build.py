@@ -51,6 +51,7 @@ html = html.replace('/*CLOSE_JS*/', (here / 'close.js').read_text())   # close a
 html = html.replace('/*PROBES_JS*/', (here / 'probes.js').read_text())   # simple 3D models of the live missions
 html = html.replace('/*PROFILES_JS*/', (here / 'profiles.js').read_text())   # pictures and facts per body; data loaded at runtime
 html = html.replace('/*MOON_COUNT*/{}', j({k: v['total'] for k, v in json.load(open(root / 'docs' / 'moons.json'))['planets'].items()}))
+html = html.replace('/*SURFACES_JS*/', (here / 'surfaces.js').read_text())   # pictures on the planets and moons; files in docs/surfaces, loaded after the map
 html = html.replace('/*PORKCHOP_JS*/', (here / 'porkchop.js').read_text())   # launch windows of one route, computed in the browser
 html = html.replace('/*MOONS_JS*/', (here / 'moons.js').read_text())   # moons of the outer planets; data loaded at runtime
 html = html.replace('/*FINDER_JS*/', (here / 'finder.js').read_text())   # asteroid and comet search; files on Hugging Face   # the guided tour on the first visit
