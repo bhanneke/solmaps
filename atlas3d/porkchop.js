@@ -25,7 +25,7 @@ function pcColor(dv, best) {                           // gold (cheap) to red; d
 function pcCompute() {                                 // fills the grid column by column, drawing as it goes
   const job = ++PC.job, from = PC.from, to = PC.to, A = pcEnd(from), B = pcEnd(to);
   const tH = pcHohmann(from, to), lo = Math.max(10, 0.3 * tH), hi = Math.min(36525, 2.5 * tH);
-  const j0 = state.jd, j1 = Math.min(j0 + PC.years * 365.25, 2488433.5), step = (j1 - j0) / (PC_NX - 1);
+  const j0 = Math.min(Math.max(state.jd, jdOf(TODAY)), 2488433.5 - 366), j1 = Math.min(j0 + PC.years * 365.25, 2488433.5), step = (j1 - j0) / (PC_NX - 1);
   const tof = Array.from({ length: PC_NY }, (_, r) => lo * Math.pow(hi / lo, r / (PC_NY - 1)));
   const dv = new Float32Array(PC_NX * PC_NY).fill(Infinity);
   PC.data = { from, to, j0, j1, step, tof, dv, done: 0, best: Infinity, tH };
