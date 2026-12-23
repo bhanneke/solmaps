@@ -59,6 +59,7 @@ for b in data['bodies']:                          # the moons on the map move on
         if m: _true[b['id']] = [m['el'][1], m['el'][2], m['el'][3]] + m['u']
 html = html.replace('/*MOON_TRUE*/{}', j(_true))
 html = html.replace('/*SURFACES_JS*/', (here / 'surfaces.js').read_text())   # pictures on the planets and moons; files in docs/surfaces, loaded after the map
+html = html.replace('/*STARS_JS*/', (here / 'stars.js').read_text())   # real stars and constellations; docs/stars.json loaded after the map
 html = html.replace('/*PORKCHOP_JS*/', (here / 'porkchop.js').read_text())   # launch windows of one route, computed in the browser
 html = html.replace('/*MOONS_JS*/', (here / 'moons.js').read_text())   # moons of the outer planets; data loaded at runtime
 html = html.replace('/*FINDER_JS*/', (here / 'finder.js').read_text())   # asteroid and comet search; files on Hugging Face   # the guided tour on the first visit

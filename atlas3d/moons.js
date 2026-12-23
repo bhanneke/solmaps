@@ -32,7 +32,7 @@ function moInit() {
   const n = 1500, a = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) { const u = Math.random() * 2 - 1, f = Math.random() * 2 * Math.PI, q = Math.sqrt(1 - u * u); a.set([30000 * q * Math.cos(f), 30000 * u, 30000 * q * Math.sin(f)], i * 3); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3));
-  MO.scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0x9aa6c0, size: 1.1, sizeAttenuation: false, transparent: true, opacity: 0.6 })));
+  const dots = new THREE.Points(g, new THREE.PointsMaterial({ color: 0x9aa6c0, size: 1.1, sizeAttenuation: false, transparent: true, opacity: 0.6 })); MO.scene.add(dots); stBehind(MO.scene, dots, 0.6);
   MO.scene.add(new THREE.AmbientLight(0xffffff, 0.35)); MO.light = new THREE.DirectionalLight(0xffffff, 1.1); MO.scene.add(MO.light);
   addEventListener('resize', moSize);
   let down = null;
@@ -163,10 +163,10 @@ function moPick(c, scroll) {
     const L = $('moList'); if (row && innerWidth > 820) L.scrollTo({ top: row.offsetTop - L.clientHeight / 2, behavior: 'smooth' }); }
 }
 async function moOpen(on, planet) {
+  if (on) viewsOff();
   MO.on = on; $('btnMoons').setAttribute('aria-pressed', on); $('moonView').hidden = !on;
   if (!on) { if (location.hash.startsWith('#moons')) history.replaceState(null, '', location.pathname + location.search); return; }
-  openPanel(false); if (CA.on) caOpen(false);
-  for (const [b, v] of [['btnTable', state.tableView], ['btnNet3', state.net3d], ['btnNet', state.netView], ['btnTrade', state.tradeView], ['btnMission', state.mView]]) if (v) $(b).click();
+  openPanel(false); if (CA.on) caOpen(false); if (ST.on) stOpen(false);
   if (!MO.data) {
     $('moMeta').textContent = 'Loading the moons…';
     try { const r = await fetch('moons.json', { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); MO.data = await r.json(); }
@@ -181,7 +181,7 @@ function moSun() {                                   // direction from the plane
   const p = BY[MO.p] && helio(BY[MO.p], MO.t / 86400000 + 2440587.5); MO.sun = p ? moV(p.map(x => -x)).normalize() : MO.cam.position.clone().normalize(); }
 function moHash() { try { history.replaceState(null, '', '#moons=' + MO.p); } catch (e) {} }
 $('btnMoons').addEventListener('click', () => moOpen(!MO.on));
-for (const id of ['btnAtlas', 'btnNet', 'btnNet3', 'btnTable', 'btnTrade', 'btnMission', 'btnClose', 'btnFind', 'btnJourney', 'btnLive', 'btnTour']) $(id).addEventListener('click', () => { if (MO.on) moOpen(false); });
+for (const id of ['btnAtlas', 'btnNet', 'btnNet3', 'btnTable', 'btnTrade', 'btnMission', 'btnClose', 'btnFind', 'btnJourney', 'btnLive', 'btnStars', 'btnTour']) $(id).addEventListener('click', () => { if (MO.on) moOpen(false); });
 $('moPlanets').addEventListener('click', e => { const b = e.target.closest('[data-mp]'); if (b) { moPlanet(b.dataset.mp); moSun(); moHash(); } });
 $('moZoom').addEventListener('click', e => { const b = e.target.closest('[data-mz]'); if (b) moZoom(b.dataset.mz); });
 $('moList').addEventListener('click', e => { const s = e.target.closest('[data-ms]'); if (s) { MO.sort = s.dataset.ms; moList(); return; } const r = e.target.closest('[data-mo]'); if (r) moPick(r.dataset.mo); });

@@ -167,11 +167,14 @@ function caPick(des) {
     To reach it from Earth orbit: about ${o.reach_dv.toFixed(1)} km/s (for comparison: the departure burn from the same orbit out to the Moon's distance is about 3.1 km/s). <a href="https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=${encodeURIComponent(o.des)}" target="_blank" rel="noopener">JPL data</a>` : CA_INTRO;
 }
 const CA_INTRO = 'Click an object in the figure or in the list to follow its pass. Colours run from gold (closest) to red (farthest); each dot trails the last two days of its path. The grey ring is the Moon\'s orbit, the dashed blue line Earth\'s path around the Sun, the yellow line points to the Sun.';
+function viewsOff() {                                // leave the table, network, trade-off and mission views; their buttons also close the caller, so this runs before it opens
+  for (const [b, v] of [['btnTable', state.tableView], ['btnNet3', state.net3d], ['btnNet', state.netView], ['btnTrade', state.tradeView], ['btnMission', state.mView]]) if (v) $(b).click();
+}
 async function caOpen(on) {
+  if (on) viewsOff();
   CA.on = on; $('btnClose').setAttribute('aria-pressed', on); $('caView').hidden = !on;
   if (!on) return;
-  openPanel(false);
-  for (const [b, v] of [['btnTable', state.tableView], ['btnNet3', state.net3d], ['btnNet', state.netView], ['btnTrade', state.tradeView], ['btnMission', state.mView]]) if (v) $(b).click();
+  openPanel(false); if (ST.on) stOpen(false);
   if (!CA.data) {
     $('caInfo').textContent = 'Loading the close approaches…';
     try { const r = await fetch('close_approaches.json', { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); CA.data = await r.json(); }

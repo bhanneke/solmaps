@@ -106,15 +106,15 @@ function pcFill() {
 }
 function pcHash() { try { history.replaceState(null, '', `#windows=${PC.from}-${PC.to}`); } catch (e) {} }
 function pcOpen(on, from, to) {
+  if (on) viewsOff();
   PC.on = on; $('btnWindows').setAttribute('aria-pressed', on); $('pcView').hidden = !on;
   if (!on) { PC.job++; if (location.hash.startsWith('#windows')) history.replaceState(null, '', location.pathname + location.search); return; }
-  openPanel(false); if (CA.on) caOpen(false); if (MO.on) moOpen(false);
-  for (const [b, v] of [['btnTable', state.tableView], ['btnNet3', state.net3d], ['btnNet', state.netView], ['btnTrade', state.tradeView], ['btnMission', state.mView]]) if (v) $(b).click();
+  openPanel(false); if (CA.on) caOpen(false); if (MO.on) moOpen(false); if (ST.on) stOpen(false);
   if (from && BY[from]) PC.from = from; if (to && BY[to] && to !== PC.from) PC.to = to;
   pcFill(); pcHash(); pcCompute();
 }
 $('btnWindows').addEventListener('click', () => pcOpen(!PC.on));
-for (const id of ['btnAtlas', 'btnNet', 'btnNet3', 'btnTable', 'btnTrade', 'btnMission', 'btnClose', 'btnFind', 'btnJourney', 'btnLive', 'btnMoons', 'btnTour']) $(id).addEventListener('click', () => { if (PC.on) pcOpen(false); });
+for (const id of ['btnAtlas', 'btnNet', 'btnNet3', 'btnTable', 'btnTrade', 'btnMission', 'btnClose', 'btnFind', 'btnJourney', 'btnLive', 'btnMoons', 'btnStars', 'btnTour']) $(id).addEventListener('click', () => { if (PC.on) pcOpen(false); });
 $('pcFrom').addEventListener('change', e => { PC.from = e.target.value; if (PC.to === PC.from) { PC.to = PC.from === 'earth' ? 'mars' : 'earth'; $('pcTo').value = PC.to; } pcHash(); pcCompute(); });
 $('pcTo').addEventListener('change', e => { PC.to = e.target.value; if (PC.to === PC.from) { PC.from = PC.to === 'earth' ? 'mars' : 'earth'; $('pcFrom').value = PC.from; } pcHash(); pcCompute(); });
 $('pcSwap').addEventListener('click', () => { [PC.from, PC.to] = [PC.to, PC.from]; $('pcFrom').value = PC.from; $('pcTo').value = PC.to; pcHash(); pcCompute(); });

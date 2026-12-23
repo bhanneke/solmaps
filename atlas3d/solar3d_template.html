@@ -147,7 +147,11 @@ figcaption{font-size:12.5px;color:var(--dim);margin:0 0 4px}.xsurf{margin-top:14
 .prof figure{margin:0 0 8px}.prof img{display:block;width:100%;max-height:230px;object-fit:contain;background:#000;border-radius:6px}.prof figcaption,.prof .pfsrc{font-size:12px;color:var(--dim)}.prof p{font-size:14px;line-height:1.5;margin:6px 0}.prof dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:8px 0;font-size:13.5px}.prof dt{color:var(--dim)}.prof dd{margin:0}
 #moInfo .prof figure{float:left;width:150px;margin:0 12px 6px 0}@media (max-width:820px){#moInfo .prof{max-height:none}}
 .meta.warn{color:var(--sun)}
-body:has(#pcView:not([hidden])) #panelOpen,body:has(#caView:not([hidden])) #panelOpen,body:has(#moonView:not([hidden])) #panelOpen{display:none}
+body:has(#pcView:not([hidden])) #panelOpen,body:has(#caView:not([hidden])) #panelOpen,body:has(#moonView:not([hidden])) #panelOpen,body:has(#starView:not([hidden])) #panelOpen{display:none}
+#stCanvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}#stInfo h3{margin:4px 0;font-size:19px;color:var(--ink);text-transform:none;letter-spacing:0}#stInfo p{margin:6px 0;font-size:14px;line-height:1.5}
+.stlab{line-height:15px;text-align:center;color:#dfe6f5;text-shadow:0 0 3px #04060c,0 0 5px #04060c,0 0 8px #04060c}.stpin{position:absolute;width:1px;background:#8a93a8;opacity:.55;pointer-events:none}.stlab b{font-weight:600}.stlab small{color:#ffcf6b;font-size:11.5px}.stlab.sel b,.stlab.hov b{color:var(--sun)}.stlab.here{color:#7fb6ff}.stlab.pl{color:#8fe3d6}.stlab.con{color:#ffcf6b}.stlab.other{color:#7c8cad;font-size:11.5px}
+#stList{position:relative;max-height:46vh;overflow:auto}#stList table{width:100%;font-size:13px}#stList td,#stList th{padding:3px 6px;white-space:nowrap;text-align:left}#stList thead th{position:sticky;top:0;background:var(--deck-solid)}#stList th button{all:unset;cursor:pointer}#stList th button:focus-visible{outline:2px solid var(--sun)}#stList tr[data-star]{cursor:pointer}#stList tr.sel td{color:var(--sun)}#stList td i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+#skyLabs{position:fixed;inset:0;pointer-events:none;overflow:hidden}.sklab{text-shadow:0 0 4px #04060c;position:absolute;transform:translate(-50%,-50%);font-size:11.5px;color:#7c8cad;white-space:nowrap}.sklab.hot{color:#ffcf6b;font-size:14px;font-weight:600}
 .pcctl{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:0}#pcSwap{padding:4px 9px}
 .pcwrap{display:grid;grid-template-columns:22px 1fr;grid-template-rows:1fr 18px;gap:2px 6px;margin:8px 0 4px}.pcaxy{writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px;color:var(--dim);text-align:center}.pcaxx{grid-column:2;font-size:12px;color:var(--dim);text-align:center}
 .pcstage{position:relative;height:min(58vh,560px);border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:#080a12}#pcCanvas{width:100%;height:100%;display:block;image-rendering:auto;cursor:crosshair}
@@ -161,7 +165,7 @@ body:has(#pcView:not([hidden])) #panelOpen,body:has(#caView:not([hidden])) #pane
 
 <div id="stage" aria-label="3D view of the solar system"></div>
 <svg id="netview" role="img" aria-label="Network view: distance from the centre shows travel time" style="position:fixed;inset:0;width:100%;height:100%;display:none;z-index:1;font-family:var(--f-body)"></svg>
-<div id="labels" aria-hidden="true"></div>
+<div id="skyLabs" hidden aria-hidden="true"></div><div id="labels" aria-hidden="true"></div>
 <div id="net3d" style="position:fixed;inset:0;display:none;z-index:1"><canvas id="n3canvas" aria-label="Whole network in 3D: distance between two places shows travel time"></canvas><div id="n3labels" aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;overflow:hidden"></div><div id="n3card" class="n3card" aria-live="polite"></div><div id="n3tip" class="n3tip" role="tooltip" hidden></div></div>
 
 <header class="top">
@@ -175,9 +179,10 @@ body:has(#pcView:not([hidden])) #panelOpen,body:has(#caView:not([hidden])) #pane
   <button type="button" id="btnClose" aria-pressed="false" title="Asteroids passing close to Earth in the coming weeks">Close approaches</button>
   <button type="button" id="btnWindows" aria-pressed="false" title="When to leave: every launch window of a route at a glance">Launch windows</button>
   <button type="button" id="btnMoons" aria-pressed="false" title="The moons of the planets, dwarf planets and asteroids">Moons</button>
-  <button type="button" id="btnFind" title="Search planets, moons, spacecraft, asteroids and comets">Find</button>
+  <button type="button" id="btnStars" aria-pressed="false" title="The constellations, from Earth and from the side">Stars</button>
+  <button type="button" id="btnFind" title="Search planets, moons, constellations, spacecraft, asteroids and comets">Find</button>
   <button type="button" id="btnTour" title="Guided tour" aria-label="Guided tour">?</button>
-  <details class="menu" id="mCamera"><summary>Camera</summary><div class="pop"><div class="grp"><button type="button" id="btnTop">Top view</button><button type="button" id="btnReset">Whole system</button><button type="button" id="btnLabels" aria-pressed="true">Labels</button></div></div></details>
+  <details class="menu" id="mCamera"><summary>Camera</summary><div class="pop"><div class="grp"><button type="button" id="btnTop">Top view</button><button type="button" id="btnReset">Whole system</button><button type="button" id="btnLabels" aria-pressed="true">Labels</button><button type="button" id="btnSky" aria-pressed="false" title="Lines and names of the constellations behind the map">Constellations</button></div></div></details>
   <div class="grp" id="viewOpts"><details class="menu" id="mDisplay" hidden><summary>Display</summary><div class="pop" id="dispPop"></div></details><span id="n3ctl" class="grp" hidden><select id="n3Color" aria-label="Line colour in the whole-network view"><option value="imbalance">colour = go-return imbalance</option><option value="time">colour = travel time</option><option value="cost">colour = km/s</option></select></span><select id="n3Scale" aria-label="Distance scale in the network views" hidden><option value="log">log scale</option><option value="sqrt">square-root scale</option><option value="linear">linear scale</option></select><select id="nvMetric" aria-label="Distance in the network view" hidden><option value="time">distance = travel time</option><option value="fuel">distance = fuel</option></select></div>
   <div class="grp datebar"><span class="lbl">Date</span><input type="range" id="dateSlider" min="0" max="1" step="1" aria-label="Date"><span class="date" id="dateOut"></span>
     <select id="speed" aria-label="Playback speed"><option value="0">paused</option><option value="0.00011574">10 seconds per frame</option><option value="0.00069444">1 minute per frame</option><option value="0.006944">10 minutes per frame</option><option value="0.041667" selected>1 hour per frame</option><option value="0.25">6 hours per frame</option><option value="1">1 day per frame</option><option value="5">5 days per frame</option><option value="20">20 days per frame</option></select></div>
@@ -233,6 +238,16 @@ body:has(#pcView:not([hidden])) #panelOpen,body:has(#caView:not([hidden])) #pane
     <div class="caside"><div id="moInfo"></div><input type="search" id="moFilter" placeholder="Filter by name, e.g. Titan" aria-label="Filter the moons by name" autocomplete="off"><div id="moList"></div></div>
   </div>
   <p class="caveat">Orbits and planets share one true scale; glows mark bodies too small to see. Regular moons formed around their planet or settled into orbits near its equator. Distant moons follow wide, tilted orbits, and most go round backward: astronomers read both as signs of capture. The figure moves each moon on a fixed ellipse from JPL Horizons. In checks against JPL on 64 moons, four in five were within 0.5° two months after 1 January 2027, the worst 8° off; years away from that date they are only indicative. Mercury and Venus have no moons. Surfaces: Solar System Scope (CC BY 4.0, scaled down) and USGS Astrogeology / NASA; the surface of Eris is imagined, and the unseen part of Pluto is filled with similar terrain. The dwarf planets Haumea (two moons), Makemake and Gonggong (one each) have moons too, but JPL publishes no orbits for them; many more asteroids have small companions.</p>
+</section>
+<section id="starView" class="tview" hidden aria-label="Stars and constellations">
+  <div class="mohead"><h2>Stars</h2><div class="grp seg" id="stChips" role="group" aria-label="Constellation"></div><select id="stSel" aria-label="All constellations"></select></div>
+  <div class="cawrap">
+    <div><div class="castage" id="stStage"><canvas id="stCanvas" aria-label="The chosen constellation; drag to turn, scroll or pinch to zoom"></canvas>
+      <div class="grp seg mozoom" id="stMode" role="group" aria-label="Point of view"><button type="button" data-sk="0" aria-pressed="true">From Earth</button><button type="button" data-sk="1" aria-pressed="false">From the side</button></div>
+      <div class="cabar"><button type="button" id="stAll" aria-pressed="true">Other constellations</button></div></div></div>
+    <div class="caside"><div id="stInfo"></div><div id="stList"></div></div>
+  </div>
+  <p class="caveat">All stars down to magnitude 6, about the limit of the naked eye under a dark sky. Distances are approximate, and those beyond about 1,000 light-years are rough. Stars: <a href="https://www.astronexus.com/hyg/964" target="_blank" rel="noopener">HYG catalogue</a> by David Nash (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>, selected and rounded). Constellation lines: <a href="https://github.com/ofrohn/d3-celestial" target="_blank" rel="noopener">d3-celestial</a> by Olaf Frohn.</p>
 </section>
 <section id="missionView" class="tview" hidden aria-label="Mission planner">
   <h2 class="mh">Mission planner</h2>
@@ -386,11 +401,11 @@ resetView();
 scene.add(new THREE.AmbientLight(0x404858, 0.9));
 const sunLight = new THREE.PointLight(0xfff1d6, 2.2, 0, 0); scene.add(sunLight);
 
-// stars
-{ const g = new THREE.BufferGeometry(), n = 2500, pos = new Float32Array(n * 3);
+// scattered dots until the real stars are there (stars.js)
+let skyDots; { const g = new THREE.BufferGeometry(), n = 2500, pos = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) { const u = Math.random() * 2 - 1, t = Math.random() * 6.283, r = 1500 + Math.random() * 800, s = Math.sqrt(1 - u * u); pos.set([r * s * Math.cos(t), r * u, r * s * Math.sin(t)], i * 3); }
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xc8d2e6, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0.7 }))); }
+  scene.add(skyDots = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xc8d2e6, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0.7 }))); }
 // sun with glow
 function glowTexture(inner, outer) { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, inner); g.addColorStop(0.25, inner); g.addColorStop(1, outer); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); }
 const sun = new THREE.Mesh(new THREE.SphereGeometry(2.4, 48, 32), new THREE.MeshBasicMaterial({ color: 0xffd27a })); scene.add(sun);
@@ -2046,4 +2061,5 @@ if (location.hash.length > 1) openFromHash();
 <script>/*MOONS_JS*/</script>
 <script>/*PORKCHOP_JS*/</script>
 <script>/*SURFACES_JS*/</script>
+<script>/*STARS_JS*/</script>
 <script>/*TOUR_JS*/</script>
