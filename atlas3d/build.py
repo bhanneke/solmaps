@@ -51,6 +51,13 @@ html = html.replace('/*CLOSE_JS*/', (here / 'close.js').read_text())   # close a
 html = html.replace('/*PROBES_JS*/', (here / 'probes.js').read_text())   # simple 3D models of the live missions
 html = html.replace('/*PROFILES_JS*/', (here / 'profiles.js').read_text())   # pictures and facts per body; data loaded at runtime
 html = html.replace('/*MOON_COUNT*/{}', j({k: v['total'] for k, v in json.load(open(root / 'docs' / 'moons.json'))['planets'].items()}))
+_mo = json.load(open(root / 'docs' / 'moons.json')); assert _mo['epoch_jd'] == 2461406.5       # MOON_EPOCH in the template
+_true = {}
+for b in data['bodies']:                          # the moons on the map move on the orbits of the Moons view
+    if b.get('type') == 'moon' and b['parent'] in _mo['planets']:
+        m = next((x for x in _mo['planets'][b['parent']]['moons'] if x['n'] == b['name'].split(' (')[0]), None)
+        if m: _true[b['id']] = [m['el'][1], m['el'][2], m['el'][3]] + m['u']
+html = html.replace('/*MOON_TRUE*/{}', j(_true))
 html = html.replace('/*SURFACES_JS*/', (here / 'surfaces.js').read_text())   # pictures on the planets and moons; files in docs/surfaces, loaded after the map
 html = html.replace('/*PORKCHOP_JS*/', (here / 'porkchop.js').read_text())   # launch windows of one route, computed in the browser
 html = html.replace('/*MOONS_JS*/', (here / 'moons.js').read_text())   # moons of the outer planets; data loaded at runtime

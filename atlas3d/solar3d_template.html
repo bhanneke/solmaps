@@ -350,7 +350,11 @@ function helio(b, jd) { const k = elements(b, jd); return k ? toXYZ(k.a, k.e, k.
 function orbitPts(b, jd, n = 180) { const k = elements(b, jd); if (!k) return null; const p = []; for (let i = 0; i <= n; i++) p.push(toXYZ(k.a, k.e, k.I, k.node, k.w, i / n * 2 * Math.PI)); return p; }
 // moons: JPL mean elements (epoch J2000), period from the parent's GM (km^3/s^2, NASA NSSDC)
 const GM = { earth: 398600.4, mars: 42828.4, jupiter: 126686534, saturn: 37931187, neptune: 6836529, pluto: 869.6 };
+const MOON_TRUE = /*MOON_TRUE*/{};                  // map moon -> [e, M deg, period days, unit vectors toward and 90 degrees past periapsis], JPL Horizons, from docs/moons.json
+const MOON_EPOCH = 2461406.5;
+function moonPt(q, E) { const x = Math.cos(E) - q[0], y = Math.sqrt(1 - q[0] * q[0]) * Math.sin(E); return [x * q[3] + y * q[6], x * q[4] + y * q[7], x * q[5] + y * q[8]]; }
 function moonLocal(b, jd) {
+  const q = MOON_TRUE[b.id]; if (q) return moonPt(q, keplerE(((q[1] + 360 / q[2] * (jd - MOON_EPOCH)) % 360) * D2R, q[0]));
   const el = b.orbit.elements, mu = GM[b.parent]; if (!el || !mu) return null;
   const n = Math.sqrt(mu / Math.pow(el.a_km, 3)) * 86400 / D2R;          // deg/day
   const M = ((el.M_deg + n * (jd - 2451545.0)) % 360) * D2R;
@@ -495,7 +499,7 @@ function place(jd) {
     const R = moonOrbitR[b.id], c = pos3[b.parent];
     const v = new THREE.Vector3(c.x + u[0] * R, c.y + u[2] * R, c.z - u[1] * R); objs[b.id].mesh.position.copy(v); pos3[b.id] = v;
     const el = b.orbit.elements, arr = objs[b.id].ring.geometry.attributes.position.array;
-    for (let i = 0; i <= 180; i++) { const q = toXYZ(1, el.e, el.i_deg * D2R, el.node_deg * D2R, el.arg_peri_deg * D2R, i / 180 * 6.2832); arr[i * 3] = c.x + q[0] * R; arr[i * 3 + 1] = c.y + q[2] * R; arr[i * 3 + 2] = c.z - q[1] * R; }
+    for (let i = 0; i <= 180; i++) { const q = MOON_TRUE[b.id] ? moonPt(MOON_TRUE[b.id], i / 180 * 6.2832) : toXYZ(1, el.e, el.i_deg * D2R, el.node_deg * D2R, el.arg_peri_deg * D2R, i / 180 * 6.2832); arr[i * 3] = c.x + q[0] * R; arr[i * 3 + 1] = c.y + q[2] * R; arr[i * 3 + 2] = c.z - q[1] * R; }
     objs[b.id].ring.geometry.attributes.position.needsUpdate = true;
   }
   // Lagrange points: Sun-Earth L1/L2 on the Sun-Earth line, Earth-Moon points around the Moon's display orbit
