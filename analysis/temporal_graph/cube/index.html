@@ -70,7 +70,10 @@ summary{font:600 12px/1.2 var(--f-display);letter-spacing:.12em;text-transform:u
 .btns{display:flex;gap:8px;flex-wrap:wrap}
 #film{position:fixed;inset:0;background:rgba(2,3,6,.92);display:none;place-items:center;z-index:20;padding:24px}
 #film.open{display:grid}
-#film div{display:grid;gap:10px;justify-items:end;width:min(1280px,100%)}
+#film div{display:grid;gap:10px;width:min(1280px,100%)}
+.filmrow{display:flex;gap:8px;align-items:center;margin:0}
+.filmrow span{font:600 12px/1 var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+#filmClose{margin-left:auto}
 #film video{width:100%;height:auto;max-height:calc(100vh - 110px);background:#000;border:1px solid var(--rule)}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .lab{position:absolute;left:0;top:0;white-space:nowrap;font:500 12px/1 var(--f-mono);color:var(--dim);transform:translate(-9999px,-9999px);will-change:transform,opacity}
@@ -168,7 +171,7 @@ summary{font:600 12px/1.2 var(--f-display);letter-spacing:.12em;text-transform:u
   <div id="err"></div>
 </main>
 
-<div id="film" role="dialog" aria-label="Film: how the launch window cube is built"><div><video id="filmVideo" src="film.mp4" controls playsinline preload="none"></video><button id="filmClose" type="button">Close</button></div></div>
+<div id="film" role="dialog" aria-label="Film: how the launch window cube is built"><div><video id="filmVideo" src="film-george.mp4" controls playsinline preload="none"></video><p class="filmrow"><span>Voice</span><button type="button" class="main" data-film="film-george.mp4">George</button><button type="button" data-film="film-heart.mp4">Heart</button><button type="button" data-film="film-solmaps.mp4">solmaps</button><button id="filmClose" type="button">Close</button></p></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -540,6 +543,10 @@ function buildControls() {
   const film = $('film'), video = $('filmVideo'), shut = () => { video.pause(); film.classList.remove('open'); };
   $('filmBtn').addEventListener('click', () => { stopPlay(); film.classList.add('open'); const run = video.play(); if (run && run.catch) run.catch(() => {}); });
   $('filmClose').addEventListener('click', shut); film.addEventListener('click', e => { if (e.target === film) shut(); });
+  for (const b of film.querySelectorAll('[data-film]')) b.addEventListener('click', () => {            // the same film in another voice, from the start
+    for (const o of film.querySelectorAll('[data-film]')) o.classList.toggle('main', o === b);
+    video.src = b.dataset.film; const run = video.play(); if (run && run.catch) run.catch(() => {});
+  });
   $('tourNext').addEventListener('click', () => tourGo(1)); $('tourBack').addEventListener('click', () => tourGo(-1)); $('tourClose').addEventListener('click', closeTour);
   addEventListener('keydown', e => { if (!tour) return; if (e.key === 'ArrowRight') tourGo(1); else if (e.key === 'ArrowLeft') tourGo(-1); else if (e.key === 'Escape') closeTour(); });
   const cv = renderer.domElement;

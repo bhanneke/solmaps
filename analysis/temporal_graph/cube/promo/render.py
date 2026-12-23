@@ -10,7 +10,7 @@ Usage:
   python3.12 render.py range  <cache.npz> <out dir> <first frame> <last frame>
   python3.12 render.py film   <cache.npz> <work dir> <out.mp4> <processes>
 """
-import math, pathlib, subprocess, sys, time
+import json, math, os, pathlib, subprocess, sys, time
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
@@ -29,6 +29,18 @@ def font(path, size):
     if (path, size) not in _fonts:
         _fonts[(path, size)] = ImageFont.truetype(path, size)
     return _fonts[(path, size)]
+
+# With a voice-over the shots last as long as their sentences: CUBE_TIMING names the file that voiceover.py wrote.
+TIMING = json.load(open(os.environ['CUBE_TIMING'])) if os.environ.get('CUBE_TIMING') else None
+FILM_LENGTH = TIMING['film_cuts'][-1] if TIMING else LENGTH
+def story_time(tf):
+    """film seconds -> the story's own seconds (smooth, so the camera never jumps in speed)"""
+    if TIMING is None:
+        return tf
+    from scipy.interpolate import PchipInterpolator
+    if not hasattr(story_time, 'f'):
+        story_time.f = PchipInterpolator(TIMING['film_cuts'], TIMING['story_cuts'])
+    return float(story_time.f(min(max(tf, 0.0), FILM_LENGTH)))
 
 ez = lambda t: t * t * (3 - 2 * t)
 seg = lambda t, a, b: min(1.0, max(0.0, (t - a) / (b - a)))
@@ -296,7 +308,8 @@ def text(img, xy, string, fnt, fill, alpha=1.0, anchor='la'):
     img.alpha_composite(layer)
 
 
-def render(cube, t):
+def render(cube, tf):
+    t = story_time(tf)
     s = story(cube, t); cam = s['cam']; stretch = s['stretch']
     frame = Image.new('RGB', (W * SS, H * SS), VOID); draw = ImageDraw.Draw(frame, 'RGBA')
     labels = []                                                                           # (x, y, text, kind, alpha) in final pixels
@@ -426,7 +439,7 @@ def main():
     mode, cache = sys.argv[1], sys.argv[2]
     if mode == 'film':
         work, out, procs = pathlib.Path(sys.argv[3]), sys.argv[4], int(sys.argv[5])
-        work.mkdir(parents=True, exist_ok=True); total = int(LENGTH * FPS); t0 = time.time()
+        work.mkdir(parents=True, exist_ok=True); total = int(FILM_LENGTH * FPS); t0 = time.time()
         chunk = math.ceil(total / procs)
         jobs = [subprocess.Popen([sys.executable, __file__, 'range', cache, str(work), str(a), str(min(total, a + chunk) - 1)]) for a in range(0, total, chunk)]
         codes = [j.wait() for j in jobs]
