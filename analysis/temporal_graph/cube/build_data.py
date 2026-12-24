@@ -1,4 +1,4 @@
-"""Data for the launch-window cube (Deep Space Strategy, 23 December 2026).
+"""Data for the page "Cubing the circles", the cube of launch windows (Deep Space Strategy, 23 December 2026).
 
 The cube: up = the place a ship starts from, across = the place it flies to, along = the day it leaves.
 One cell = the lowest speed change of a flight that leaves on that day (the launch-window heatmap).

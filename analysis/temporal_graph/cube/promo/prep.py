@@ -1,4 +1,4 @@
-"""Data for the promo film of the launch window cube: the window heatmap and the stored best moves, as one file.
+"""Data for the promo film "Cubing the circles": the window heatmap and the stored best moves, as one file.
 
   python3.12 prep.py <solmaps root> <out.npz>            the 14 places of the analysis (as on the page)
   python3.12 prep.py <solmaps root> <out.npz> 40         all 40 places of the engine: 30 bodies, nine moons, Earth-Moon L1

@@ -1,4 +1,4 @@
-"""Promo film "Cubing the circles": the orbits of the solar system become the launch window cube (Deep Space Strategy, December 2026).
+"""Promo film "Cubing the circles": the orbits of the solar system become a cube of launch windows (Deep Space Strategy, December 2026).
 
 A small renderer of its own (numpy + Pillow, no browser): the same cube as on the page, drawn frame by frame.
 Story: the places circle the Sun; they move into one line (where a ship starts) and a second line (where it flies to);

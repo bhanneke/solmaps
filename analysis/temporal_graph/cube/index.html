@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Launch window cube</title>
+<title>Cubing the circles</title>
 <meta name="claude:search" content="A 3D view of launch windows between 14 places in the solar system from 2026 to 2100. Each stacked layer is one starting place, each row a destination, each cell a departure date coloured from gold (cheap) to red (costly). Pick a start, a destination and a date, and the best journeys for cargo and for a crew climb through the layers as a staircase. A guided tour builds the cube step by step. Also called a launch window heatmap stack or route cube.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -105,7 +105,7 @@ summary{font:600 12px/1.2 var(--f-display);letter-spacing:.12em;text-transform:u
 <body>
 <aside id="side" aria-label="Journey, table and view settings">
   <header>
-    <h1>Launch window cube</h1>
+    <h1>Cubing the circles</h1>
     <p class="lead">Every layer is one place a ship can start from. A bright mark is a good day to leave for the place in that row.</p>
     <dl class="axes">
       <dt>Up</dt><dd>where the ship starts</dd>
@@ -171,7 +171,7 @@ summary{font:600 12px/1.2 var(--f-display);letter-spacing:.12em;text-transform:u
   <div id="err"></div>
 </main>
 
-<div id="film" role="dialog" aria-label="Film: how the launch window cube is built"><div><video id="filmVideo" src="film-george.mp4" controls playsinline preload="none"></video><p class="filmrow"><span>Voice</span><button type="button" class="main" data-film="film-george.mp4">George</button><button type="button" data-film="film-heart.mp4">Heart</button><button type="button" data-film="film-solmaps.mp4">solmaps</button><button id="filmClose" type="button">Close</button></p></div></div>
+<div id="film" role="dialog" aria-label="Film: Cubing the circles"><div><video id="filmVideo" src="film-george.mp4" controls playsinline preload="none"></video><p class="filmrow"><span>Voice</span><button type="button" class="main" data-film="film-george.mp4">George</button><button type="button" data-film="film-heart.mp4">Heart</button><button type="button" data-film="film-solmaps.mp4">solmaps</button><button id="filmClose" type="button">Close</button></p></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
