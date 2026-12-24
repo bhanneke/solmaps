@@ -23,6 +23,9 @@ COLOR = {'cargo': (57, 135, 229), 'crew': (25, 179, 166)}
 SIDE = 126.0                          # the cube's edge: rows, calendar and stack are each this long, for any number of places
 PXS, SPAN = 4, 3.0                    # texture: pixels per 10-day step; windows shown up to SPAN km/s above the best
 TITLE = ['CUBING', 'THE CIRCLES']      # the film's title, as the lines of the opening; the end card joins them
+# routes drawn in the opening, while the places circle: some open and close during the shot, some stay closed
+OPENING_ROUTES = [('earth', 'venus'), ('earth', 'mars'), ('earth', 'jupiter'), ('mars', 'venus'), ('mercury', 'earth'), ('ceres', 'mars')]
+GOOD, BAD = (245, 192, 74), (201, 48, 28)
 FONT_DIN = '/System/Library/Fonts/Supplemental/DIN Condensed Bold.ttf'
 FONT_MONO = '/System/Library/Fonts/Menlo.ttc'
 _fonts = {}
@@ -367,6 +370,27 @@ def render(cube, tf):
     colw = (max(font(FONT_DIN, size).getlength(x.upper()) for x in cube.labels) + 16) * SS
     roww = (font(FONT_MONO, 15).getlength('to Mercury') + 14) * SS; last_row = None
     st = 0.65 / (N - 1)
+    # routes between the circling places. Model: orbits as circles in one plane; a flight is half an ellipse that touches both
+    # orbits (the classic cheapest flight). It meets its target only if the target reaches the far end of the ellipse when the
+    # ship does. The small ring marks where the target will be by then: on a good day the flight ends in the ring.
+    routes_a = ez(seg(t, 0.9, 1.5)) * (1 - ez(seg(t, 4.5, 5.1)))
+    if routes_a > 0.01:
+        for name_a, name_b in OPENING_ROUTES:
+            ia, ib = cube.nodes.index(name_a), cube.nodes.index(name_b); a1, a2 = cube.a_au[ia], cube.a_au[ib]
+            at = (a1 + a2) / 2; ecc = abs(a2 - a1) / (a2 + a1); flight = math.pi * at ** 1.5      # flight time, with Earth's year = 2 pi
+            start = sun_orbit(ia)[2]; meet = sun_orbit(ib)[2] + flight / a2 ** 1.5                # the target's place when the ship arrives
+            off = (meet - (start + math.pi) + math.pi) % (2 * math.pi) - math.pi
+            q = math.exp(-(off / 0.45) ** 2)                                                      # 1 on a good day, 0 on a bad one
+            nu = np.linspace(0, math.pi, 49)
+            r_au = at * (1 - ecc * ecc) / (1 + (ecc if a2 > a1 else -ecc) * np.cos(nu))
+            rad = 9 + 54 * (np.log(r_au) - la) / (lb - la)
+            arc, az = cam.project(cube.C + np.stack([np.cos(start + nu) * rad, np.zeros(49), -np.sin(start + nu) * rad], -1))
+            col = tuple(int(mix(b, g, q)) for b, g in zip(BAD, GOOD)); al = int((85 + 170 * q) * routes_a)
+            if az.min() > 4:
+                draw.line([tuple(x) for x in arc], fill=col + (al,), width=int(round(3 + 4 * q)), joint='curve')
+                rj = 9 + 54 * (math.log(a2) - la) / (lb - la)
+                gp, gz = cam.project(cube.C + np.array([math.cos(meet) * rj, 0, -math.sin(meet) * rj])); rr = 1.25 * FOCAL / gz
+                draw.ellipse([gp[0] - rr, gp[1] - rr, gp[0] + rr, gp[1] + rr], outline=col + (al,), width=3)
     for i, p in enumerate(cube.order):
         go = ez(seg(s['line'], st * i, 2.3 + st * i))
         orbit = place_orbit(p)
@@ -485,6 +509,11 @@ def render(cube, tf):
     text((96, 92), 'DEEP SPACE STRATEGY', font(FONT_DIN, 30), SUN, a)
     for k, ln in enumerate(TITLE):
         text((96, 132 + 90 * k), ln, font(FONT_DIN, 96), INK, a)
+    if routes_a > 0.01:                                                                   # what the colours of the routes mean
+        y0 = H - 74; x = 96
+        for col, words in ((GOOD, 'good day: the flight meets its target'), (BAD, 'bad day: the target is elsewhere')):
+            pen.line([(x, y0), (x + 44, y0)], fill=col + (int(255 * routes_a),), width=4)
+            text((x + 58, y0), words, font(FONT_MONO, 19), DIM, routes_a, 'lm'); x += 58 + font(FONT_MONO, 19).getlength(words) + 46
     if 5.3 < t < 8.5:                                                                     # how many places have reached the line, and what they are
         a3 = ez(seg(t, 5.3, 5.8)) * (1 - ez(seg(t, 7.9, 8.4)))
         arrived = sum(1 for i in range(cube.N) if ez(seg(s['line'], st * i, 2.3 + st * i)) > 0.9)
