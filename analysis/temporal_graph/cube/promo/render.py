@@ -1,4 +1,4 @@
-"""Promo film: how the launch window cube is built (Deep Space Strategy, 23 December 2026).
+"""Promo film "Cubing the circles": the orbits of the solar system become the launch window cube (Deep Space Strategy, December 2026).
 
 A small renderer of its own (numpy + Pillow, no browser): the same cube as on the page, drawn frame by frame.
 Story: the places circle the Sun; they move into one line (where a ship starts) and a second line (where it flies to);
@@ -22,6 +22,7 @@ VOID, INK, DIM, SUN, RULE = (4, 6, 11), (226, 231, 240), (141, 153, 176), (242, 
 COLOR = {'cargo': (57, 135, 229), 'crew': (25, 179, 166)}
 SIDE = 126.0                          # the cube's edge: rows, calendar and stack are each this long, for any number of places
 PXS, SPAN = 4, 3.0                    # texture: pixels per 10-day step; windows shown up to SPAN km/s above the best
+TITLE = ['CUBING', 'THE CIRCLES']      # the film's title, as the lines of the opening; the end card joins them
 FONT_DIN = '/System/Library/Fonts/Supplemental/DIN Condensed Bold.ttf'
 FONT_MONO = '/System/Library/Fonts/Menlo.ttc'
 _fonts = {}
@@ -219,7 +220,7 @@ def story(cube, t):
 def captions(cube):
     n = cube.N; routes = len(cube.ends) * (len(cube.ends) - 1)
     return [
-        (0.7, 4.7, ['Every place in the', 'solar system moves.', 'So every route has good', 'days and bad days to leave.']),
+        (0.7, 4.7, ['Every place circles the Sun', 'at its own speed.', 'So every route has good', 'days and bad days to leave.']),
         (5.3, 8.2, [f'Put all {n} places in a line:', 'where a ship starts.']),
         (8.8, 11.2, ['And in a second line:', 'where it flies to.']),
         (11.9, 19.2, ["Earth's layer.", 'Every bright mark is a good', 'day to leave Earth,', 'from 2026 to 2100.']),
@@ -481,7 +482,9 @@ def render(cube, tf):
         for k, ln in enumerate(lines):
             text((96, H - 96 - (len(lines) - k) * 62), ln, font(FONT_DIN, 54), INK, a)
     a = ez(seg(t, 0.3, 1.0)) * (1 - ez(seg(t, 3.2, 4.0)))                                 # opening title
-    text((96, 92), 'DEEP SPACE STRATEGY', font(FONT_DIN, 30), SUN, a); text((96, 132), 'THE LAUNCH', font(FONT_DIN, 96), INK, a); text((96, 222), 'WINDOW CUBE', font(FONT_DIN, 96), INK, a)
+    text((96, 92), 'DEEP SPACE STRATEGY', font(FONT_DIN, 30), SUN, a)
+    for k, ln in enumerate(TITLE):
+        text((96, 132 + 90 * k), ln, font(FONT_DIN, 96), INK, a)
     if 5.3 < t < 8.5:                                                                     # how many places have reached the line, and what they are
         a3 = ez(seg(t, 5.3, 5.8)) * (1 - ez(seg(t, 7.9, 8.4)))
         arrived = sum(1 for i in range(cube.N) if ez(seg(s['line'], st * i, 2.3 + st * i)) > 0.9)
@@ -492,9 +495,9 @@ def render(cube, tf):
         text((96, 92), 'READY TO LEAVE IN', font(FONT_DIN, 30), SUN, a2); text((96, 128), str(int(cube.year_of(s['ready']))), font(FONT_DIN, 132), INK, a2)
     if s['end'] > 0:
         routes = len(cube.ends) * (len(cube.ends) - 1)
-        text((W / 2, H / 2 - 40), 'THE LAUNCH WINDOW CUBE', font(FONT_DIN, 120), INK, s['end'], 'mm')
+        text((W / 2, H / 2 - 40), ' '.join(TITLE), font(FONT_DIN, 120), INK, s['end'], 'mm')
         text((W / 2, H / 2 + 52), 'SOLMAPS  \u00b7  DEEP SPACE STRATEGY', font(FONT_DIN, 40), SUN, s['end'], 'mm')
-        text((W / 2, H / 2 + 110), f'{cube.N} places, {routes:,} routes, 2026 to 2100. Preview: flights without slingshots.', font(FONT_MONO, 20), DIM, s['end'], 'mm')
+        text((W / 2, H / 2 + 110), f'The launch windows of {routes:,} routes between {cube.N} places, 2026 to 2100. Preview: flights without slingshots.', font(FONT_MONO, 20), DIM, s['end'], 'mm')
     img.alpha_composite(sheet)
     out = img.convert('RGB')
     if s['fade'] < 0.999:
