@@ -1,10 +1,10 @@
 [
   {"shot": 0, "text": "Every place in the solar system moves. So every route between two places has good days to leave and bad ones."},
-  {"shot": 1, "text": "To see them all at once, we put the places in a line. This line says where a ship starts."},
+  {"shot": 1, "text": "We follow forty places, from Mercury out to Pluto: planets, moons and asteroids. To see every route between them at once, we put the places in a line. This line says where a ship starts."},
   {"shot": 2, "text": "A second line with the same places says where it flies to."},
   {"shot": 3, "text": "Earth's layer comes first. Each row is a destination, and time runs along it, from 2026 to 2100. Every bright mark is a good day to leave Earth. On the dark days, the same trip needs much more fuel."},
-  {"shot": 4, "text": "Every other place gets a layer of its own. Stacked, they form a cube. It holds all launch windows between fourteen places, for the rest of the century."},
+  {"shot": 4, "text": "Every other place gets a layer of its own. Stacked, they form a cube. It holds fifteen hundred and sixty routes, and every launch window for the rest of the century. Behind it stand billions of computed flights."},
   {"shot": 5, "text": "A journey climbs through the cube. Here, cargo travels from Earth to Ceres. It refuels at L one, a point between Earth and the Moon. Then it waits at Mars for a good window, and arrives after four and a half years."},
   {"shot": 6, "text": "A crew cannot wait that long. It flies from L one straight to Ceres, and arrives after one year. That takes three times the fuel."},
-  {"shot": 7, "text": "Leave on another day, and the best journey is a different one. The cube holds every one of them, for cargo and for crews, on every day until 2077."}
+  {"shot": 7, "text": "Leave on another day, and the best journey is a different one. The cube holds every one of them, for cargo and for crews, between all forty places."}
 ]

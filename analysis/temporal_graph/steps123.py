@@ -36,35 +36,38 @@ def jd_of(y, m, d):
     a = (14 - m) // 12; yy = y + 4800 - a; mm = m + 12 * a - 3
     return d + (153 * mm + 2) // 5 + 365 * yy + yy // 4 - yy // 100 + yy // 400 - 32045 - 0.5
 
-def cap_days(a, b):
+def cap_days(a, b, a_au=None):
     """search limit: 2.5 Hohmann times between the two bodies' heliocentric orbits"""
-    x, y = A_AU[helio(a)], A_AU[helio(b)]
+    t = A_AU if a_au is None else a_au
+    x, y = t[helio(a)], t[helio(b)]
     return 2.5 * 0.5 * ((x + y) / 2) ** 1.5 * 365.25
 
-def load(root, drop_at_limit=False):
+def load(root, drop_at_limit=False, sites=None, nodes=None, a_au=None):
+    """sites, nodes, a_au: another list of places (places40.py); by default the 14 of the analysis"""
+    sites = SITES if sites is None else sites; nodes = NODES if nodes is None else nodes
     folder = pathlib.Path(root) / 'data' / 'daily_final'
     edges = {}
     jd0 = None
-    for o in SITES:
+    for o in sites:
         z = np.load(folder / f'{o}.npz')
         jd0 = float(z['jd0']); tgt = list(z['targets'])
         tof_all, vinf_all = z['tof'], z['vinf']
-        for t in SITES:
+        for t in sites:
             if t == o:
                 continue
             j = tgt.index(t)
             tof = tof_all[j, ::STEP].astype(np.float64)
             vin = vinf_all[j, ::STEP].astype(np.float64)
-            lim = cap_days(o, t)
+            lim = cap_days(o, t, a_au)
             bad = np.isnan(tof) | (tof > lim * (0.95 if drop_at_limit else 1.0) + 1e-6)
-            for a in [x for x in NODES if helio(x) == o]:
-                for b in [x for x in NODES if helio(x) == t]:
+            for a in [x for x in nodes if helio(x) == o]:
+                for b in [x for x in nodes if helio(x) == t]:
                     c = planet_side_arr(a, vin[..., 0])[0] + planet_side_arr(b, vin[..., 1])[0]
                     c = np.where(bad | np.isnan(c), np.inf, c)
                     edges[(a, b)] = (c, np.where(bad, 0, tof), (tof >= 0.99 * lim) & ~bad)
     n = next(iter(edges.values()))[0].shape[0]
-    for a in NODES:
-        for b in NODES:
+    for a in nodes:
+        for b in nodes:
             if a != b and helio(a) == helio(b):
                 lt = local_transfer(a, b)
                 if lt is not None:

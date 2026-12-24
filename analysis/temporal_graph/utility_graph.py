@@ -485,8 +485,10 @@ def parse_wait(x):
     return None if str(x) in ('inf', 'None') else int(x)
 
 
-def load_problem(root, wait_days):
-    import steps123 as base
+def load_problem(root, wait_days, base=None):
+    """base: the module that names the places (steps123 = the 14 of the analysis, places40 = all 40 of the engine)"""
+    if base is None:
+        import steps123 as base
     edges, jd0, n = base.load(root)
     N, K = len(base.NODES), 10
     DV = np.full((N, N, n, K), INF); TOF = np.zeros((N, N, n, K))
