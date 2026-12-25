@@ -245,6 +245,8 @@ const ROWSHOWN = new Set();                                 // with many rows on
 if (N > 16) { let last = -9; ORDER.forEach((q, i) => { if (META.major[q] && i - last >= 2) { ROWSHOWN.add(i); last = i; } }); }
 let hitRow = -1, loadingTo = null;
 const rowOn = i => N <= 16 || ROWSHOWN.has(i) || i === LAYER[state.to] || i === hitRow;
+const smallStage = () => { const c = document.getElementById('c'); return c.clientHeight < 520 || c.clientWidth < 640; };
+const layerOn = i => N <= 16 || !smallStage() || META.major[ORDER[i]] || i === LAYER[state.from] || i === LAYER[state.to];   // a phone has no room for 40 names
 
 /* ------------------------------------------------------------------ scene */
 const UNIT = Math.round(126 / N * 4) / 4;                   // depth of a row: the cube keeps its size for any number of places
@@ -378,19 +380,20 @@ function drawJourneys(animate) {
     current[tr.id] = jr;
     if (!jr || !state.show[tr.id]) return;
     const color = new THREE.Color(css(tr.css)), lift = 0.25 + ti * 0.12, side = (ti - 0.5) * Math.min(2.0, state.rows * 0.2);   // the two journeys run side by side
-    const solid = new THREE.MeshBasicMaterial({ color }), soft = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.55 });
+    // drawn over the layers, never behind them: with many layers the sheets in front would hide a journey inside the cube
+    const solid = new THREE.MeshBasicMaterial({ color, transparent: true, depthTest: false }), soft = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.55, depthTest: false });
     const marker = s => { const m = new THREE.Mesh(ti === 0 ? new THREE.SphereGeometry(1.15, 18, 12) : new THREE.OctahedronGeometry(1.4), solid); m.userData.size = s; return m; };
     const P = (day, layer, row) => new THREE.Vector3(X(day), Y(layer) + lift, Z(row) + side);
     const mine = []; let landed = null, total = 0;
-    const add = (mesh, length, kind) => { routeGroup.add(mesh); mine.push({ mesh, kind, a: total, b: total + length }); total += length; };
+    const add = (mesh, length, kind) => { mesh.renderOrder = kind === 'dot' ? 11 : 10; routeGroup.add(mesh); mine.push({ mesh, kind, a: total, b: total + length }); total += length; };
     jr.legs.forEach((leg, n) => {
       const lk = LAYER[leg.from], lm = LAYER[leg.to];
       const wait0 = landed || P(leg.ready, lk, lk), wait1 = P(leg.dep, lk, lk), cell = P(leg.dep, lk, lm), land = P(leg.dep + leg.tof / STEP, lm, lm);
       if (n === 0) { const s = marker(0.7); s.position.copy(wait0); add(s, 0, 'dot'); }
-      if (wait1.x - wait0.x > 1e-6) { const w = tube(wait0, wait1, 0.16, soft); add(w, w.userData.len, 'tube'); }      // waiting: along the calendar, in the row of the place itself
-      const across = tube(wait1, cell, 0.16, solid); add(across, across.userData.len, 'tube');                           // across to the window it takes
+      if (wait1.x - wait0.x > 1e-6) { const w = tube(wait0, wait1, 0.22, soft); add(w, w.userData.len, 'tube'); }      // waiting: along the calendar, in the row of the place itself
+      const across = tube(wait1, cell, 0.22, solid); add(across, across.userData.len, 'tube');                           // across to the window it takes
       const m0 = marker(1); m0.position.copy(cell); add(m0, 0, 'dot');
-      const fly = tube(cell, land, 0.5, solid); add(fly, fly.userData.len, 'tube');                                      // the flight: to the layer of the place it reaches, later on the calendar
+      const fly = tube(cell, land, 0.7, solid); add(fly, fly.userData.len, 'tube');                                      // the flight: to the layer of the place it reaches, later on the calendar
       const m1 = marker(0.8); m1.position.copy(land); add(m1, 0, 'dot');
       const key = `${leg.to}:${leg.dep}`;
       if (!used.has(key)) {                                  // one label per landing, shared if both ships land together
@@ -457,7 +460,7 @@ function buildFixedLabels() {
 }
 function placeFixedLabels() {
   const far = depth(), own = state.solo !== null ? state.solo : LAYER[state.from];
-  layerLabels.forEach((l, i) => l.pos.set(-0.14 * far, Y(i), -0.14 * far));
+  layerLabels.forEach((l, i) => { l.pos.set(-0.14 * far, Y(i), -0.14 * far); l.alpha = layerOn(i) ? 1 : 0; });
   rowLabels.forEach((l, i) => { l.pos.set(-0.025 * far, Y(own) + 0.05, Z(i)); l.alpha = i === own || !rowOn(i) ? 0 : 1; });
   for (const l of labels) if (l.kind === 'year') { l.pos.set(X(l.day), -0.5, far * 1.03); l.alpha = l.year % 10 === 0 || state.stretch >= 2.5 ? 1 : 0; }
 }
@@ -597,7 +600,7 @@ function buildControls() {
 }
 function resize() {
   const st = $('stage'), w = Math.max(1, st.clientWidth), h = Math.max(1, st.clientHeight);
-  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); if (layerLabels.length && !tour) placeFixedLabels();
 }
 
 /* ------------------------------------------------------------------ the cube built step by step */
@@ -656,7 +659,7 @@ function runTour(now) {
     d.a.position.lerpVectors(orbit, inLine, line); d.a.scale.setScalar(mix(1, 0.55, all));
     d.b.position.lerpVectors(inLine, new THREE.Vector3(-0.025 * far, Y(lf) + 0.05, Z(i)), second); d.b.visible = second > 0.001; d.b.scale.setScalar(mix(1, 0.6, own));
     rings[i].visible = line < 0.999; rings[i].position.copy(centre); rings[i].scale.setScalar(rad); rings[i].material.opacity = 0.9 * (1 - line);
-    layerLabels[i].pos.copy(d.a.position); layerLabels[i].alpha = 1; layerLabels[i].dim = false;
+    layerLabels[i].pos.copy(d.a.position); layerLabels[i].alpha = layerOn(i) ? 1 : 0; layerLabels[i].dim = false;
     rowLabels[i].pos.copy(d.b.position); rowLabels[i].alpha = i === lf || !rowOn(i) ? 0 : second;
   });
   for (const L of layers) {

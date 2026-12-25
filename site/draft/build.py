@@ -29,7 +29,11 @@ def main(film, preview=False):
     OUT.mkdir(exist_ok=True); missing = []
     tmp = OUT / '_frame.png'
     frame(film, 62, tmp); Image.open(tmp).convert('RGB').resize((1280, 720), Image.Resampling.LANCZOS).save(OUT / 'film.jpg', quality=86)
-    frame(film, 106, tmp); card(Image.open(tmp).resize((1600, 900)), (400, 110, 1480, 785), OUT / 'cube.jpg')    # the cube with a journey, from the film
+    shot = RAW / 'check-cube.png'                                           # the cube page as the browser draws it; without that picture, a frame of the film
+    if shot.exists():
+        card(Image.open(shot), (470, 190, 1570, 878), OUT / 'cube.jpg')
+    else:
+        frame(film, 106, tmp); card(Image.open(tmp).resize((1600, 900)), (450, 110, 1530, 785), OUT / 'cube.jpg')
     tmp.unlink(missing_ok=True)
     for p, box in CROPS.items():
         raw = RAW / f'{p}.png'
