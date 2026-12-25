@@ -147,13 +147,25 @@ figcaption{font-size:12.5px;color:var(--dim);margin:0 0 4px}.xsurf{margin-top:14
 .prof figure{margin:0 0 8px}.prof img{display:block;width:100%;max-height:230px;object-fit:contain;background:#000;border-radius:6px}.prof figcaption,.prof .pfsrc{font-size:12px;color:var(--dim)}.prof p{font-size:14px;line-height:1.5;margin:6px 0}.prof dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:8px 0;font-size:13.5px}.prof dt{color:var(--dim)}.prof dd{margin:0}
 #moInfo .prof figure{float:left;width:150px;margin:0 12px 6px 0}@media (max-width:820px){#moInfo .prof{max-height:none}}
 .meta.warn{color:var(--sun)}
+body:has(#pcView:not([hidden])) #panelOpen,body:has(#caView:not([hidden])) #panelOpen,body:has(#moonView:not([hidden])) #panelOpen,body:has(#starView:not([hidden])) #panelOpen{display:none}
+#stCanvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}#stInfo h3{margin:4px 0;font-size:19px;color:var(--ink);text-transform:none;letter-spacing:0}#stInfo p{margin:6px 0;font-size:14px;line-height:1.5}
+.stlab{line-height:15px;text-align:center;color:#dfe6f5;text-shadow:0 0 3px #04060c,0 0 5px #04060c,0 0 8px #04060c}.stpin{position:absolute;width:1px;background:#8a93a8;opacity:.55;pointer-events:none}.stlab b{font-weight:600}.stlab small{color:#ffcf6b;font-size:11.5px}.stlab.sel b,.stlab.hov b{color:var(--sun)}.stlab.here{color:#7fb6ff}.stlab.pl{color:#8fe3d6}.stlab.con{color:#ffcf6b}.stlab.other{color:#7c8cad;font-size:11.5px}
+#stList{position:relative;max-height:46vh;overflow:auto}#stList table{width:100%;font-size:13px}#stList td,#stList th{padding:3px 6px;white-space:nowrap;text-align:left}#stList thead th{position:sticky;top:0;background:var(--deck-solid)}#stList th button{all:unset;cursor:pointer}#stList th button:focus-visible{outline:2px solid var(--sun)}#stList tr[data-star]{cursor:pointer}#stList tr.sel td{color:var(--sun)}#stList td i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+#skyLabs{position:fixed;inset:0;pointer-events:none;overflow:hidden}.sklab{text-shadow:0 0 4px #04060c;position:absolute;transform:translate(-50%,-50%);font-size:11.5px;color:#7c8cad;white-space:nowrap}.sklab.hot{color:#ffcf6b;font-size:14px;font-weight:600}
+.pcctl{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:0}#pcSwap{padding:4px 9px}
+.pcwrap{display:grid;grid-template-columns:22px 1fr;grid-template-rows:1fr 18px;gap:2px 6px;margin:8px 0 4px}.pcaxy{writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px;color:var(--dim);text-align:center}.pcaxx{grid-column:2;font-size:12px;color:var(--dim);text-align:center}
+.pcstage{position:relative;height:min(58vh,560px);border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:#080a12}#pcCanvas{width:100%;height:100%;display:block;image-rendering:auto;cursor:crosshair}
+#pcOver{position:absolute;inset:0;pointer-events:none;font-size:11.5px;color:#d8deea}.pcx{position:absolute;bottom:3px;transform:translateX(-50%);text-shadow:0 0 3px #000}.pcg{position:absolute;top:0;bottom:0;border-left:1px dashed rgba(255,255,255,.12)}
+.pcy{position:absolute;left:5px;transform:translateY(-50%);text-shadow:0 0 3px #000}.pcm{position:absolute;width:9px;height:9px;margin:-5px 0 0 -5px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 6px #fff8}
+.pcml{position:absolute;transform:translate(7px,-19px);font-weight:600;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}.pch{position:absolute;top:0;bottom:0;border-left:1px solid rgba(255,255,255,.55)}.pcv{position:absolute;left:0;right:0;border-top:1px solid rgba(255,255,255,.55)}
+.pcfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;align-items:center}.pcinfo{min-height:1.4em;margin:2px 0;font-size:14px}.pckey{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim)}.pckey i{display:block;width:140px;height:10px;border-radius:3px;background:linear-gradient(90deg,#ffd23d,#ff8a1f,#d9342b,#5a1a24)}
 .dgrp{margin:6px 0}.dlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;margin:4px 0 0 4px;font-size:13px}.dlist label{white-space:nowrap}
 #dispPop{max-height:70vh;overflow:auto;min-width:280px}
 </style>
 
 <div id="stage" aria-label="3D view of the solar system"></div>
 <svg id="netview" role="img" aria-label="Network view: distance from the centre shows travel time" style="position:fixed;inset:0;width:100%;height:100%;display:none;z-index:1;font-family:var(--f-body)"></svg>
-<div id="labels" aria-hidden="true"></div>
+<div id="skyLabs" hidden aria-hidden="true"></div><div id="labels" aria-hidden="true"></div>
 <div id="net3d" style="position:fixed;inset:0;display:none;z-index:1"><canvas id="n3canvas" aria-label="Whole network in 3D: distance between two places shows travel time"></canvas><div id="n3labels" aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;overflow:hidden"></div><div id="n3card" class="n3card" aria-live="polite"></div><div id="n3tip" class="n3tip" role="tooltip" hidden></div></div>
 
 <header class="top">
@@ -165,10 +177,12 @@ figcaption{font-size:12.5px;color:var(--dim);margin:0 0 4px}.xsurf{margin-top:14
   <button type="button" id="btnJourney" aria-pressed="false">Trips</button>
   <button type="button" id="btnLive" aria-pressed="false">Live missions</button>
   <button type="button" id="btnClose" aria-pressed="false" title="Asteroids passing close to Earth in the coming weeks">Close approaches</button>
+  <button type="button" id="btnWindows" aria-pressed="false" title="When to leave: every launch window of a route at a glance">Launch windows</button>
   <button type="button" id="btnMoons" aria-pressed="false" title="The moons of the planets, dwarf planets and asteroids">Moons</button>
-  <button type="button" id="btnFind" title="Search planets, moons, spacecraft, asteroids and comets">Find</button>
+  <button type="button" id="btnStars" aria-pressed="false" title="The constellations, from Earth and from the side">Stars</button>
+  <button type="button" id="btnFind" title="Search planets, moons, constellations, spacecraft, asteroids and comets">Find</button>
   <button type="button" id="btnTour" title="Guided tour" aria-label="Guided tour">?</button>
-  <details class="menu" id="mCamera"><summary>Camera</summary><div class="pop"><div class="grp"><button type="button" id="btnTop">Top view</button><button type="button" id="btnReset">Whole system</button><button type="button" id="btnLabels" aria-pressed="true">Labels</button></div></div></details>
+  <details class="menu" id="mCamera"><summary>Camera</summary><div class="pop"><div class="grp"><button type="button" id="btnTop">Top view</button><button type="button" id="btnReset">Whole system</button><button type="button" id="btnLabels" aria-pressed="true">Labels</button><button type="button" id="btnSky" aria-pressed="false" title="Lines and names of the constellations behind the map">Constellations</button></div></div></details>
   <div class="grp" id="viewOpts"><details class="menu" id="mDisplay" hidden><summary>Display</summary><div class="pop" id="dispPop"></div></details><span id="n3ctl" class="grp" hidden><select id="n3Color" aria-label="Line colour in the whole-network view"><option value="imbalance">colour = go-return imbalance</option><option value="time">colour = travel time</option><option value="cost">colour = km/s</option></select></span><select id="n3Scale" aria-label="Distance scale in the network views" hidden><option value="log">log scale</option><option value="sqrt">square-root scale</option><option value="linear">linear scale</option></select><select id="nvMetric" aria-label="Distance in the network view" hidden><option value="time">distance = travel time</option><option value="fuel">distance = fuel</option></select></div>
   <div class="grp datebar"><span class="lbl">Date</span><input type="range" id="dateSlider" min="0" max="1" step="1" aria-label="Date"><span class="date" id="dateOut"></span>
     <select id="speed" aria-label="Playback speed"><option value="0">paused</option><option value="0.00011574">10 seconds per frame</option><option value="0.00069444">1 minute per frame</option><option value="0.006944">10 minutes per frame</option><option value="0.041667" selected>1 hour per frame</option><option value="0.25">6 hours per frame</option><option value="1">1 day per frame</option><option value="5">5 days per frame</option><option value="20">20 days per frame</option></select></div>
@@ -204,6 +218,14 @@ figcaption{font-size:12.5px;color:var(--dim);margin:0 0 4px}.xsurf{margin-top:14
   </div>
   <p class="caveat">Distances in lunar distances (LD): the Moon orbits Earth at about 1 LD (384,400 km). Earth and the Moon are drawn at true size inside a glow that marks them. Sizes come from each object's brightness and span dark to bright surfaces. "To reach" is the speed change (Δv) to leave a 300 km Earth orbit at the object's own speed and meet it near the flyby: a first estimate, without the timing and direction a real mission needs.</p>
 </section>
+<section id="pcView" class="tview" hidden aria-label="Launch windows of a route">
+  <div class="mohead"><h2>Launch windows</h2><div class="tfilters pcctl"><label>From <select id="pcFrom"></select></label><button type="button" id="pcSwap" title="Swap" aria-label="Swap origin and destination">⇄</button><label>To <select id="pcTo"></select></label>
+    <label>Departures over <select id="pcYears"><option value="4">4 years</option><option value="8">8 years</option><option value="16">16 years</option><option value="30">30 years</option></select></label></div></div>
+  <p class="caveat" id="pcMeta"></p>
+  <div class="pcwrap"><div class="pcaxy">flight time</div><div class="pcstage"><canvas id="pcCanvas" width="520" height="230"></canvas><div id="pcOver"></div></div><div class="pcaxx">departure date</div></div>
+  <div class="pcfoot"><p id="pcInfo" class="pcinfo"></p><div class="pckey"><span>cheapest</span><i></i><span>6 km/s more</span></div></div>
+  <p class="caveat">Gold valleys are launch windows: the planets line up, and a flight costs least. The marks show the best departure of each window, with its speed change in km/s (from and to a parking orbit as everywhere on this page; a rendezvous at small bodies). The dark line through many valleys marks flights that go exactly halfway around the Sun: there the two orbits' tilt forces an expensive change of plane. Flights run up to 2.5 times the textbook flight time, the longest the solmaps data calls classic, so the top edge is a limit, not a travel time. Your browser computes the chart from the orbits on the map, single-revolution transfers without flybys; the solmaps data adds flights that circle the Sun more than once, which can be cheaper for long flights.</p>
+</section>
 <section id="moonView" class="tview" hidden aria-label="Moons of the planets">
   <div class="mohead"><h2>Moons</h2><div id="moPlanets" role="group" aria-label="Body"></div></div>
   <p class="caveat" id="moMeta"></p>
@@ -215,7 +237,17 @@ figcaption{font-size:12.5px;color:var(--dim);margin:0 0 4px}.xsurf{margin-top:14
       <div id="moKey" class="mokey"></div></div>
     <div class="caside"><div id="moInfo"></div><input type="search" id="moFilter" placeholder="Filter by name, e.g. Titan" aria-label="Filter the moons by name" autocomplete="off"><div id="moList"></div></div>
   </div>
-  <p class="caveat">Orbits and planets share one true scale; glows mark bodies too small to see. Regular moons formed around their planet or settled into orbits near its equator. Distant moons follow wide, tilted orbits, and most go round backward: astronomers read both as signs of capture. The figure moves each moon on a fixed ellipse from JPL Horizons. In checks against JPL on 64 moons, four in five were within 0.5° two months after 1 January 2027, the worst 8° off; years away from that date they are only indicative. Mercury and Venus have no moons. The dwarf planets Haumea (two moons), Makemake and Gonggong (one each) have moons too, but JPL publishes no orbits for them; many more asteroids have small companions.</p>
+  <p class="caveat">Orbits and planets share one true scale; glows mark bodies too small to see. Regular moons formed around their planet or settled into orbits near its equator. Distant moons follow wide, tilted orbits, and most go round backward: astronomers read both as signs of capture. The figure moves each moon on a fixed ellipse from JPL Horizons. In checks against JPL on 64 moons, four in five were within 0.5° two months after 1 January 2027, the worst 8° off; years away from that date they are only indicative. Mercury and Venus have no moons. Surfaces: Solar System Scope (CC BY 4.0, scaled down) and USGS Astrogeology / NASA; the surface of Eris is imagined, and the unseen part of Pluto is filled with similar terrain. The dwarf planets Haumea (two moons), Makemake and Gonggong (one each) have moons too, but JPL publishes no orbits for them; many more asteroids have small companions.</p>
+</section>
+<section id="starView" class="tview" hidden aria-label="Stars and constellations">
+  <div class="mohead"><h2>Stars</h2><div class="grp seg" id="stChips" role="group" aria-label="Constellation"></div><select id="stSel" aria-label="All constellations"></select></div>
+  <div class="cawrap">
+    <div><div class="castage" id="stStage"><canvas id="stCanvas" aria-label="The chosen constellation; drag to turn, scroll or pinch to zoom"></canvas>
+      <div class="grp seg mozoom" id="stMode" role="group" aria-label="Point of view"><button type="button" data-sk="0" aria-pressed="true">From Earth</button><button type="button" data-sk="1" aria-pressed="false">From the side</button></div>
+      <div class="cabar"><button type="button" id="stAll" aria-pressed="true">Other constellations</button></div></div></div>
+    <div class="caside"><div id="stInfo"></div><div id="stList"></div></div>
+  </div>
+  <p class="caveat">All stars down to magnitude 6, about the limit of the naked eye under a dark sky. Distances are approximate, and those beyond about 1,000 light-years are rough. Stars: <a href="https://www.astronexus.com/hyg/964" target="_blank" rel="noopener">HYG catalogue</a> by David Nash (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>, selected and rounded). Constellation lines: <a href="https://github.com/ofrohn/d3-celestial" target="_blank" rel="noopener">d3-celestial</a> by Olaf Frohn.</p>
 </section>
 <section id="missionView" class="tview" hidden aria-label="Mission planner">
   <h2 class="mh">Mission planner</h2>
@@ -333,7 +365,11 @@ function helio(b, jd) { const k = elements(b, jd); return k ? toXYZ(k.a, k.e, k.
 function orbitPts(b, jd, n = 180) { const k = elements(b, jd); if (!k) return null; const p = []; for (let i = 0; i <= n; i++) p.push(toXYZ(k.a, k.e, k.I, k.node, k.w, i / n * 2 * Math.PI)); return p; }
 // moons: JPL mean elements (epoch J2000), period from the parent's GM (km^3/s^2, NASA NSSDC)
 const GM = { earth: 398600.4, mars: 42828.4, jupiter: 126686534, saturn: 37931187, neptune: 6836529, pluto: 869.6 };
+const MOON_TRUE = /*MOON_TRUE*/{};                  // map moon -> [e, M deg, period days, unit vectors toward and 90 degrees past periapsis], JPL Horizons, from docs/moons.json
+const MOON_EPOCH = 2461406.5;
+function moonPt(q, E) { const x = Math.cos(E) - q[0], y = Math.sqrt(1 - q[0] * q[0]) * Math.sin(E); return [x * q[3] + y * q[6], x * q[4] + y * q[7], x * q[5] + y * q[8]]; }
 function moonLocal(b, jd) {
+  const q = MOON_TRUE[b.id]; if (q) return moonPt(q, keplerE(((q[1] + 360 / q[2] * (jd - MOON_EPOCH)) % 360) * D2R, q[0]));
   const el = b.orbit.elements, mu = GM[b.parent]; if (!el || !mu) return null;
   const n = Math.sqrt(mu / Math.pow(el.a_km, 3)) * 86400 / D2R;          // deg/day
   const M = ((el.M_deg + n * (jd - 2451545.0)) % 360) * D2R;
@@ -365,11 +401,11 @@ resetView();
 scene.add(new THREE.AmbientLight(0x404858, 0.9));
 const sunLight = new THREE.PointLight(0xfff1d6, 2.2, 0, 0); scene.add(sunLight);
 
-// stars
-{ const g = new THREE.BufferGeometry(), n = 2500, pos = new Float32Array(n * 3);
+// scattered dots until the real stars are there (stars.js)
+let skyDots; { const g = new THREE.BufferGeometry(), n = 2500, pos = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) { const u = Math.random() * 2 - 1, t = Math.random() * 6.283, r = 1500 + Math.random() * 800, s = Math.sqrt(1 - u * u); pos.set([r * s * Math.cos(t), r * u, r * s * Math.sin(t)], i * 3); }
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xc8d2e6, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0.7 }))); }
+  scene.add(skyDots = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xc8d2e6, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0.7 }))); }
 // sun with glow
 function glowTexture(inner, outer) { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, inner); g.addColorStop(0.25, inner); g.addColorStop(1, outer); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); }
 const sun = new THREE.Mesh(new THREE.SphereGeometry(2.4, 48, 32), new THREE.MeshBasicMaterial({ color: 0xffd27a })); scene.add(sun);
@@ -478,7 +514,7 @@ function place(jd) {
     const R = moonOrbitR[b.id], c = pos3[b.parent];
     const v = new THREE.Vector3(c.x + u[0] * R, c.y + u[2] * R, c.z - u[1] * R); objs[b.id].mesh.position.copy(v); pos3[b.id] = v;
     const el = b.orbit.elements, arr = objs[b.id].ring.geometry.attributes.position.array;
-    for (let i = 0; i <= 180; i++) { const q = toXYZ(1, el.e, el.i_deg * D2R, el.node_deg * D2R, el.arg_peri_deg * D2R, i / 180 * 6.2832); arr[i * 3] = c.x + q[0] * R; arr[i * 3 + 1] = c.y + q[2] * R; arr[i * 3 + 2] = c.z - q[1] * R; }
+    for (let i = 0; i <= 180; i++) { const q = MOON_TRUE[b.id] ? moonPt(MOON_TRUE[b.id], i / 180 * 6.2832) : toXYZ(1, el.e, el.i_deg * D2R, el.node_deg * D2R, el.arg_peri_deg * D2R, i / 180 * 6.2832); arr[i * 3] = c.x + q[0] * R; arr[i * 3 + 1] = c.y + q[2] * R; arr[i * 3 + 2] = c.z - q[1] * R; }
     objs[b.id].ring.geometry.attributes.position.needsUpdate = true;
   }
   // Lagrange points: Sun-Earth L1/L2 on the Sun-Earth line, Earth-Moon points around the Moon's display orbit
@@ -522,15 +558,19 @@ function intro() {
     <div><h3>Evidence</h3><div class="legend"><div>${pill('confirmed')}<span>measured in place or in a returned sample</span></div><div>${pill('strong')}<span>several independent remote-sensing lines</span></div><div>${pill('inferred')}<span>spectral class or density analogy</span></div><div>${pill('speculative/disputed')}<span>hypothesis or contested</span></div></div></div>
     <div><h3>Jump to</h3><div class="list">${['earth', 'moon', 'mars', 'phobos', 'ceres', 'vesta', 'psyche', 'jupiter', 'europa', 'saturn', 'enceladus', 'titan', 'kuiper_belt'].map(id => `<button type="button" data-open="${id}">${esc(BY[id].name.replace(/\s*\(.*\)/, ''))}</button>`).join('')}</div></div>
     <div><h3>Dwarf planets and candidates</h3><div class="list">${BODIES.filter(b => b.type === 'dwarf').sort((a, b) => a.orbit.semi_major_axis_au - b.orbit.semi_major_axis_au).map(b => `<button type="button" data-open="${esc(b.id)}">${esc(b.name)}</button>`).join('')}</div></div>
-    <p class="caveat">Data: ${esc(DATA.meta.title)}, compiled ${esc(DATA.meta.compiled)}. Planet positions use JPL Table 1 elements (valid 1800 to 2050; later dates are approximate), small bodies JPL Small-Body Database elements, moons JPL mean elements. Moon distances are spread out for visibility.</p>`;
+    <p class="caveat">Data: ${esc(DATA.meta.title)}, compiled ${esc(DATA.meta.compiled)}. Planet positions use JPL Table 1 elements (valid 1800 to 2050; later dates are approximate), small bodies JPL Small-Body Database elements, moons JPL mean elements. Moon distances are spread out for visibility. Surfaces: <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, scaled down) and USGS Astrogeology / NASA.</p>`;
 }
 const MOON_COUNT = /*MOON_COUNT*/{};                // body -> number of moons, from docs/moons.json
+const SURFACE_NOTE = { eris: 'imagined', haumea: 'imagined', makemake: 'imagined', titan: 'titan', triton: 'filled', pluto: 'filled', charon: 'filled' };
+const surfaceNote = b => ({ imagined: `No spacecraft has visited ${b.name}: its surface on the map is imagined (Solar System Scope).`, filled: 'No spacecraft has photographed all of it: the map fills the unseen part with similar terrain.',
+  titan: 'Thick haze hides Titan\'s surface. The map shows the ground as Cassini saw it in infrared light and fills the unseen part with similar terrain.' })[SURFACE_NOTE[b.id]];
 function dossier(b) {
   const o = b.orbit || {}, ph = b.physical || {};
   const moons = BODIES.filter(x => x.parent === b.id);
   const res = (b.resources || []).filter(r => (EV[r.evidence] ?? 0) >= state.evMin);
   return `<div><h2>${esc(b.name)}</h2><p class="caveat">${b.type === 'dwarf' ? (b.iau === false ? 'dwarf planet candidate' : 'dwarf planet') : esc(b.type)}${b.parent && b.parent !== 'Sun' ? ' · around ' + esc(BY[b.parent]?.name || b.parent) : ''}${b.use ? ' · ' + esc(b.use) : ''}</p></div>
     <div class="prof" data-prof="${esc(b.id)}"></div>
+    ${SURFACE_NOTE[b.id] ? `<p class="caveat">${esc(surfaceNote(b))}</p>` : ''}
     <div class="kv">${now(b)}
       ${o.semi_major_axis_au ? `<span>Orbit</span><b>${(+o.semi_major_axis_au).toFixed(3)} AU · e ${(+o.eccentricity).toFixed(3)} · i ${(+o.inclination_deg).toFixed(1)}°</b>` : ''}
       ${o.semi_major_axis_km ? `<span>Orbit</span><b>${Math.round(o.semi_major_axis_km).toLocaleString('en')} km · i ${(+o.inclination_deg).toFixed(1)}°</b>` : ''}
@@ -539,7 +579,7 @@ function dossier(b) {
       ${ph.surface_gravity_m_s2 != null ? `<span>Gravity</span><b>${ph.surface_gravity_m_s2} m/s² · escape ${ph.escape_velocity_km_s} km/s</b>` : ''}</div>
     ${(b.delta_v || []).length ? `<div><h3>Δv from low Earth orbit</h3><div class="res">${b.delta_v.map(d => `<div class="r"><div class="head"><span class="name">${esc(d.value_km_s)} km/s</span>${vtag(d.verification)} ${src(d.source)}</div><div class="loc">${esc(d.description || '')}</div></div>`).join('')}</div><p class="caveat">Sources define Δv differently; compare within one source only.</p></div>` : ''}
     ${b.note ? `<p class="caveat">${esc(b.note)}.</p>` : ''}
-    ${(DATA.transfer_bodies || []).includes(b.id) ? `<div class="list"><button type="button" data-routes="${esc(b.id)}">Routes from ${esc(b.name.replace(/\s*\(.*\)/, ''))}</button></div>` : ''}
+    ${(DATA.transfer_bodies || []).includes(b.id) ? `<div class="list"><button type="button" data-routes="${esc(b.id)}">Routes from ${esc(b.name.replace(/\s*\(.*\)/, ''))}</button>${b.id !== 'earth' ? `<button type="button" data-windows="earth>${esc(b.id)}">Launch windows from Earth</button>` : ''}</div>` : ''}
     <div><h3>Resources</h3>${res.length ? `<div class="res">${res.map(resRow).join('')}</div>` : '<p class="caveat">No resource entries at this evidence level.</p>'}</div>
     ${MOON_COUNT[b.id] ? `<div class="list"><button type="button" data-moons="${esc(b.id)}">${MOON_COUNT[b.id] === 1 ? 'See its moon in motion' : `See all ${MOON_COUNT[b.id]} moons`}</button></div>` : ''}
     ${moons.length ? `<div><h3>Moons and points</h3><div class="list">${moons.map(m => `<button type="button" data-open="${esc(m.id)}">${esc(m.name)}</button>`).join('')}</div></div>` : ''}
@@ -566,7 +606,11 @@ function select(id) {
   state.sel = id; state.follow = id && pos3[id] ? id : null;
   if (state.follow) {
     const r = (objs[id] && objs[id].r) || 0.3, d = BY[id].type === 'population' ? 18 : Math.max(4, r * 9);
-    const p = pos3[id]; controls.target.copy(p); camera.position.copy(p.clone().add(new THREE.Vector3(d * 0.5, d * 0.45, d * 0.75))); if (BY[id].type === 'mission') liveLook(id);
+    const p = pos3[id]; controls.target.copy(p); camera.position.copy(p.clone().add(new THREE.Vector3(d * 0.5, d * 0.45, d * 0.75)));
+    if (/^(planet|dwarf|moon|asteroid)$/.test(BY[id].type)) {      // from the sunlit side, a little to one side and above
+      const day = p.clone().setY(0).negate().normalize(), side = new THREE.Vector3(-day.z, 0, day.x); camera.position.copy(p).addScaledVector(day, d * 0.72).addScaledVector(side, d * 0.56).add(new THREE.Vector3(0, d * 0.42, 0));
+    }
+    if (BY[id].type === 'mission') liveLook(id);
   }
   renderPanel();
 }
@@ -583,6 +627,7 @@ Object.assign(state, { routeFrom: '', routeMode: 'from', H: 37, hl: null, flight
 const routeGroup = new THREE.Group(), flightGroup = new THREE.Group(); scene.add(routeGroup); scene.add(flightGroup);
 let routeKey = '', routeList = [];
 const kOf = jd => Math.floor((jd - NET.meta.jd0) / NET.meta.step_days);
+const kNext = jd => Math.max(0, Math.ceil((jd - NET.meta.jd0) / NET.meta.step_days - 1e-9));      // the next date of the ten-day grid: never offer a departure already past
 const jdOfK = k => NET.meta.jd0 + k * NET.meta.step_days;
 const isoOf = jd => new Date(msOf(jd)).toISOString().slice(0, 10);
 function bestDirect(from, to, k, H) {
@@ -715,7 +760,7 @@ function clearGroup(g) { for (const c of [...g.children]) { g.remove(c); c.geome
 function rebuildRoutes() {
   clearGroup(routeGroup); routeList = [];
   const site = state.routeFrom; if (!site) return;
-  const k = Math.max(0, kOf(state.jd)), toMode = state.routeMode === 'to';
+  const k = kNext(state.jd), toMode = state.routeMode === 'to';
   const groups = [];
   for (const n of NET.nodes) {
     if (n.id === site || (state.routeOther && n.id !== state.routeOther)) continue;   // one pair when the second list names a body
@@ -753,7 +798,7 @@ function rebuildRoutes() {
 }
 function updateRoutes() {
   routeGroup.visible = !state.ride;                       // only the ship's own path while riding
-  const key = [state.routeMode, state.routeFrom, state.routeOther, Math.max(0, kOf(state.jd)), state.H, state.hl, state.shown ? [...state.shown].sort().join(',') : 'all'].join('|');
+  const key = [state.routeMode, state.routeFrom, state.routeOther, kNext(state.jd), state.H, state.hl, state.shown ? [...state.shown].sort().join(',') : 'all'].join('|');
   if (key !== routeKey) { routeKey = key; rebuildRoutes(); if (!state.sel && state.routeFrom) renderPanel(); }
   for (const f of state.flights) {                       // launched flights: a ship moves along its arc while in flight
     const t = state.jd - f.jdDep;
@@ -801,7 +846,7 @@ function routeVisBar() {                             // which routes the map dra
     <span class="meta">${n} of ${keys.length} on the map${state.shown ? '' : ' · "Show on map" on a row shows only that route'}</span></div>`;
 }
 function routesPanel() {
-  const from = state.routeFrom, k = Math.max(0, kOf(state.jd));
+  const from = state.routeFrom, k = kNext(state.jd);
   // one row per flight a visitor can take: direct flights and slingshots side by side, cheapest first per destination
   const opts = [], seenFly = new Set();
   for (const r of routeList) {
@@ -825,7 +870,7 @@ function routesPanel() {
       const can = o.sling ? !!r.flyPath : !!r.el;
       return `<div class="r${o.sling ? ' slingrow' : ''}" style="border-left-color:#${rampColor(o.dv).getHexString()}"><div class="head"><span class="name">${kind}</span><span class="vt" title="${DV_TIP}">${o.dv.toFixed(2)} km/s</span></div>
         <div class="meta">leave ${isoOf(o.jd)} · ${o.days} days of flight${note}</div>${hint ? `<div class="meta warn">${hint}</div>` : ''}
-        <div class="list"><button type="button" data-show="${o.key}" aria-pressed="${on}" ${can ? '' : 'disabled'}>Show on map</button><button type="button" ${o.sling ? `data-sling="${r.key}"` : `data-launch="${r.key}"`} ${can ? '' : 'disabled'}>Launch a ship and ride along</button><button type="button" data-gojd="${o.jd}">Jump to departure</button></div></div>`;
+        <div class="list"><button type="button" data-show="${o.key}" aria-pressed="${on}" ${can ? '' : 'disabled'}>Show on map</button><button type="button" ${o.sling ? `data-sling="${r.key}"` : `data-launch="${r.key}"`} ${can ? '' : 'disabled'}>Launch a ship and ride along</button><button type="button" data-gojd="${o.jd}">Jump to departure</button>${o.sling ? '' : `<button type="button" data-windows="${r.from}>${r.to}">All launch windows</button>`}</div></div>`;
     }).join('');
   }).join('');
   const fl = state.flights.map((f, i) => { const t = state.jd - f.jdDep; const st = t < 0 ? `departs in ${Math.ceil(-t)} days` : t <= f.tof ? `in flight, day ${Math.floor(t)} of ${f.tof}` : 'arrived'; return `<div class="meta">${esc(nodeName(f.from))} to ${esc(f.name)}: ${st}</div>`; }).join('');
@@ -922,7 +967,7 @@ $('sling').addEventListener('change', e => { leaveShip(); state.sling = e.target
 $('routeMode').addEventListener('change', e => { leaveShip(); state.routeMode = e.target.value; state.hl = null; state.shown = null; fillRouteOther(); routeKey = ''; updateRoutes(); if (!state.sel) renderPanel(); });
 
 /* ---------- controls ---------- */
-const DAY0 = Date.UTC(2026, 0, 1), DAY1 = Date.UTC(2100, 11, 31), TODAY = Date.UTC(2026, 9, 30);
+const DAY0 = Date.UTC(2026, 0, 1), DAY1 = Date.UTC(2100, 11, 31), TODAY = Math.min(DAY1, Math.max(Date.UTC(2026, 10, 1), Math.floor(Date.now() / 864e5) * 864e5));      // the visitor's date, inside the span of the data
 const jdOf = ms => ms / 864e5 + 2440587.5, msOf = jd => (jd - 2440587.5) * 864e5;
 function setJD(jd) { state.jd = jd; $('dateOut').textContent = new Date(msOf(jd)).toISOString().slice(0, 10) + (msOf(jd) > Date.UTC(2050, 11, 31) ? ' ~' : ''); $('dateSlider').value = Math.round((msOf(jd) - DAY0) / 864e5); place(jd); if (typeof updateRoutes === 'function' && NET) updateRoutes(); if (STN_READY) { updateStationMarkers(); if (state.netView && kOf(jd) !== state.nvK) { state.nvK = kOf(jd); drawNetView(); } if (state.net3d && kOf(jd) !== state.n3K) { state.n3K = kOf(jd); drawNet3d(); } } }
 $('dateSlider').max = Math.round((DAY1 - DAY0) / 864e5);
@@ -1638,7 +1683,7 @@ function n3draw() {
   n3edges.add(N3.lines);
   d.ids.forEach((id, i) => {
     const stn = id.startsWith('stn'), isF = i === fi, body = BY[id];
-    const color = isF ? 0xf2b84b : stn ? 0xf2b84b : (objs[id] && objs[id].mesh && objs[id].mesh.material.color) || 0xdfe5ef;
+    const color = isF ? 0xf2b84b : stn ? 0xf2b84b : (objs[id] && (objs[id].color || (objs[id].mesh && objs[id].mesh.material.color))) || 0xdfe5ef;
     const m = new THREE.Mesh(stn ? new THREE.OctahedronGeometry(0.22) : new THREE.SphereGeometry(isF ? 0.32 : 0.22, 20, 14), new THREE.MeshBasicMaterial({ color }));
     m.position.copy(P[i]); m.userData.id = id; n3nodes.add(m);
     let l = N3.labels[id];
@@ -2014,4 +2059,7 @@ if (location.hash.length > 1) openFromHash();
 <script>/*FINDER_JS*/</script>
 <script>/*PROFILES_JS*/</script>
 <script>/*MOONS_JS*/</script>
+<script>/*PORKCHOP_JS*/</script>
+<script>/*SURFACES_JS*/</script>
+<script>/*STARS_JS*/</script>
 <script>/*TOUR_JS*/</script>

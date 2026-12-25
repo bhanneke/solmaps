@@ -43,6 +43,10 @@ async function findLocal() {
   for (const b of BODIES) { const [k, r] = KIND[b.type] || [b.type, 6];
     add(b.name, b.type === 'moon' ? `moon of ${BY[b.parent].name}` : b.iau === false ? 'dwarf planet candidate' : k, r, () => select(b.id), [b.id]); }
   for (const m of LIVE_REG.missions) add(m.name, 'spacecraft', 2, () => liveSelect(m.id), [m.short || '']);
+  try {                                              // constellations and named stars open in the Stars view
+    const D = await stLoad(), home = {}; for (const c of Object.values(D.con)) { add(c.name, c.id === 'dipper' || c.id === 'zodiac' ? 'stars' : 'constellation', 3, () => stOpen(true, c.slug), [c.en.replace(/^the /, '')]); if (c.id !== 'zodiac') for (const i of c.stars) home[i] = home[i] || c; }
+    for (const i in home) if (!/\d|^(Alpha|Beta|Gamma|Delta|Epsilon|Zeta|Eta|Theta|Iota|Kappa|Lambda|Mu|Nu|Xi|Omicron|Pi|Rho|Sigma|Tau|Upsilon|Phi|Chi|Psi|Omega) /.test(D.name[i])) add(D.name[i], `star in ${home[i].name}`, 5, async () => { await stOpen(true, home[i].slug); stStar(+i, true); });
+  } catch (e) {}
   try {                                              // the small moons open in the Moons view
     const M = await findJSON('moons.json'), have = new Set(BODIES.filter(b => b.type === 'moon').map(b => b.parent + '|' + b.name));
     for (const [pid, v] of Object.entries(M.planets)) for (const m of v.moons) if (!have.has(pid + '|' + m.n))
@@ -106,7 +110,7 @@ function findSearchBox(val) {
 }
 function findPanel() {
   return `<div><h2>Find</h2>
-    <p class="caveat">Planets, moons, dwarf planets, spacecraft and ${'1,578,679'} asteroids and comets.</p>
+    <p class="caveat">Planets, moons, dwarf planets, constellations, spacecraft and ${'1,578,679'} asteroids and comets.</p>
     ${findSearchBox('')}
     <h3>Planets and Pluto</h3><div class="list">${BODIES.filter(b => b.type === 'planet' || b.id === 'pluto').map(b => `<button type="button" data-findbody="${esc(b.id)}">${esc(b.name)}</button>`).join('')}</div>
     <h3>Asteroids and comets to try</h3><div class="list findex">${FIND_EXAMPLES.map(([t, q, why]) => `<button type="button" data-findq="${q}">${esc(t)}<small>${esc(why)}</small></button>`).join('')}</div>
@@ -174,7 +178,7 @@ function bindFind() {
   P.querySelectorAll('[data-findfly]').forEach(b => b.addEventListener('click', () => { const [h, d] = b.dataset.findfly.split(':'); findFly(h, +d); }));
 }
 function findOpen() {
-  for (const [b, v] of [['btnTable', state.tableView], ['btnNet3', state.net3d], ['btnNet', state.netView], ['btnTrade', state.tradeView], ['btnMission', state.mView], ['btnClose', CA.on], ['btnMoons', MO.on]]) if (v) $(b).click();      // the map has to be visible
+  for (const [b, v] of [['btnTable', state.tableView], ['btnNet3', state.net3d], ['btnNet', state.netView], ['btnTrade', state.tradeView], ['btnMission', state.mView], ['btnClose', CA.on], ['btnMoons', MO.on], ['btnStars', ST.on]]) if (v) $(b).click();      // the map has to be visible
   findLocal();
   state.find = true; state.sel = null; state.follow = null; state.journey = false; $('btnJourney').setAttribute('aria-pressed', false);
   openPanel(true); renderPanel(); const q = $('findQ'); if (q) q.focus();
