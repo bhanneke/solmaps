@@ -10,7 +10,7 @@ stage 3 at one price, no waiting limit, cost = fuel + lambda * time. A ship stop
 
 Written files, next to this one:
   data.js                  the places and the heatmap (loaded when the page opens)
-  data/<traveller>_<j>.js  the stored best moves towards destination j (loaded when a visitor picks that destination)
+  journeys/<traveller>_<j>.js  the stored best moves towards destination j (loaded when a visitor picks that destination)
   build_report.txt         sizes and checks
 
 Checks: journeys are replayed from the stored moves; with "check" the journeys that the 14-place problem also holds
@@ -128,7 +128,7 @@ def main(root, which='40', check=False):
     rep.append(f'heatmap {heat.shape}, share of route-days with a flight {np.isfinite(dv)[off].mean():.3f}, of these above 25.4 km/s {(dv[off][np.isfinite(dv[off])] > 25.4).mean():.3f}')
 
     pack = lambda b: base64.b64encode(gzip.compress(b, 9)).decode()
-    parts = HERE / 'data'
+    parts = HERE / 'journeys'                                            # not data/: the repository ignores folders of that name
     if parts.exists():
         shutil.rmtree(parts)
     parts.mkdir()
@@ -171,7 +171,7 @@ def main(root, which='40', check=False):
     meta = {'nodes': base.NODES, 'labels': [short(p) for p in base.NODES], 'order': [ix(p) for p in order], 'ends': [ix(p) for p in base.ENDS], 'fuel': fuel,
             'major': [p in MAJOR for p in base.NODES], 'parent': [ix(helio(p)) if helio(p) != p else -1 for p in base.NODES],
             'jd0': jd0, 'step_days': base.STEP, 'days': n, 'start_days': n_start, 've': ug.VE,
-            'travellers': TRAVELLERS, 'heat_step_kms': 0.1, 'parts': 'data/',
+            'travellers': TRAVELLERS, 'heat_step_kms': 0.1, 'parts': 'journeys/',
             'layout': {'heat': ['from', 'to', 'day'], 'part': ['place', 'day'],
                        'part_arrays': ['next u8', 'departure day u16', 'arrival day u16', 'flight days u16', 'speed change in 0.01 km/s u16']}}
     js = 'window.CUBE_DATA = ' + json.dumps({'meta': meta, 'heat': pack(heat.tobytes())}, separators=(',', ':')) + ';\n'

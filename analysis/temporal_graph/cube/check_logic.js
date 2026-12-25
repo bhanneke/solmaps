@@ -1,11 +1,11 @@
 // Check of the page's data path and journey logic without a browser:
-// runs the first part of the page script (unpacking, stored moves, journey) on data.js and the journey files in data/, and prints two journeys.
+// runs the first part of the page script (unpacking, stored moves, journey) on data.js and the journey files in journeys/, and prints two journeys.
 // Usage: node check_logic.js      Expected (build_report.txt): Earth to Ceres from day 0, cargo 4.60 years via L1 and Mars, crew 0.99 years via L1.
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
 const script = html.split('<script>\n')[1].split('</script>')[0];
 const head = script.split('/* ------------------------------------------------------------------ scene */')[0];
-const PARTS = {}; for (const f of fs.readdirSync(path.join(__dirname, 'data'))) PARTS[f.replace('.js', '')] = fs.readFileSync(path.join(__dirname, 'data', f), 'utf8');
+const PARTS = {}; for (const f of fs.readdirSync(path.join(__dirname, 'journeys'))) PARTS[f.replace('.js', '')] = fs.readFileSync(path.join(__dirname, 'journeys', f), 'utf8');
 const ctx = { window: {}, console, atob, Blob, Response, DecompressionStream, Uint8Array, Uint16Array, Math, Date, Set, Promise, PARTS };
 ctx.window = ctx; vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(__dirname, 'data.js'), 'utf8'), ctx);

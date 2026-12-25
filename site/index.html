@@ -5,14 +5,24 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400&display=swap">
 <link rel="stylesheet" href="page.css">
 <style>
+main{max-width:980px}
 .hero{display:flex;flex-direction:column;gap:14px;padding:28px 0 6px}
 .hero h1{font-size:60px}
 .hero .lede{font-size:21px;color:var(--ink);max-width:40ch;line-height:1.4}
-.area{display:grid;grid-template-columns:190px 1fr;gap:4px 18px;padding:12px 0;border-top:1px solid var(--rule)}
-.area h3{font-family:var(--f-display);font-size:21px;letter-spacing:.04em;text-transform:uppercase;color:var(--sun);margin:0}
-.area h3 a{color:inherit;text-decoration:none}
-.area p{font-size:15.5px}
-@media (max-width:560px){.area{grid-template-columns:1fr}.hero h1{font-size:44px}.hero .lede{font-size:19px}}
+.film{display:flex;flex-direction:column;gap:8px;margin:0}
+.film video{width:100%;aspect-ratio:16/9;background:#000;border:1px solid var(--rule);border-radius:8px}
+.film figcaption{color:var(--dim);font-size:14.5px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px}
+.card{display:flex;flex-direction:column;border:1px solid var(--rule);border-radius:8px;background:var(--deck);color:var(--ink);text-decoration:none;overflow:hidden}
+.card:hover,.card:focus-visible{border-color:var(--sun)}
+.card img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;background:#000;border-bottom:1px solid var(--rule)}
+.card div{display:flex;flex-direction:column;gap:6px;padding:14px 16px 16px}
+.card strong{font-family:var(--f-display);font-size:23px;letter-spacing:.04em;text-transform:uppercase;color:var(--sun);line-height:1.1}
+.card span{color:var(--ink);font-size:15.5px;line-height:1.5}
+.card.lead img{aspect-ratio:2/1}
+.card.lead strong{font-size:32px}
+.card.lead span{font-size:17px}
+@media (max-width:560px){.hero h1{font-size:44px}.hero .lede{font-size:19px}.cards{grid-template-columns:1fr}}
 </style>
 <main>
   <p><a href="https://deepspacestrategy.org/">Deep Space Strategy</a> · maps and route engine</p>
@@ -20,17 +30,25 @@
     <h1>solmaps</h1>
     <p class="lede">solmaps computes what it costs to travel between places in the solar system on any day until 2100, and draws the maps that follow from it.</p>
     <p>It is the open engine of <a href="https://deepspacestrategy.org/">Deep Space Strategy</a>.</p>
-    <p><a href="status.html"><strong>Computation status</strong></a>: what solmaps has computed so far and what runs now.</p>
   </div>
 
+  <a class="card lead" href="solar-system-3d.html"><img src="previews/solar-system-3d-wide.jpg" width="1400" height="700" alt="The solar system in 3D with the transfer network between the planets"><div><strong>solmaps</strong><span>How ships travel between the planets and where they refuel, with the whole transfer network in 3D.</span></div></a>
+
+  <figure class="film">
+    <video controls playsinline preload="none" poster="previews/film.jpg" src="cubing-the-circles/film.mp4"></video>
+    <figcaption>Cubing the circles: how the orbits of 40 places become one cube of launch windows. Two minutes, with sound.</figcaption>
+  </figure>
+
   <h2>Maps</h2>
-  <div class="area"><h3><a href="atlas.html">Resource atlas</a></h3><div><p>Where water and metals are, with the evidence for each entry.</p></div></div>
-  <div class="area"><h3><a href="solar-system-3d.html">solmaps</a></h3><div><p>How ships travel between the planets and where they refuel, with the whole transfer network in 3D.</p></div></div>
-  <div class="area"><h3><a href="growth-map.html">Growth map</a></h3><div><p>Transfer costs over time, and which propellant hubs save the most.</p></div></div>
-  <div class="area"><h3><a href="station-siting.html">Station siting</a></h3><div><p>Where the first stations should go, ranked by the objective you choose.</p></div></div>
+  <div class="cards">
+    <a class="card" href="cubing-the-circles/"><img src="previews/cube.jpg" width="800" height="500" loading="lazy" alt="A cube of stacked launch-window layers with the names of 40 places beside it"><div><strong>Cubing the circles</strong><span>Every launch window until 2100 stacked into one cube, and the best journeys that climb through it.</span></div></a>
+    <a class="card" href="growth-map.html"><img src="previews/growth-map.jpg" width="800" height="500" loading="lazy" alt="The growth map: transfer costs between places over time"><div><strong>Growth map</strong><span>Transfer costs over time, and which propellant hubs save the most.</span></div></a>
+    <a class="card" href="station-siting.html"><img src="previews/station-siting.jpg" width="800" height="500" loading="lazy" alt="Station siting: a ranking of places for the first stations"><div><strong>Station siting</strong><span>Where the first stations should go, ranked by the objective you choose.</span></div></a>
+    <a class="card" href="atlas.html"><img src="previews/atlas.jpg" width="800" height="500" loading="lazy" alt="The resource atlas: bodies with their water and metal evidence"><div><strong>Resource atlas</strong><span>Where water and metals are, with the evidence for each entry.</span></div></a>
+  </div>
 
   <h2>Documentation</h2>
-  <p><a href="data.html">Data</a> lists every dataset with its address and a tested example. <a href="how-it-works.html">How solmaps works</a> gives an overview. The <a href="technical.html">technical documentation</a> gives the formulas and references, and the <a href="https://github.com/bhanneke/solmaps/blob/main/docs/ENGINE.md">engine documentation</a> the routing engine's models, checks and limits. The <a href="status.html">computation status</a> page lists what solmaps has computed so far.</p>
+  <p><a href="data.html">Data</a> lists every dataset with its address and a tested example. <a href="how-it-works.html">How solmaps works</a> gives an overview. The <a href="technical.html">technical documentation</a> gives the formulas and references, and the <a href="https://github.com/bhanneke/solmaps/blob/main/docs/ENGINE.md">engine documentation</a> the routing engine's models, checks and limits. The <a href="status.html">computation status</a> page lists what solmaps has computed so far and what runs now.</p>
 
   <h2>Code and data</h2>
   <p>The code is on <a href="https://github.com/bhanneke/solmaps">GitHub</a> under MIT; the data and texts are under CC BY 4.0. Zenodo archives each release with a DOI. Questions and corrections go to the <a href="https://github.com/bhanneke/solmaps/issues">issue tracker</a>.</p>

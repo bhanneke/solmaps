@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cubing the circles</title>
+<meta name="claude:search" content="A 3D view of launch windows between 40 places in the solar system from 2026 to 2100. Each stacked layer is one starting place, each row a destination, each cell a departure date coloured from gold (cheap) to red (costly). Pick a start, a destination and a date, and the best journeys for cargo and for a crew climb through the layers as a staircase. A guided tour builds the cube step by step. Also called a launch window heatmap stack or route cube.">
+<meta name="description" content="Every launch window between 40 places in the solar system from 2026 to 2100 as one cube, with the best journeys for cargo and for a crew.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a sidebar on the left with the journey, its table and the view settings; the rest of the screen is the 3D stage, never covered.
+   One visual world (space, as on solmaps), so the page keeps a single dark theme. */
+:root{
+  --void:#04060b;            /* stage background */
+  --deck:#0a0e17;            /* sidebar */
+  --rule:#243049;            /* hairlines, layer frames */
+  --ink:#e2e7f0;             /* text */
+  --dim:#8d99b0;             /* secondary text */
+  --sun:#f2b84b;             /* cheap window, accent */
+  --cargo:#3987e5;           /* journey of the cargo ship */
+  --crew:#19b3a6;            /* journey of the crew ship */
+  --f-display:"Saira Condensed","Arial Narrow",sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--void);color:var(--ink);font:14px/1.45 var(--f-body);display:grid;grid-template-columns:340px minmax(0,1fr);overflow:hidden}
+#side{background:var(--deck);border-right:1px solid var(--rule);overflow:auto;padding:18px 18px 24px;display:flex;flex-direction:column;gap:18px}
+#stage{position:relative;min-width:0;min-height:0;overflow:hidden}
+#c{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#c.cell{cursor:pointer}
+h1{font:700 27px/1 var(--f-display);letter-spacing:.03em;text-transform:uppercase;margin:0 0 8px}
+h2{font:600 12px/1.2 var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:0}
+p{margin:0}
+.crumb{font:600 11px/1.2 var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin:0 0 10px}
+.crumb a{color:var(--sun);text-decoration:none}
+.crumb a:hover{text-decoration:underline}
+.lead{color:var(--dim)}
+.axes{display:grid;grid-template-columns:auto 1fr;gap:1px 10px;margin:10px 0 12px;font-size:13px}
+.axes dt{font:600 12px/1.6 var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--sun)}
+.axes dd{margin:0}
+.f{display:grid;gap:4px;font:600 11px/1.2 var(--f-display);letter-spacing:.09em;text-transform:uppercase;color:var(--dim)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:end}
+.grid{display:grid;gap:11px;grid-template-columns:minmax(0,1fr)}
+select,button{font:14px var(--f-body);color:var(--ink);background:#0d1422;border:1px solid var(--rule);padding:6px 9px;border-radius:2px}
+select{width:100%;min-width:0;text-overflow:ellipsis}
+button{cursor:pointer}
+button:hover,select:hover{border-color:var(--dim)}
+button:disabled{opacity:.4;cursor:default}
+button.main{border-color:var(--sun);color:var(--sun)}
+:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--sun);margin:0}
+.val{font:13px var(--f-mono);color:var(--ink);text-transform:none;letter-spacing:0}
+.daterow{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:6px;align-items:center}
+.daterow button{padding:4px 9px}
+.checks{display:flex;gap:18px;align-items:center}
+.checks label{display:inline-flex;gap:7px;align-items:center}
+.mark{display:inline-block;width:10px;height:10px;background:var(--cargo);border-radius:50%}
+.mark.crew{background:var(--crew);border-radius:0;transform:rotate(45deg) scale(.86)}
+#routes h3{font:600 15px/1.2 var(--f-display);letter-spacing:.06em;text-transform:uppercase;margin:0 0 2px;display:flex;align-items:center;gap:8px}
+#routes .sum{font:13px var(--f-mono);margin:0 0 6px}
+#routes table{width:100%;border-collapse:collapse;font:12px/1.35 var(--f-mono);font-variant-numeric:tabular-nums;margin:0 0 14px}
+#routes th{font:600 10.5px/1.4 var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);text-align:left;border-bottom:1px solid var(--rule);padding:2px 6px 2px 0}
+#routes td{padding:3px 6px 3px 0;border-bottom:1px solid rgba(36,48,73,.55);vertical-align:top}
+#routes td.n,#routes th.n{text-align:right;padding-right:0;padding-left:10px}
+#routes td:nth-child(n+2),#routes th:nth-child(n+2){white-space:nowrap}
+details{border-top:1px solid var(--rule);padding-top:12px}
+summary{font:600 12px/1.2 var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);cursor:pointer;margin-bottom:10px}
+.legend{display:grid;gap:6px;font-size:12.5px;color:var(--dim)}
+.key{display:flex;align-items:center;gap:8px}
+.ramp{width:92px;height:9px;background:linear-gradient(90deg,#f5c04a,#ee7a22,#c9301c);border-radius:1px;flex:none}
+.note{color:var(--dim);font-size:12px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+#film{position:fixed;inset:0;background:rgba(2,3,6,.92);display:none;place-items:center;z-index:20;padding:24px}
+#film.open{display:grid}
+#film div{display:grid;gap:10px;width:min(1280px,100%)}
+.filmrow{display:flex;gap:8px;align-items:center;margin:0}
+.filmrow span{font:600 12px/1 var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+#filmClose{margin-left:auto}
+#film video{width:100%;height:auto;max-height:calc(100vh - 110px);background:#000;border:1px solid var(--rule)}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lab{position:absolute;left:0;top:0;white-space:nowrap;font:500 12px/1 var(--f-mono);color:var(--dim);transform:translate(-9999px,-9999px);will-change:transform,opacity}
+.lab.layer{color:var(--ink);font:600 15px/1 var(--f-display);letter-spacing:.04em;text-transform:uppercase;pointer-events:auto;cursor:pointer;padding:4px 2px}
+.lab.layer:hover{text-decoration:underline}
+#labels.many .lab.layer{font-size:13px;padding:2px}
+#labels.many .lab.layer.far{padding-right:104px}
+#labels.many .lab.layer.far::after{content:"";position:absolute;right:6px;top:50%;width:92px;height:1px;background:rgba(141,153,176,.3)}
+.lab.layer.on{color:var(--sun)}
+.lab.layer i{font-style:normal;color:var(--sun);margin-left:5px;font-size:9px;vertical-align:2px}
+.lab.row{font-size:11px}
+.lab.row.hit{color:var(--ink)}
+.lab.year{font-size:11px}
+.lab.stop{color:var(--ink);background:rgba(4,6,11,.8);padding:3px 6px;border-left:2px solid var(--dim);font-size:11px}
+.lab.stop.cargo{border-left-color:var(--cargo)}
+.lab.stop.crew{border-left-color:var(--crew)}
+#tip{position:absolute;left:0;top:0;pointer-events:none;background:rgba(10,14,23,.94);border:1px solid var(--rule);padding:7px 9px;font:12px/1.4 var(--f-mono);max-width:280px;display:none;z-index:5}
+#tip b{font-weight:500;color:var(--sun)}
+#tour{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:min(560px,calc(100% - 32px));background:rgba(10,14,23,.95);border:1px solid var(--sun);padding:14px 16px;display:none;gap:10px;z-index:6}
+#tour.open{display:grid}
+#tourText{font:600 21px/1.25 var(--f-display);letter-spacing:.01em;text-wrap:balance;min-height:2.5em}
+#tour .row{display:flex;gap:8px;align-items:center}
+#tour .row span{margin-right:auto;font:12px var(--f-mono);color:var(--dim)}
+#err{position:absolute;inset:0;display:none;place-items:center;padding:24px;text-align:center;font-size:16px;background:var(--void);z-index:9}
+@media (max-width:820px){
+  body{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,46%)}
+  #side{order:2;border-right:0;border-top:1px solid var(--rule)}
+  #stage{order:1}
+}
+</style>
+</head>
+<body>
+<aside id="side" aria-label="Journey, table and view settings">
+  <header>
+    <p class="crumb"><a href="../">solmaps</a> &middot; <a href="https://deepspacestrategy.org/">Deep Space Strategy</a></p>
+    <h1>Cubing the circles</h1>
+    <p class="lead">Every layer is one place a ship can start from. A bright mark is a good day to leave for the place in that row.</p>
+    <dl class="axes">
+      <dt>Up</dt><dd>where the ship starts</dd>
+      <dt>Across</dt><dd>where it flies to</dd>
+      <dt>Along</dt><dd>the day it leaves, 2026 to 2100</dd>
+    </dl>
+    <div class="btns"><button class="main" id="tourBtn" type="button">Build the cube step by step</button><button id="filmBtn" type="button">Watch the film</button></div>
+  </header>
+
+  <section class="grid" aria-label="Journey">
+    <h2>Journey</h2>
+    <div class="pair">
+      <label class="f">From <select id="from"></select></label>
+      <button id="swap" type="button" aria-label="Swap start and destination">Swap</button>
+      <label class="f">To <select id="to"></select></label>
+    </div>
+    <div class="f">
+      <span>Ready to leave on <span class="val" id="dateVal"></span></span>
+      <div class="daterow">
+        <button id="prev" type="button" aria-label="Ten days earlier">&lsaquo;</button>
+        <input type="range" id="date" min="0" max="1" step="1" value="0" aria-label="Day the ship is ready to leave">
+        <button id="next" type="button" aria-label="Ten days later">&rsaquo;</button>
+        <button id="play" type="button">Play</button>
+      </div>
+    </div>
+    <div class="checks">
+      <label><input type="checkbox" id="showCargo" checked><span class="mark"></span> Cargo</label>
+      <label><input type="checkbox" id="showCrew" checked><span class="mark crew"></span> Crew</label>
+    </div>
+  </section>
+
+  <section id="routes" aria-label="The journeys as a table"></section>
+
+  <details id="view">
+    <summary>View</summary>
+    <div class="grid">
+      <label class="f">Windows shown: up to <span class="val" id="spanVal"></span> above the best
+        <input type="range" id="span" min="0.5" max="8" step="0.5" value="3"></label>
+      <label class="f">Widen the rows <input type="range" id="rows" min="3" max="14" step="0.5" value="9"></label>
+      <label class="f">Spread the layers <input type="range" id="gap" min="3" max="20" step="0.5" value="9.5"></label>
+      <label class="f">Stretch the calendar <input type="range" id="stretch" min="1" max="12" step="0.5" value="1"></label>
+      <div class="checks"><label><input type="checkbox" id="all"> Light all layers</label></div>
+      <button id="frame" type="button">Centre on the journey</button>
+    </div>
+  </details>
+
+  <footer class="legend">
+    <span class="key"><span class="ramp"></span> cheap to costly launch window</span>
+    <span class="key"><span style="color:var(--sun);font-size:9px">&#9679;</span> place that sells fuel</span>
+    <span class="key">Drag to turn, scroll to zoom, click a mark to plan from there, click a place name to see its layer alone.</span>
+    <p class="note">40 places (30 bodies, nine moons and Earth&ndash;Moon L1), flights without slingshots, hydrogen engine, fuel sold at seven places at one price, ships stop only where they can refuel. Cargo values a year at 0.5 kg of fuel per kg of ship, a crew at 10 kg. Work in progress.</p>
+  </footer>
+</aside>
+
+<main id="stage">
+  <canvas id="c" aria-label="Three-dimensional stack of launch window heatmaps with the best journeys drawn through it"></canvas>
+  <div id="labels"></div>
+  <div id="tip"></div>
+  <div id="tour" role="dialog" aria-label="How the cube is built">
+    <div id="tourText" aria-live="polite"></div>
+    <div class="row"><span id="tourCount"></span><button id="tourBack" type="button">Back</button><button id="tourNext" class="main" type="button">Next</button><button id="tourClose" type="button">Close</button></div>
+  </div>
+  <div id="err"></div>
+</main>
+
+<div id="film" role="dialog" aria-label="Film: Cubing the circles"><div><video id="filmVideo" src="film.mp4" controls playsinline preload="none"></video><p class="filmrow"><button id="filmClose" type="button">Close</button></p></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="data.js"></script>
+<script>
+'use strict';
+/* ------------------------------------------------------------------ data */
+const DATA = window.CUBE_DATA, META = DATA.meta;
+const N = META.nodes.length, DAYS = META.days, STARTS = META.start_days, STEP = META.step_days, VE = META.ve;
+const ORDER = META.order;                                   // layer index -> place
+const LAYER = []; ORDER.forEach((p, i) => LAYER[p] = i);    // place -> layer index (and row index)
+const ENDS = META.ends, J = ENDS.length;                    // places a journey can start or end at
+const DEST = []; ENDS.forEach((p, j) => DEST[p] = j);       // place -> index in the stored moves
+const FUEL = new Set(META.fuel);
+const TRAVELLERS = [{ id: 'cargo', name: 'Cargo', css: '--cargo' }, { id: 'crew', name: 'Crew', css: '--crew' }];
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const $ = id => document.getElementById(id);
+
+async function unpack(b64) {
+  const bin = atob(b64), bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+function moves(u8) {                                        // stored best move towards one destination, for every (place, day)
+  const S = N * DAYS, u16 = k => new Uint16Array(u8.slice(S + 2 * S * k, S + 2 * S * (k + 1)).buffer);
+  return { next: u8.subarray(0, S), dep: u16(0), arr: u16(1), tof: u16(2), dv: u16(3) };
+}
+const dateOf = day => new Date((META.jd0 + day * STEP - 2440587.5) * 864e5);
+const fmtDate = day => dateOf(day).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const fmtDays = d => d < 60 ? `${Math.round(d)} days` : d < 730 ? `${Math.round(d / 30.44)} months` : `${(d / 365.25).toFixed(1)} years`;
+
+/* follow the stored moves from a place and a day to the destination */
+function journey(mv, from, to, day) {
+  const legs = []; let k = from, a = day, fuel = 0;
+  for (let guard = 0; guard < 30; guard++) {
+    const s = k * DAYS + a, m = mv.next[s];
+    if (m === 255) return null;
+    const leg = { from: k, to: m, ready: a, dep: mv.dep[s], arr: mv.arr[s], tof: mv.tof[s], dv: mv.dv[s] / 100 };
+    legs.push(leg); fuel += Math.exp(leg.dv / VE) - 1;
+    if (m === to) return { legs, fuel, days: (leg.dep - day) * STEP + leg.tof };
+    k = m; a = leg.arr;
+    if (a >= DAYS) return null;
+  }
+  return null;
+}
+
+/* the stored moves towards one destination are a file of their own; it is fetched when that destination is first asked for */
+const waitingParts = {}, pendingParts = {};
+window.CUBE_PART = (id, j, b64) => { const got = waitingParts[id + '_' + j]; if (got) got(b64); };
+function loadPart(id, j) {
+  return new Promise((resolve, reject) => {
+    waitingParts[id + '_' + j] = b64 => { delete waitingParts[id + '_' + j]; unpack(b64).then(u8 => { policy[id][j] = moves(u8); resolve(); }, reject); };
+    const tag = document.createElement('script'); tag.src = `${META.parts}${id}_${j}.js`;
+    tag.onerror = () => reject(new Error('the journeys to this place did not load')); document.head.append(tag);
+  });
+}
+function haveParts(to) {                                    // true once the moves towards this destination are in memory; otherwise fetch them, then draw again
+  const j = DEST[to];
+  if (TRAVELLERS.every(tr => policy[tr.id][j])) return true;
+  if (!pendingParts[j]) pendingParts[j] = Promise.all(TRAVELLERS.map(tr => policy[tr.id][j] ? null : loadPart(tr.id, j)))
+    .then(() => { delete pendingParts[j]; if (state.to === to) drawJourneys(true); }, e => { delete pendingParts[j]; fail('The page could not load a journey file: ' + e.message); });
+  return false;
+}
+const ROWSHOWN = new Set();                                 // with many rows only the best-known destinations carry their name all the time
+if (N > 16) { let last = -9; ORDER.forEach((q, i) => { if (META.major[q] && i - last >= 2) { ROWSHOWN.add(i); last = i; } }); }
+let hitRow = -1, loadingTo = null;
+const rowOn = i => N <= 16 || ROWSHOWN.has(i) || i === LAYER[state.to] || i === hitRow;
+const smallStage = () => { const c = document.getElementById('c'); return c.clientHeight < 520 || c.clientWidth < 640; };
+const layerOn = i => N <= 16 || !smallStage() || META.major[ORDER[i]] || i === LAYER[state.from] || i === LAYER[state.to];   // a phone has no room for 40 names
+
+/* ------------------------------------------------------------------ scene */
+const UNIT = Math.round(126 / N * 4) / 4;                   // depth of a row: the cube keeps its size for any number of places
+const state = { from: META.nodes.indexOf('earth'), to: META.nodes.indexOf('ceres'), day: 0, span: 3, rows: UNIT, gap: N > 16 ? UNIT : 9.5, stretch: 1,
+  show: { cargo: true, crew: true }, solo: null, all: false };
+const depth = () => N * state.rows, cw = () => depth() / DAYS * state.stretch;   // square layers: the calendar to 2100 is as long as the rows are deep
+const X = day => day * cw(), Y = layer => layer * state.gap, Z = row => (row + 0.5) * state.rows;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.webdriver === true;   // also when a test browser takes a picture: draw the finished state at once
+const ease = t => t * t * (3 - 2 * t), clamp01 = t => Math.min(1, Math.max(0, t)), mix = (a, b, t) => a + (b - a) * t;
+
+let renderer, scene, camera, controls, heat, lo, flat, policy = { cargo: [], crew: [] }, layers = [], routeGroup, propGroup, hoverBox, labels = [], VIEW;
+let layerLabels = [], rowLabels = [], current = {}, parts = [], routeClock = null, flight = null, tour = null, playing = false, playClock = 0, savedPose = null;
+let ray, mouse;
+
+/* one layer = one starting place. The picture is computed per pixel from the data: smooth along the calendar, one clear band per row. */
+const VERT = `
+varying vec2 vUv; varying float vDepth;
+void main() { vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0); vDepth = -mv.z; gl_Position = projectionMatrix * mv; }`;
+const FRAG = `
+precision highp float;
+uniform sampler2D t0; uniform sampler2D t1; uniform sampler2D t2;
+uniform float uDays; uniform float uW1; uniform float uW2; uniform float uRows; uniform float uSpan; uniform float uAlpha; uniform float uReveal; uniform float uFogNear; uniform float uFogFar;
+varying vec2 vUv; varying float vDepth;
+vec3 cell(sampler2D t, float w, float x, float row) {       // excess over the best window, presence, open-every-day flag
+  float xi = x - 0.5; float i0 = floor(xi); float f = xi - i0; float v = (row + 0.5) / uRows;
+  vec4 a = texture2D(t, vec2((i0 + 0.5) / w, v)); vec4 b = texture2D(t, vec2((i0 + 1.5) / w, v));
+  float ea = a.r * 255.0; float eb = b.r * 255.0; float va = step(ea, 254.5); float vb = step(eb, 254.5);
+  float e = va * vb > 0.5 ? mix(ea, eb, f) : (va > 0.5 ? ea : eb);
+  float present = va * vb > 0.5 ? 1.0 : (va > 0.5 ? 1.0 - f : (vb > 0.5 ? f : 0.0));
+  return vec3(e, present, a.g);
+}
+void main() {
+  float rowf = vUv.y * uRows; float row = floor(rowf); float fr = fract(rowf); float x = vUv.x * uDays;
+  float px = fwidth(x);                                      // calendar steps per screen pixel
+  vec3 c = cell(t0, uDays, x, row);
+  if (px > 1.2) c = mix(c, cell(t1, uW1, x / 4.0, row), clamp((px - 1.2) / 2.0, 0.0, 1.0));     // seen from afar: the best window of each block
+  if (px > 5.0) c = mix(c, cell(t2, uW2, x / 16.0, row), clamp((px - 5.0) / 8.0, 0.0, 1.0));
+  float t = c.x * 0.1 / uSpan;
+  float glow = c.y * (t < 1.0 ? pow(1.0 - t, 1.35) : 0.0);
+  float band = smoothstep(0.10, 0.16, fr) * (1.0 - smoothstep(0.84, 0.90, fr));
+  band = mix(band, 0.74, clamp((fwidth(rowf) - 0.3) / 0.5, 0.0, 1.0));       // rows thinner than about three pixels: their mean light, so nothing flickers
+  vec3 col = t < 0.5 ? mix(vec3(0.96, 0.75, 0.29), vec3(0.93, 0.48, 0.13), t * 2.0) : mix(vec3(0.93, 0.48, 0.13), vec3(0.79, 0.19, 0.11), clamp(t * 2.0 - 1.0, 0.0, 1.0));
+  float a = glow * (band + 0.16 * (1.0 - band));
+  if (c.z > 0.5) a = 0.5 * c.y * (1.0 - smoothstep(0.04, 0.09, abs(fr - 0.5)));   // a route that is open every day: a thin line
+  float fog = 1.0 - smoothstep(uFogNear, uFogFar, vDepth);
+  gl_FragColor = vec4(col, a * uAlpha * fog * step(x, uReveal));
+}`;
+
+function textures(k) {                                      // per pixel: how far above the route's best window (in 0.1 km/s), 255 = no flight
+  const base = new Uint8Array(DAYS * N * 4);
+  for (let r = 0; r < N; r++) {
+    const m = ORDER[r], off = (k * N + m) * DAYS, best = Math.round(lo[k * N + m] * 10), always = flat[k * N + m] ? 255 : 0;
+    for (let u = 0; u < DAYS; u++) {
+      const q = heat[off + u], o = (r * DAYS + u) * 4;
+      base[o] = q === 255 || m === k ? 255 : Math.min(254, q - best); base[o + 1] = always; base[o + 3] = 255;
+    }
+  }
+  const pool = (src, w) => {                                 // four steps become one: keep the best
+    const w2 = Math.ceil(w / 4), out = new Uint8Array(w2 * N * 4);
+    for (let r = 0; r < N; r++) for (let u = 0; u < w2; u++) {
+      let best = 255;
+      for (let d = 0; d < 4 && u * 4 + d < w; d++) best = Math.min(best, src[(r * w + u * 4 + d) * 4]);
+      const o = (r * w2 + u) * 4; out[o] = best; out[o + 1] = src[(r * w) * 4 + 1]; out[o + 3] = 255;
+    }
+    return [out, w2];
+  };
+  const [p1, w1] = pool(base, DAYS), [p2, w2] = pool(p1, w1);
+  const tex = (data, w) => { const t = new THREE.DataTexture(data, w, N, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.NearestFilter; t.needsUpdate = true; return t; };
+  return { t0: tex(base, DAYS), t1: tex(p1, w1), t2: tex(p2, w2), w1, w2 };
+}
+const yearDay = y => (Date.UTC(y, 0, 1) / 864e5 + 2440587.5 - META.jd0) / STEP;
+
+function buildLayers() {
+  const quad = () => {                                       // in steps along the calendar and rows across; the group scales it
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, DAYS, 0, 0, DAYS, 0, N, 0, 0, N], 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2));
+    g.setIndex([0, 2, 1, 0, 3, 2]); return g;
+  };
+  const ticks = decade => {
+    const pts = [];
+    for (let y = 2027; y <= 2100; y++) if ((y % 10 === 0) === decade) { const d = yearDay(y); pts.push(new THREE.Vector3(d, 0.02, 0), new THREE.Vector3(d, 0.02, N)); }
+    return new THREE.BufferGeometry().setFromPoints(pts);
+  };
+  for (let i = 0; i < N; i++) {
+    const tx = textures(ORDER[i]), group = new THREE.Group();
+    const cells = new THREE.Mesh(quad(), new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending, extensions: { derivatives: true },
+      uniforms: { t0: { value: tx.t0 }, t1: { value: tx.t1 }, t2: { value: tx.t2 }, uDays: { value: DAYS }, uW1: { value: tx.w1 }, uW2: { value: tx.w2 }, uRows: { value: N },
+        uSpan: { value: state.span }, uAlpha: { value: 1 }, uReveal: { value: DAYS + 1 }, uFogNear: { value: 300 }, uFogFar: { value: 900 } } }));
+    const floor = new THREE.Mesh(quad(), new THREE.MeshBasicMaterial({ color: 0x0a101c, transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide }));
+    const line = (color, opacity) => new THREE.LineBasicMaterial({ color, transparent: true, opacity });
+    const frame = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(DAYS, 0, 0), new THREE.Vector3(DAYS, 0, N), new THREE.Vector3(0, 0, N)]), line(0x3a4a6b, 0.9));
+    const rail = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0.03, i + 0.5), new THREE.Vector3(DAYS, 0.03, i + 0.5)]), line(0x8d99b0, 0.5));   // the row of the place itself: a ship sits here while it waits
+    const years = new THREE.LineSegments(ticks(false), line(0x8d99b0, 0.1)), decades = new THREE.LineSegments(ticks(true), line(0x8d99b0, 0.3));
+    cells.userData.layer = i; floor.renderOrder = 1; cells.renderOrder = 2;
+    group.add(floor, cells, frame, rail, years, decades); scene.add(group);
+    layers.push({ index: i, group, cells, floor, frame, rail, years, decades, alpha: 1, target: 1 });
+  }
+  placeLayers();
+}
+function placeLayers() { for (const L of layers) { L.group.position.y = Y(L.index); L.group.scale.set(cw(), 1, state.rows); } }
+function showAlpha(L, a) {
+  L.group.visible = a > 0.004;
+  L.cells.material.uniforms.uAlpha.value = a; L.floor.material.opacity = 0.3 * Math.min(1, a * 1.8);
+  L.frame.material.opacity = 0.9 * Math.min(1, a * 1.5); L.rail.material.opacity = 0.5 * a; L.years.material.opacity = 0.1 * a; L.decades.material.opacity = 0.3 * a;
+}
+function aim() {                                             // which layers are lit: those the journeys touch; the rest stays as a faint frame of reference
+  const touched = new Set([LAYER[state.from]]);
+  for (const tr of TRAVELLERS) if (state.show[tr.id] && current[tr.id]) for (const leg of current[tr.id].legs) { touched.add(LAYER[leg.from]); touched.add(LAYER[leg.to]); }
+  for (const L of layers) L.target = state.solo !== null ? (state.solo === L.index ? 1 : 0.05) : touched.has(L.index) ? 1 : state.all ? 0.85 : 0.26;
+  layerLabels.forEach((l, i) => { l.el.classList.toggle('on', i === LAYER[state.from]); l.dim = state.solo !== null && state.solo !== i; });
+}
+
+/* ------------------------------------------------------------------ journeys */
+function tube(a, b, radius, material) {                      // grows from a to b when its scale along the axis runs from 0 to 1
+  const dir = new THREE.Vector3().subVectors(b, a), len = Math.max(dir.length(), 1e-4);
+  const g = new THREE.CylinderGeometry(radius, radius, len, 12, 1, false); g.translate(0, len / 2, 0);
+  const mesh = new THREE.Mesh(g, material); mesh.position.copy(a); mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+  mesh.userData.len = len; return mesh;
+}
+function clearGroup(g) { while (g.children.length) { const c = g.children[g.children.length - 1]; g.remove(c); if (c.geometry) c.geometry.dispose(); } }
+
+function drawJourneys(animate) {
+  clearGroup(routeGroup); current = {}; parts = [];
+  const ready = haveParts(state.to); loadingTo = ready ? null : state.to;
+  labels = labels.filter(l => { if (l.kind === 'stop') { l.el.remove(); return false; } return true; });
+  const used = new Set();
+  TRAVELLERS.forEach((tr, ti) => {
+    const jr = ready ? journey(policy[tr.id][DEST[state.to]], state.from, state.to, state.day) : null;
+    current[tr.id] = jr;
+    if (!jr || !state.show[tr.id]) return;
+    const color = new THREE.Color(css(tr.css)), lift = 0.25 + ti * 0.12, side = (ti - 0.5) * Math.min(2.0, state.rows * 0.2);   // the two journeys run side by side
+    // drawn over the layers, never behind them: with many layers the sheets in front would hide a journey inside the cube
+    const solid = new THREE.MeshBasicMaterial({ color, transparent: true, depthTest: false }), soft = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.55, depthTest: false });
+    const marker = s => { const m = new THREE.Mesh(ti === 0 ? new THREE.SphereGeometry(1.15, 18, 12) : new THREE.OctahedronGeometry(1.4), solid); m.userData.size = s; return m; };
+    const P = (day, layer, row) => new THREE.Vector3(X(day), Y(layer) + lift, Z(row) + side);
+    const mine = []; let landed = null, total = 0;
+    const add = (mesh, length, kind) => { mesh.renderOrder = kind === 'dot' ? 11 : 10; routeGroup.add(mesh); mine.push({ mesh, kind, a: total, b: total + length }); total += length; };
+    jr.legs.forEach((leg, n) => {
+      const lk = LAYER[leg.from], lm = LAYER[leg.to];
+      const wait0 = landed || P(leg.ready, lk, lk), wait1 = P(leg.dep, lk, lk), cell = P(leg.dep, lk, lm), land = P(leg.dep + leg.tof / STEP, lm, lm);
+      if (n === 0) { const s = marker(0.7); s.position.copy(wait0); add(s, 0, 'dot'); }
+      if (wait1.x - wait0.x > 1e-6) { const w = tube(wait0, wait1, 0.22, soft); add(w, w.userData.len, 'tube'); }      // waiting: along the calendar, in the row of the place itself
+      const across = tube(wait1, cell, 0.22, solid); add(across, across.userData.len, 'tube');                           // across to the window it takes
+      const m0 = marker(1); m0.position.copy(cell); add(m0, 0, 'dot');
+      const fly = tube(cell, land, 0.7, solid); add(fly, fly.userData.len, 'tube');                                      // the flight: to the layer of the place it reaches, later on the calendar
+      const m1 = marker(0.8); m1.position.copy(land); add(m1, 0, 'dot');
+      const key = `${leg.to}:${leg.dep}`;
+      if (!used.has(key)) {                                  // one label per landing, shared if both ships land together
+        used.add(key);
+        const l = addLabel('stop ' + tr.id, `${META.labels[leg.to]} \u00b7 ${fmtDate(leg.dep + leg.tof / STEP)}`, land.clone().add(new THREE.Vector3(0, 2.6, 0)));
+        mine.push({ label: l, kind: 'label', a: total, b: total });
+      }
+      landed = land;
+    });
+    for (const p of mine) { p.a /= total || 1; p.b /= total || 1; parts.push(p); }
+  });
+  const x = X(state.day), top = Y(N - 1), far = depth();     // the day the ship is ready: a frame through all layers
+  routeGroup.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, 0, 0), new THREE.Vector3(x, top, 0), new THREE.Vector3(x, top, far), new THREE.Vector3(x, 0, far)]),
+    new THREE.LineBasicMaterial({ color: 0xe2e7f0, transparent: true, opacity: 0.32 })));
+  routeClock = animate && !calm ? performance.now() : null;
+  growJourneys(routeClock ? 0 : 1);
+  placeFixedLabels(); aim(); writeReadout();
+}
+function growJourneys(p) {                                   // p from 0 to 1: the journey draws itself from start to arrival
+  for (const part of parts) {
+    if (part.kind === 'tube') { const t = clamp01((p - part.a) / Math.max(part.b - part.a, 1e-6)); part.mesh.visible = t > 0; part.mesh.scale.y = Math.max(t, 1e-4); }
+    else if (part.kind === 'dot') { const t = p >= 1 ? 1 : clamp01((p - part.a) * 14); part.mesh.visible = p >= part.a; part.mesh.scale.setScalar(part.mesh.userData.size * (0.4 + 0.6 * ease(t))); }
+    else part.label.alpha = p >= part.a ? 1 : 0;
+  }
+}
+
+function writeReadout() {
+  const box = $('routes'); box.textContent = '';
+  for (const tr of TRAVELLERS) {
+    const jr = current[tr.id], h = document.createElement('h3');
+    h.innerHTML = `<span class="mark ${tr.id === 'crew' ? 'crew' : ''}"></span>${tr.name}: ${META.labels[state.from]} to ${META.labels[state.to]}`;
+    box.append(h);
+    const sum = document.createElement('p'); sum.className = 'sum';
+    if (!jr) { sum.textContent = loadingTo !== null ? 'Loading the journeys to this place \u2026' : 'No journey in the data from this day.'; box.append(sum); continue; }
+    sum.textContent = `${fmtDays(jr.days)} \u00b7 ${jr.fuel.toFixed(1)} kg fuel per kg of ship \u00b7 ${jr.legs.length - 1} stop${jr.legs.length === 2 ? '' : 's'}`;
+    const t = document.createElement('table');
+    t.innerHTML = '<thead><tr><th>Flight</th><th>Leaves</th><th class="n">Takes</th><th class="n">km/s</th></tr></thead>';
+    const tb = document.createElement('tbody');
+    for (const leg of jr.legs) {
+      const row = document.createElement('tr');
+      row.innerHTML = `<td>${META.labels[leg.from]} to ${META.labels[leg.to]}</td><td>${fmtDate(leg.dep)}</td><td class="n">${fmtDays(leg.tof)}</td><td class="n">${leg.dv.toFixed(1)}</td>`;
+      tb.append(row);
+    }
+    t.append(tb); box.append(sum, t);
+  }
+}
+
+/* ------------------------------------------------------------------ labels drawn over the canvas */
+function addLabel(kind, text, pos, html) {
+  const el = document.createElement('div'); el.className = 'lab ' + kind;
+  if (html) el.innerHTML = text; else el.textContent = text;
+  $('labels').append(el);
+  const l = { kind: kind.split(' ')[0], el, pos, alpha: 1, ax: 0, ay: -0.5, dim: false }; labels.push(l); return l;
+}
+function buildFixedLabels() {
+  $('labels').classList.toggle('many', N > 16);
+  for (let i = 0; i < N; i++) {
+    const p = ORDER[i];
+    const l = addLabel('layer' + (N > 16 && i % 2 ? ' far' : ''), META.labels[p] + (FUEL.has(p) ? '<i>&#9679;</i>' : ''), new THREE.Vector3(), true); l.ax = -1; layerLabels.push(l);
+    l.el.addEventListener('click', () => { if (!tour) soloLayer(i); });
+    const r = addLabel('row', 'to ' + META.labels[p], new THREE.Vector3()); r.ax = -1; rowLabels.push(r);
+  }
+  for (let y = 2030; y <= 2100; y += 5) { const l = addLabel('year', String(y), new THREE.Vector3()); l.day = yearDay(y); l.year = y; l.ax = -0.5; l.ay = 0; }
+}
+function placeFixedLabels() {
+  const far = depth(), own = state.solo !== null ? state.solo : LAYER[state.from];
+  layerLabels.forEach((l, i) => { l.pos.set(-0.14 * far, Y(i), -0.14 * far); l.alpha = layerOn(i) ? 1 : 0; });
+  rowLabels.forEach((l, i) => { l.pos.set(-0.025 * far, Y(own) + 0.05, Z(i)); l.alpha = i === own || !rowOn(i) ? 0 : 1; });
+  for (const l of labels) if (l.kind === 'year') { l.pos.set(X(l.day), -0.5, far * 1.03); l.alpha = l.year % 10 === 0 || state.stretch >= 2.5 ? 1 : 0; }
+}
+function projectLabels() {
+  const w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight, v = new THREE.Vector3();
+  for (const l of labels) {
+    v.copy(l.pos).project(camera);
+    const a = l.alpha * (l.dim ? 0.35 : 1), hide = v.z > 1 || v.z < -1 || a <= 0.01;
+    const sx = (v.x * 0.5 + 0.5) * w, sy = (-v.y * 0.5 + 0.5) * h;
+    l.el.style.opacity = hide ? 0 : a;
+    l.el.style.transform = hide ? 'translate(-9999px,-9999px)' : `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px) translate(${l.ax * 100}%,${l.ay * 100}%) translate(${l.ax < -0.9 ? -8 : 0}px,0)`;
+  }
+}
+
+/* ------------------------------------------------------------------ camera */
+function journeyBox() {
+  let end = state.day + 36.5 * 9;                            // at least nine years of calendar
+  for (const tr of TRAVELLERS) { const jr = current[tr.id]; if (jr) { const last = jr.legs[jr.legs.length - 1]; end = Math.max(end, last.dep + last.tof / STEP + 20); } }
+  return new THREE.Box3(new THREE.Vector3(X(state.day) - 4, 0, 0), new THREE.Vector3(X(end), Y(N - 1), depth()));
+}
+function poseFor(box, dir, fill) {
+  const centre = box.getCenter(new THREE.Vector3()), radius = box.getSize(new THREE.Vector3()).length() / 2;
+  const fit = Math.min(1, camera.aspect) * Math.sin(camera.fov * Math.PI / 360);
+  return { pos: centre.clone().addScaledVector(dir, radius / fit * (fill || 0.8)), target: centre };
+}
+function fly(pose, ms) {
+  if (calm || !ms) { camera.position.copy(pose.pos); controls.target.copy(pose.target); controls.update(); flight = null; return; }
+  flight = { t0: performance.now(), ms, p0: camera.position.clone(), p1: pose.pos, c0: controls.target.clone(), c1: pose.target };
+}
+const cubeBox = () => new THREE.Box3(new THREE.Vector3(-0.2 * depth(), 0, -0.1 * depth()), new THREE.Vector3(X(DAYS), Y(N - 1), depth()));
+const whole = () => state.stretch <= 1.05;
+function framePose() {
+  const pose = poseFor(whole() ? cubeBox() : journeyBox(), VIEW, whole() ? (N > 16 ? 1.0 : 0.84) : 0.8);
+  if (N > 16 && whole()) {                                  // two columns of names stand left of the cube: move the picture to the right by their width
+    const h = renderer.domElement.clientHeight || 800, dist = pose.pos.distanceTo(pose.target);
+    const right = new THREE.Vector3().crossVectors(new THREE.Vector3().subVectors(pose.target, pose.pos).normalize(), new THREE.Vector3(0, 1, 0)).normalize();
+    const shift = -95 * 2 * Math.tan(camera.fov * Math.PI / 360) * dist / h;
+    pose.pos.addScaledVector(right, shift); pose.target.addScaledVector(right, shift);
+  }
+  return pose;
+}
+function follow() {                                          // keep the viewer's own angle and distance, move along with the journey
+  if (state.solo !== null || tour || whole()) return;
+  const centre = journeyBox().getCenter(new THREE.Vector3());
+  fly({ pos: centre.clone().add(camera.position).sub(controls.target), target: centre }, 650);
+}
+function soloLayer(i) {                                      // one layer alone: the others stay in place, the view rises above it
+  const leaving = state.solo === i;
+  if (state.solo === null) savedPose = { pos: camera.position.clone(), target: controls.target.clone() };
+  state.solo = leaving ? null : i; aim(); placeFixedLabels();
+  if (leaving) { if (savedPose) fly(savedPose, 800); return; }
+  const b = whole() ? cubeBox() : journeyBox(); b.min.y = b.max.y = Y(i);
+  fly(poseFor(b, new THREE.Vector3(-0.22, 0.84, 0.5).normalize(), 0.92), 800);
+}
+
+/* ------------------------------------------------------------------ hover and click */
+let pointer = null, down = null;
+function pick(ev) {
+  const r = renderer.domElement.getBoundingClientRect();
+  mouse.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(mouse, camera);
+  const hit = ray.intersectObjects(layers.filter(L => L.alpha > 0.15).map(L => L.cells))[0];
+  if (!hit) return null;
+  const day = Math.min(DAYS - 1, Math.floor(hit.uv.x * DAYS)), row = Math.min(N - 1, Math.floor(hit.uv.y * N)), layer = hit.object.userData.layer;
+  return { from: ORDER[layer], to: ORDER[row], day, layer, row };
+}
+const canPlan = c => c && c.from !== c.to && DEST[c.from] !== undefined && DEST[c.to] !== undefined && c.day < STARTS;   // start dates end in 2077
+function hover(ev) {
+  const tip = $('tip'), c = tour ? null : pick(ev);
+  renderer.domElement.classList.toggle('cell', !!canPlan(c));
+  const hr = c ? c.row : -1;
+  if (hr !== hitRow) { hitRow = hr; const own = state.solo !== null ? state.solo : LAYER[state.from]; rowLabels.forEach((l, i) => { l.el.classList.toggle('hit', i === hr); l.alpha = i === own || !rowOn(i) ? 0 : 1; }); }
+  if (!c) { tip.style.display = 'none'; hoverBox.visible = false; return; }
+  hoverBox.visible = c.from !== c.to;
+  hoverBox.position.set(X(c.day), Y(c.layer) + 0.06, c.row * state.rows); hoverBox.scale.set(cw(), 1, state.rows);
+  const q = heat[(c.from * N + c.to) * DAYS + c.day];
+  const head = `From <b>${META.labels[c.from]}</b> to <b>${META.labels[c.to]}</b>`;
+  tip.innerHTML = c.from === c.to ? `<b>${META.labels[c.from]}</b>: a ship waits in this row`
+    : q === 255 ? `${head}<br>leaving ${fmtDate(c.day)}: no flight in the data`
+    : `${head}<br>leaving ${fmtDate(c.day)}: ${q >= 254 ? 'over 25' : (q * 0.1).toFixed(1)} km/s<br>best window on this route: ${lo[c.from * N + c.to].toFixed(1)} km/s${canPlan(c) ? '<br>Click to plan from here.' : ''}`;
+  tip.style.display = 'block';
+  const r = $('stage').getBoundingClientRect(), x = ev.clientX - r.left + 14, y = ev.clientY - r.top + 14;
+  tip.style.transform = `translate(${Math.max(4, Math.min(x, r.width - 292))}px,${Math.max(4, Math.min(y, r.height - 104))}px)`;
+}
+function choose(c) {
+  if (!canPlan(c)) return;
+  state.from = c.from; state.to = c.to; state.day = c.day; stopPlay();
+  syncControls(); drawJourneys(true);
+}
+
+/* ------------------------------------------------------------------ controls */
+function syncControls() {
+  $('from').value = state.from; $('to').value = state.to; $('date').value = state.day;
+  $('span').value = state.span; $('rows').value = state.rows; $('gap').value = state.gap; $('stretch').value = state.stretch;
+  $('showCargo').checked = state.show.cargo; $('showCrew').checked = state.show.crew; $('all').checked = state.all;
+  $('dateVal').textContent = fmtDate(state.day); $('spanVal').textContent = `${state.span.toFixed(1)} km/s`;
+}
+function setDay(day, animate) { state.day = Math.max(0, Math.min(STARTS - 1, day)); syncControls(); drawJourneys(animate); }
+function stopPlay() { playing = false; $('play').textContent = 'Play'; }
+function reshape() { placeLayers(); drawJourneys(false); if (whole()) fly(framePose(), 500); else follow(); }
+function buildControls() {
+  for (const id of ['from', 'to']) for (const p of ORDER) if (DEST[p] !== undefined) {
+    const o = document.createElement('option'); o.value = p; o.textContent = META.labels[p]; $(id).append(o);
+  }
+  $('date').max = STARTS - 1;
+  for (const id of ['rows', 'gap']) { $(id).min = 1; $(id).step = 0.25; }
+  const replan = () => { stopPlay(); syncControls(); drawJourneys(true); follow(); };
+  $('from').addEventListener('change', e => { state.from = +e.target.value; if (state.to === state.from) state.to = ENDS.find(p => p !== state.from); replan(); });
+  $('to').addEventListener('change', e => { state.to = +e.target.value; if (state.to === state.from) state.from = ENDS.find(p => p !== state.to); replan(); });
+  $('swap').addEventListener('click', () => { [state.from, state.to] = [state.to, state.from]; replan(); });
+  $('date').addEventListener('input', e => { stopPlay(); setDay(+e.target.value, false); });
+  $('date').addEventListener('change', follow);
+  $('prev').addEventListener('click', () => { stopPlay(); setDay(state.day - 1, false); follow(); });
+  $('next').addEventListener('click', () => { stopPlay(); setDay(state.day + 1, false); follow(); });
+  $('play').addEventListener('click', () => { playing = !playing; playClock = performance.now(); flight = null; $('play').textContent = playing ? 'Pause' : 'Play'; });
+  $('span').addEventListener('input', e => { state.span = +e.target.value; syncControls(); for (const L of layers) L.cells.material.uniforms.uSpan.value = state.span; });
+  $('rows').addEventListener('input', e => { state.rows = +e.target.value; reshape(); });
+  $('gap').addEventListener('input', e => { state.gap = +e.target.value; reshape(); });
+  $('stretch').addEventListener('input', e => { state.stretch = +e.target.value; reshape(); });
+  $('all').addEventListener('change', e => { state.all = e.target.checked; aim(); });
+  $('showCargo').addEventListener('change', e => { state.show.cargo = e.target.checked; drawJourneys(true); });
+  $('showCrew').addEventListener('change', e => { state.show.crew = e.target.checked; drawJourneys(true); });
+  $('frame').addEventListener('click', () => { if (state.solo !== null) { state.solo = null; aim(); placeFixedLabels(); } fly(framePose(), 800); });
+  $('tourBtn').addEventListener('click', () => tour ? closeTour() : openTour());
+  const film = $('film'), video = $('filmVideo'), shut = () => { video.pause(); film.classList.remove('open'); };
+  $('filmBtn').addEventListener('click', () => { stopPlay(); film.classList.add('open'); const run = video.play(); if (run && run.catch) run.catch(() => {}); });
+  $('filmClose').addEventListener('click', shut); film.addEventListener('click', e => { if (e.target === film) shut(); });
+  $('tourNext').addEventListener('click', () => tourGo(1)); $('tourBack').addEventListener('click', () => tourGo(-1)); $('tourClose').addEventListener('click', closeTour);
+  addEventListener('keydown', e => { if (!tour) return; if (e.key === 'ArrowRight') tourGo(1); else if (e.key === 'ArrowLeft') tourGo(-1); else if (e.key === 'Escape') closeTour(); });
+  const cv = renderer.domElement;
+  cv.addEventListener('pointermove', e => { pointer = e; });
+  cv.addEventListener('pointerleave', () => { pointer = null; $('tip').style.display = 'none'; hoverBox.visible = false; if (hitRow !== -1 && !tour) { hitRow = -1; placeFixedLabels(); } });
+  cv.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; flight = null; });
+  cv.addEventListener('pointerup', e => { if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 5 && !tour) choose(pick(e)); down = null; });
+  cv.addEventListener('wheel', () => { flight = null; }, { passive: true });
+  new ResizeObserver(resize).observe($('stage'));
+}
+function resize() {
+  const st = $('stage'), w = Math.max(1, st.clientWidth), h = Math.max(1, st.clientHeight);
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); if (layerLabels.length && !tour) placeFixedLabels();
+}
+
+/* ------------------------------------------------------------------ the cube built step by step */
+const STEPS = [
+  { text: 'The solar system as today: every place circles the Sun.', line: 0, second: 0, own: 0, all: 0, route: 0, top: 1 },
+  { text: 'The places move into one line. Up: where a ship starts.', line: 1, second: 0, own: 0, all: 0, route: 0, top: 0 },
+  { text: 'A second line with the same places. Across: where it flies to.', line: 1, second: 1, own: 0, all: 0, route: 0, top: 0 },
+  { text: '', line: 1, second: 1, own: 1, all: 0, route: 0, top: 0 },
+  { text: 'One layer for every place a ship can start from.', line: 1, second: 1, own: 1, all: 1, route: 0, top: 0 },
+  { text: 'A journey climbs through the layers. Each flight lands in the layer of the place it reaches, later on the calendar.', line: 1, second: 1, own: 1, all: 1, route: 1, top: 0 },
+];
+let dots = [], rings = [];
+function buildTourProps() {
+  const ink = new THREE.Color(css('--ink')), sun = new THREE.Color(css('--sun'));
+  const circle = []; for (let a = 0; a < 96; a++) circle.push(new THREE.Vector3(Math.cos(a / 96 * 2 * Math.PI), 0, Math.sin(a / 96 * 2 * Math.PI)));
+  for (let i = 0; i < N; i++) {
+    const a = new THREE.Mesh(new THREE.SphereGeometry(Math.min(1.6, 0.36 * state.gap), 20, 14), new THREE.MeshBasicMaterial({ color: FUEL.has(ORDER[i]) ? sun : ink }));
+    const b = new THREE.Mesh(new THREE.SphereGeometry(Math.min(1.0, 0.3 * state.rows), 16, 12), new THREE.MeshBasicMaterial({ color: ink }));
+    const ring = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(circle), new THREE.LineBasicMaterial({ color: 0x3a4a6b, transparent: true }));
+    propGroup.add(a, b, ring); dots.push({ a, b, phase: i * 2.4, speed: 1.5 / Math.sqrt(i + 1.5) }); rings.push(ring);
+  }
+  propGroup.visible = false;
+}
+function openTour() {
+  stopPlay(); if (state.solo !== null) { state.solo = null; aim(); }
+  tour = { i: 0, was: 0, t0: performance.now(), start: performance.now(), main: framePose(), cam0: { pos: camera.position.clone(), target: controls.target.clone() } };
+  flight = null; $('tour').classList.add('open'); $('tourBtn').textContent = 'Close the tour'; $('tip').style.display = 'none'; hoverBox.visible = false; propGroup.visible = true;
+  tourText();
+}
+function tourText() {
+  const s = STEPS[tour.i];
+  $('tourText').textContent = s.text || `The layer of ${META.labels[state.from]}: every launch window from there, day by day.`;
+  $('tourCount').textContent = `${tour.i + 1} of ${STEPS.length}`; $('tourBack').disabled = tour.i === 0; $('tourNext').textContent = tour.i === STEPS.length - 1 ? 'Done' : 'Next';
+}
+function tourGo(d) {
+  if (!tour) return;
+  if (tour.i + d >= STEPS.length) return closeTour();
+  if (tour.i + d < 0) return;
+  tour.was = tour.i; tour.i += d; tour.t0 = performance.now(); tour.cam0 = { pos: camera.position.clone(), target: controls.target.clone() }; tourText();
+}
+function closeTour() {
+  const finished = tour && tour.i === STEPS.length - 1;
+  tour = null; $('tour').classList.remove('open'); $('tourBtn').textContent = 'Build the cube step by step'; propGroup.visible = false; routeGroup.visible = true;
+  for (const L of layers) L.cells.material.uniforms.uReveal.value = DAYS + 1;
+  for (const l of labels) l.alpha = 1;
+  placeFixedLabels(); aim(); drawJourneys(!finished); fly(framePose(), 800);
+}
+function runTour(now) {
+  const p = calm ? 1 : ease(clamp01((now - tour.t0) / 1500)), A = STEPS[tour.was], B = STEPS[tour.i], at = k => mix(A[k], B[k], p);
+  const line = at('line'), second = at('second'), own = at('own'), all = at('all'), route = at('route');
+  const lf = LAYER[state.from], x0 = X(state.day), far = depth(), box = whole() ? cubeBox() : journeyBox(), centre = box.getCenter(new THREE.Vector3());
+  const t = (now - tour.start) / 1000, reach = Math.min(far, box.max.x - box.min.x) * 0.46;
+  dots.forEach((d, i) => {
+    const ang = d.phase + t * d.speed, rad = reach * (0.16 + 0.84 * i / (N - 1));
+    const orbit = new THREE.Vector3(centre.x + Math.cos(ang) * rad, centre.y, centre.z + Math.sin(ang) * rad), inLine = new THREE.Vector3(-0.14 * far, Y(i), -0.14 * far);
+    d.a.position.lerpVectors(orbit, inLine, line); d.a.scale.setScalar(mix(1, 0.55, all));
+    d.b.position.lerpVectors(inLine, new THREE.Vector3(-0.025 * far, Y(lf) + 0.05, Z(i)), second); d.b.visible = second > 0.001; d.b.scale.setScalar(mix(1, 0.6, own));
+    rings[i].visible = line < 0.999; rings[i].position.copy(centre); rings[i].scale.setScalar(rad); rings[i].material.opacity = 0.9 * (1 - line);
+    layerLabels[i].pos.copy(d.a.position); layerLabels[i].alpha = layerOn(i) ? 1 : 0; layerLabels[i].dim = false;
+    rowLabels[i].pos.copy(d.b.position); rowLabels[i].alpha = i === lf || !rowOn(i) ? 0 : second;
+  });
+  for (const L of layers) {
+    const a = L.index === lf ? own : ease(clamp01(all * 1.6 - (L.index / N) * 0.6)) * (L.target || 0.26);
+    L.alpha = a; showAlpha(L, a);
+    L.cells.material.uniforms.uReveal.value = L.index === lf && own < 1 ? state.day + own * 520 : DAYS + 1;   // the layer of the starting place sweeps in along the calendar
+  }
+  for (const l of labels) if (l.kind === 'year') l.alpha = l.year % 10 === 0 ? own : 0;
+  routeGroup.visible = route > 0.001;
+  if (routeGroup.visible) growJourneys(route); else for (const part of parts) if (part.kind === 'label') part.label.alpha = 0;
+  if (p < 1) {                                              // the view moves only while a step is changing
+    const high = centre.clone().add(new THREE.Vector3(0, 1, 0.22).normalize().multiplyScalar(tour.main.pos.distanceTo(tour.main.target) * 0.9));
+    const goalPos = high.lerp(tour.main.pos, 1 - B.top), goalTarget = centre.clone().lerp(tour.main.target, 1 - B.top);
+    camera.position.lerpVectors(tour.cam0.pos, goalPos, p); controls.target.lerpVectors(tour.cam0.target, goalTarget, p);
+  }
+}
+
+/* ------------------------------------------------------------------ start */
+function fail(message) { const e = $('err'); e.style.display = 'grid'; e.textContent = message; }
+async function start(saved) {
+  if (!window.THREE) return fail('The 3D library did not load. Check the connection and open the page again.');
+  if (!('DecompressionStream' in window)) return fail('This page needs a current browser (Chrome, Edge, Firefox or Safari from 2023 on).');
+  const v = saved && saved.view;                            // what the viewer had set before the page was replaced by a new version
+  if (v) {
+    if (typeof v.span === 'number') state.span = v.span;
+    if (v.version === 4) {                                  // places are numbered differently in earlier versions
+      for (const k of ['rows', 'gap', 'stretch']) if (typeof v[k] === 'number') state[k] = v[k];
+      if (DEST[v.from] !== undefined && DEST[v.to] !== undefined && v.from !== v.to) { state.from = v.from; state.to = v.to; }
+    }
+    if (Number.isInteger(v.day) && v.day >= 0 && v.day < STARTS) state.day = v.day;
+    if (v.show) { state.show.cargo = v.show.cargo !== false; state.show.crew = v.show.crew !== false; }
+    state.all = v.all === true;
+  }
+  heat = await unpack(DATA.heat);
+  await Promise.all(TRAVELLERS.map(tr => loadPart(tr.id, DEST[state.to])));
+  lo = new Float32Array(N * N); flat = new Uint8Array(N * N);       // best window per pair; pairs that are open every day
+  for (let p = 0; p < N * N; p++) {
+    let mn = 255, mx = 0;
+    for (let u = 0; u < STARTS; u++) { const q = heat[p * DAYS + u]; if (q < mn) mn = q; if (q > mx && q !== 255) mx = q; }
+    lo[p] = mn * 0.1; flat[p] = mn !== 255 && mx === mn ? 1 : 0;
+  }
+  VIEW = new THREE.Vector3(-0.60, 0.46, 0.65).normalize();  // corner-on, a little above: up, across and along each get their own direction
+  ray = new THREE.Raycaster(); mouse = new THREE.Vector2();
+  renderer = new THREE.WebGLRenderer({ canvas: $('c'), antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2.5));
+  scene = new THREE.Scene(); scene.background = new THREE.Color(css('--void')); scene.fog = new THREE.Fog(scene.background, 300, 900);
+  camera = new THREE.PerspectiveCamera(36, 1, 1, 6000);
+  controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true; controls.dampingFactor = 0.09; controls.rotateSpeed = 0.7; controls.zoomSpeed = 0.9;
+  controls.maxPolarAngle = Math.PI * 0.6; controls.minDistance = 25; controls.maxDistance = 1600;
+  routeGroup = new THREE.Group(); propGroup = new THREE.Group(); scene.add(routeGroup, propGroup);
+  hoverBox = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(1, 0, 0), new THREE.Vector3(1, 0, 1), new THREE.Vector3(0, 0, 1)]),
+    new THREE.LineBasicMaterial({ color: 0xffffff })); hoverBox.visible = false; scene.add(hoverBox);
+  buildLayers(); buildFixedLabels(); buildTourProps(); buildControls(); resize(); syncControls(); drawJourneys(true); fly(framePose(), 0);
+  for (const L of layers) { L.alpha = L.target; showAlpha(L, L.alpha); }
+  window.claude?.hot?.snapshot?.(() => ({ view: { version: 4, from: state.from, to: state.to, day: state.day, span: state.span, rows: state.rows, gap: state.gap, stretch: state.stretch, show: state.show, all: state.all } }));
+  requestAnimationFrame(loop);
+}
+function loop(now) {
+  if (flight) {
+    const t = ease(clamp01((now - flight.t0) / flight.ms));
+    camera.position.lerpVectors(flight.p0, flight.p1, t); controls.target.lerpVectors(flight.c0, flight.c1, t);
+    if (t >= 1) flight = null;
+  }
+  if (playing && now - playClock > 45) {                    // the calendar runs: about seven months a second
+    playClock = now;
+    if (state.day >= STARTS - 1) stopPlay();
+    else { const dx = X(state.day + 1) - X(state.day); setDay(state.day + 1, false); camera.position.x += dx; controls.target.x += dx; }
+  }
+  if (tour) runTour(now);
+  else {
+    for (const L of layers) if (Math.abs(L.target - L.alpha) > 0.002) { L.alpha = calm ? L.target : mix(L.alpha, L.target, 0.14); showAlpha(L, L.alpha); }
+    if (routeClock !== null) { const p = clamp01((now - routeClock) / 1100); growJourneys(ease(p)); if (p >= 1) routeClock = null; }
+  }
+  if (pointer) { hover(pointer); pointer = null; }
+  controls.update();
+  const reach = camera.position.distanceTo(controls.target);  // what lies far along the calendar fades out
+  scene.fog.near = reach * 2.2; scene.fog.far = reach * 6;
+  for (const L of layers) { const u = L.cells.material.uniforms; u.uFogNear.value = scene.fog.near; u.uFogFar.value = scene.fog.far; }
+  renderer.render(scene, camera); projectLabels();
+  requestAnimationFrame(loop);
+}
+const boot = saved => start(saved || {}).catch(e => fail('The page could not start: ' + e.message));
+if (window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot(window.claude?.hot?.data ?? {});
+</script>
+</body>
+</html>

@@ -8,4 +8,4 @@ cargo: 492863 journeys also held by the 14-place problem, largest difference in 
 crew: 492863 journeys also held by the 14-place problem, largest difference in cost 0.00e+00
 data.js 2.21 MB (places and heatmap); opening the page loads it and two journey files, about 2.59 MB
 layers from the bottom: Mercury, Venus, Apophis, 2008 EV5, Earth, Earth–Moon L1, Moon, 1996 FG3, Bennu, Ryugu, Itokawa, Eros, Nereus, Mars, Phobos, Deimos, Didymos, Vesta, Juno, Ceres, Pallas, Psyche, Themis, Hygiea, Orus, Polymele, Jupiter, Europa, Ganymede, Callisto, Patroclus, Eurybates, Leucus, Saturn, Enceladus, Titan, Uranus, Neptune, Triton, Pluto
-=== Summary === built in 33 s
+=== Summary === built in 30 s
