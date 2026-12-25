@@ -6,7 +6,7 @@
 
 Same model in both: flights without slingshots, fuel at the seven places of stage 3, a ship stops only where it refuels.
 """
-import pathlib, re, sys, time
+import pathlib, sys, time
 import numpy as np
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -15,30 +15,9 @@ import utility_graph as ug
 import build_data as bd
 from engine.conventions import MOONS, NAMES, helio
 
-PLANETS = ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune']
-MAJOR = PLANETS + ['pluto', 'ceres', 'moon']                 # named wherever there is no room for all names
 # Jupiter Trojans travel 60 degrees ahead of Jupiter (L4: Eurybates, Polymele, Leucus, Orus) or behind it (L5: Patroclus)
 TROJAN = {'3548': 1, '15094': 1, '11351': 1, '21900': 1, '617': -1}
-
-
-def short(p):
-    """the name without its catalogue number: '16 Psyche' -> 'Psyche', '341843 (2008 EV5)' -> '2008 EV5'"""
-    if p in bd.LABELS:
-        return bd.LABELS[p]
-    n = NAMES[p]; m = re.match(r'^\d+ \((.+)\)$', n) or re.match(r'^\d+ (.+)$', n)
-    return m.group(1) if m else n
-
-
-def layer_order(base):
-    """from the Sun outwards; a planet's moons (and Earth-Moon L1) stay with it, from the inside out"""
-    out = []
-    for b in sorted(base.SITES, key=lambda x: base.A_AU[x]):
-        out.append(b)
-        if b == 'earth' and 'eml1' in base.NODES:
-            out.append('eml1')
-        out += [m for m in sorted(MOONS, key=lambda x: MOONS[x]['a']) if MOONS[m]['planet'] == b and m in base.NODES]
-    assert sorted(out) == sorted(base.NODES)
-    return out
+short, layer_order, PLANETS, MAJOR = bd.short, bd.layer_order, bd.PLANETS, bd.MAJOR
 
 
 def main(root, out, which='14', check=False):

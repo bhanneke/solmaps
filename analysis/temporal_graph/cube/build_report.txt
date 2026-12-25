@@ -1,11 +1,11 @@
-places 14, days 2709 (every 10 days from JD 2461345.5), start dates 1869
-heatmap (14, 14, 2709), share of cells with a flight 0.929, cells above 25.4 km/s 0.136
-cargo (a year = 0.5): pass vs tested solver, largest difference 0.00e+00; replay of 3710 journeys, largest difference 2.65e-13; against the model with stops without refuelling: mean 0.014% higher, worst 31.40%, share above 0.1% 0.07%
-crew (a year = 10.0): pass vs tested solver, largest difference 0.00e+00; replay of 3710 journeys, largest difference 3.84e-13; against the model with stops without refuelling: mean 0.000% higher, worst 0.01%, share above 0.1% 0.00%
-heat: 0.53 MB raw, 0.25 MB packed
-cargo: 4.44 MB raw, 0.42 MB packed
-crew: 4.44 MB raw, 0.84 MB packed
-data.js 2.01 MB
+places 40, routes 1560, days 2709 (every 10 days from JD 2461345.5), start dates 1869
+heatmap (40, 40, 2709), share of route-days with a flight 1.000, of these above 25.4 km/s 0.117
+cargo (a year = 0.5): replay of 5854 journeys from the stored moves, largest difference 4.28e-12; 40 files, 5.26 MB in all, largest 159 kB
 example Earth to Ceres, ready on day 0, cargo: cost 7.68, 4.60 years, stops ['eml1', 'mars']
+crew (a year = 10.0): replay of 5854 journeys from the stored moves, largest difference 2.27e-12; 40 files, 9.85 MB in all, largest 275 kB
 example Earth to Ceres, ready on day 0, crew: cost 27.09, 0.99 years, stops ['eml1']
-=== Summary === built in 22 s
+cargo: 492863 journeys also held by the 14-place problem, largest difference in cost 0.00e+00
+crew: 492863 journeys also held by the 14-place problem, largest difference in cost 0.00e+00
+data.js 2.21 MB (places and heatmap); opening the page loads it and two journey files, about 2.59 MB
+layers from the bottom: Mercury, Venus, Apophis, 2008 EV5, Earth, Earth–Moon L1, Moon, 1996 FG3, Bennu, Ryugu, Itokawa, Eros, Nereus, Mars, Phobos, Deimos, Didymos, Vesta, Juno, Ceres, Pallas, Psyche, Themis, Hygiea, Orus, Polymele, Jupiter, Europa, Ganymede, Callisto, Patroclus, Eurybates, Leucus, Saturn, Enceladus, Titan, Uranus, Neptune, Triton, Pluto
+=== Summary === built in 33 s

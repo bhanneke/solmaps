@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cubing the circles</title>
-<meta name="claude:search" content="A 3D view of launch windows between 14 places in the solar system from 2026 to 2100. Each stacked layer is one starting place, each row a destination, each cell a departure date coloured from gold (cheap) to red (costly). Pick a start, a destination and a date, and the best journeys for cargo and for a crew climb through the layers as a staircase. A guided tour builds the cube step by step. Also called a launch window heatmap stack or route cube.">
+<meta name="claude:search" content="A 3D view of launch windows between 40 places in the solar system from 2026 to 2100. Each stacked layer is one starting place, each row a destination, each cell a departure date coloured from gold (cheap) to red (costly). Pick a start, a destination and a date, and the best journeys for cargo and for a crew climb through the layers as a staircase. A guided tour builds the cube step by step. Also called a launch window heatmap stack or route cube.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -79,6 +79,9 @@ summary{font:600 12px/1.2 var(--f-display);letter-spacing:.12em;text-transform:u
 .lab{position:absolute;left:0;top:0;white-space:nowrap;font:500 12px/1 var(--f-mono);color:var(--dim);transform:translate(-9999px,-9999px);will-change:transform,opacity}
 .lab.layer{color:var(--ink);font:600 15px/1 var(--f-display);letter-spacing:.04em;text-transform:uppercase;pointer-events:auto;cursor:pointer;padding:4px 2px}
 .lab.layer:hover{text-decoration:underline}
+#labels.many .lab.layer{font-size:13px;padding:2px}
+#labels.many .lab.layer.far{padding-right:104px}
+#labels.many .lab.layer.far::after{content:"";position:absolute;right:6px;top:50%;width:92px;height:1px;background:rgba(141,153,176,.3)}
 .lab.layer.on{color:var(--sun)}
 .lab.layer i{font-style:normal;color:var(--sun);margin-left:5px;font-size:9px;vertical-align:2px}
 .lab.row{font-size:11px}
@@ -156,7 +159,7 @@ summary{font:600 12px/1.2 var(--f-display);letter-spacing:.12em;text-transform:u
     <span class="key"><span class="ramp"></span> cheap to costly launch window</span>
     <span class="key"><span style="color:var(--sun);font-size:9px">&#9679;</span> place that sells fuel</span>
     <span class="key">Drag to turn, scroll to zoom, click a mark to plan from there, click a place name to see its layer alone.</span>
-    <p class="note">14 places, flights without slingshots, hydrogen engine, fuel sold at seven places at one price, ships stop only where they can refuel. Cargo values a year at 0.5 kg of fuel per kg of ship, a crew at 10 kg. Work in progress.</p>
+    <p class="note">40 places (30 bodies, nine moons and Earth&ndash;Moon L1), flights without slingshots, hydrogen engine, fuel sold at seven places at one price, ships stop only where they can refuel. Cargo values a year at 0.5 kg of fuel per kg of ship, a crew at 10 kg. Work in progress.</p>
   </footer>
 </aside>
 
@@ -171,7 +174,7 @@ summary{font:600 12px/1.2 var(--f-display);letter-spacing:.12em;text-transform:u
   <div id="err"></div>
 </main>
 
-<div id="film" role="dialog" aria-label="Film: Cubing the circles"><div><video id="filmVideo" src="film-george.mp4" controls playsinline preload="none"></video><p class="filmrow"><span>Voice</span><button type="button" class="main" data-film="film-george.mp4">George</button><button type="button" data-film="film-heart.mp4">Heart</button><button type="button" data-film="film-solmaps.mp4">solmaps</button><button id="filmClose" type="button">Close</button></p></div></div>
+<div id="film" role="dialog" aria-label="Film: Cubing the circles"><div><video id="filmVideo" src="film.mp4" controls playsinline preload="none"></video><p class="filmrow"><button id="filmClose" type="button">Close</button></p></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -196,8 +199,8 @@ async function unpack(b64) {
   const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
-function moves(u8) {                                        // stored best move for every (destination, place, day)
-  const S = J * N * DAYS, u16 = k => new Uint16Array(u8.slice(S + 2 * S * k, S + 2 * S * (k + 1)).buffer);
+function moves(u8) {                                        // stored best move towards one destination, for every (place, day)
+  const S = N * DAYS, u16 = k => new Uint16Array(u8.slice(S + 2 * S * k, S + 2 * S * (k + 1)).buffer);
   return { next: u8.subarray(0, S), dep: u16(0), arr: u16(1), tof: u16(2), dv: u16(3) };
 }
 const dateOf = day => new Date((META.jd0 + day * STEP - 2440587.5) * 864e5);
@@ -206,9 +209,9 @@ const fmtDays = d => d < 60 ? `${Math.round(d)} days` : d < 730 ? `${Math.round(
 
 /* follow the stored moves from a place and a day to the destination */
 function journey(mv, from, to, day) {
-  const j = DEST[to], legs = []; let k = from, a = day, fuel = 0;
+  const legs = []; let k = from, a = day, fuel = 0;
   for (let guard = 0; guard < 30; guard++) {
-    const s = (j * N + k) * DAYS + a, m = mv.next[s];
+    const s = k * DAYS + a, m = mv.next[s];
     if (m === 255) return null;
     const leg = { from: k, to: m, ready: a, dep: mv.dep[s], arr: mv.arr[s], tof: mv.tof[s], dv: mv.dv[s] / 100 };
     legs.push(leg); fuel += Math.exp(leg.dv / VE) - 1;
@@ -219,15 +222,38 @@ function journey(mv, from, to, day) {
   return null;
 }
 
+/* the stored moves towards one destination are a file of their own; it is fetched when that destination is first asked for */
+const waitingParts = {}, pendingParts = {};
+window.CUBE_PART = (id, j, b64) => { const got = waitingParts[id + '_' + j]; if (got) got(b64); };
+function loadPart(id, j) {
+  return new Promise((resolve, reject) => {
+    waitingParts[id + '_' + j] = b64 => { delete waitingParts[id + '_' + j]; unpack(b64).then(u8 => { policy[id][j] = moves(u8); resolve(); }, reject); };
+    const tag = document.createElement('script'); tag.src = `${META.parts}${id}_${j}.js`;
+    tag.onerror = () => reject(new Error('the journeys to this place did not load')); document.head.append(tag);
+  });
+}
+function haveParts(to) {                                    // true once the moves towards this destination are in memory; otherwise fetch them, then draw again
+  const j = DEST[to];
+  if (TRAVELLERS.every(tr => policy[tr.id][j])) return true;
+  if (!pendingParts[j]) pendingParts[j] = Promise.all(TRAVELLERS.map(tr => policy[tr.id][j] ? null : loadPart(tr.id, j)))
+    .then(() => { delete pendingParts[j]; if (state.to === to) drawJourneys(true); }, e => { delete pendingParts[j]; fail('The page could not load a journey file: ' + e.message); });
+  return false;
+}
+const ROWSHOWN = new Set();                                 // with many rows only the best-known destinations carry their name all the time
+if (N > 16) { let last = -9; ORDER.forEach((q, i) => { if (META.major[q] && i - last >= 2) { ROWSHOWN.add(i); last = i; } }); }
+let hitRow = -1, loadingTo = null;
+const rowOn = i => N <= 16 || ROWSHOWN.has(i) || i === LAYER[state.to] || i === hitRow;
+
 /* ------------------------------------------------------------------ scene */
-const state = { from: META.nodes.indexOf('earth'), to: META.nodes.indexOf('ceres'), day: 0, span: 3, rows: 9, gap: 9.5, stretch: 1,
+const UNIT = Math.round(126 / N * 4) / 4;                   // depth of a row: the cube keeps its size for any number of places
+const state = { from: META.nodes.indexOf('earth'), to: META.nodes.indexOf('ceres'), day: 0, span: 3, rows: UNIT, gap: N > 16 ? UNIT : 9.5, stretch: 1,
   show: { cargo: true, crew: true }, solo: null, all: false };
 const depth = () => N * state.rows, cw = () => depth() / DAYS * state.stretch;   // square layers: the calendar to 2100 is as long as the rows are deep
 const X = day => day * cw(), Y = layer => layer * state.gap, Z = row => (row + 0.5) * state.rows;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ease = t => t * t * (3 - 2 * t), clamp01 = t => Math.min(1, Math.max(0, t)), mix = (a, b, t) => a + (b - a) * t;
 
-let renderer, scene, camera, controls, heat, lo, flat, policy = {}, layers = [], routeGroup, propGroup, hoverBox, labels = [], VIEW;
+let renderer, scene, camera, controls, heat, lo, flat, policy = { cargo: [], crew: [] }, layers = [], routeGroup, propGroup, hoverBox, labels = [], VIEW;
 let layerLabels = [], rowLabels = [], current = {}, parts = [], routeClock = null, flight = null, tour = null, playing = false, playClock = 0, savedPose = null;
 let ray, mouse;
 
@@ -257,6 +283,7 @@ void main() {
   float t = c.x * 0.1 / uSpan;
   float glow = c.y * (t < 1.0 ? pow(1.0 - t, 1.35) : 0.0);
   float band = smoothstep(0.10, 0.16, fr) * (1.0 - smoothstep(0.84, 0.90, fr));
+  band = mix(band, 0.74, clamp((fwidth(rowf) - 0.3) / 0.5, 0.0, 1.0));       // rows thinner than about three pixels: their mean light, so nothing flickers
   vec3 col = t < 0.5 ? mix(vec3(0.96, 0.75, 0.29), vec3(0.93, 0.48, 0.13), t * 2.0) : mix(vec3(0.93, 0.48, 0.13), vec3(0.79, 0.19, 0.11), clamp(t * 2.0 - 1.0, 0.0, 1.0));
   float a = glow * (band + 0.16 * (1.0 - band));
   if (c.z > 0.5) a = 0.5 * c.y * (1.0 - smoothstep(0.04, 0.09, abs(fr - 0.5)));   // a route that is open every day: a thin line
@@ -341,10 +368,11 @@ function clearGroup(g) { while (g.children.length) { const c = g.children[g.chil
 
 function drawJourneys(animate) {
   clearGroup(routeGroup); current = {}; parts = [];
+  const ready = haveParts(state.to); loadingTo = ready ? null : state.to;
   labels = labels.filter(l => { if (l.kind === 'stop') { l.el.remove(); return false; } return true; });
   const used = new Set();
   TRAVELLERS.forEach((tr, ti) => {
-    const jr = journey(policy[tr.id], state.from, state.to, state.day);
+    const jr = ready ? journey(policy[tr.id][DEST[state.to]], state.from, state.to, state.day) : null;
     current[tr.id] = jr;
     if (!jr || !state.show[tr.id]) return;
     const color = new THREE.Color(css(tr.css)), lift = 0.25 + ti * 0.12, side = (ti - 0.5) * Math.min(2.0, state.rows * 0.2);   // the two journeys run side by side
@@ -394,7 +422,7 @@ function writeReadout() {
     h.innerHTML = `<span class="mark ${tr.id === 'crew' ? 'crew' : ''}"></span>${tr.name}: ${META.labels[state.from]} to ${META.labels[state.to]}`;
     box.append(h);
     const sum = document.createElement('p'); sum.className = 'sum';
-    if (!jr) { sum.textContent = 'No journey in the data from this day.'; box.append(sum); continue; }
+    if (!jr) { sum.textContent = loadingTo !== null ? 'Loading the journeys to this place \u2026' : 'No journey in the data from this day.'; box.append(sum); continue; }
     sum.textContent = `${fmtDays(jr.days)} \u00b7 ${jr.fuel.toFixed(1)} kg fuel per kg of ship \u00b7 ${jr.legs.length - 1} stop${jr.legs.length === 2 ? '' : 's'}`;
     const t = document.createElement('table');
     t.innerHTML = '<thead><tr><th>Flight</th><th>Leaves</th><th class="n">Takes</th><th class="n">km/s</th></tr></thead>';
@@ -416,9 +444,10 @@ function addLabel(kind, text, pos, html) {
   const l = { kind: kind.split(' ')[0], el, pos, alpha: 1, ax: 0, ay: -0.5, dim: false }; labels.push(l); return l;
 }
 function buildFixedLabels() {
+  $('labels').classList.toggle('many', N > 16);
   for (let i = 0; i < N; i++) {
     const p = ORDER[i];
-    const l = addLabel('layer', META.labels[p] + (FUEL.has(p) ? '<i>&#9679;</i>' : ''), new THREE.Vector3(), true); l.ax = -1; layerLabels.push(l);
+    const l = addLabel('layer' + (N > 16 && i % 2 ? ' far' : ''), META.labels[p] + (FUEL.has(p) ? '<i>&#9679;</i>' : ''), new THREE.Vector3(), true); l.ax = -1; layerLabels.push(l);
     l.el.addEventListener('click', () => { if (!tour) soloLayer(i); });
     const r = addLabel('row', 'to ' + META.labels[p], new THREE.Vector3()); r.ax = -1; rowLabels.push(r);
   }
@@ -427,7 +456,7 @@ function buildFixedLabels() {
 function placeFixedLabels() {
   const far = depth(), own = state.solo !== null ? state.solo : LAYER[state.from];
   layerLabels.forEach((l, i) => l.pos.set(-0.14 * far, Y(i), -0.14 * far));
-  rowLabels.forEach((l, i) => { l.pos.set(-0.025 * far, Y(own) + 0.05, Z(i)); l.alpha = i === own ? 0 : 1; });
+  rowLabels.forEach((l, i) => { l.pos.set(-0.025 * far, Y(own) + 0.05, Z(i)); l.alpha = i === own || !rowOn(i) ? 0 : 1; });
   for (const l of labels) if (l.kind === 'year') { l.pos.set(X(l.day), -0.5, far * 1.03); l.alpha = l.year % 10 === 0 || state.stretch >= 2.5 ? 1 : 0; }
 }
 function projectLabels() {
@@ -484,11 +513,12 @@ function pick(ev) {
   const day = Math.min(DAYS - 1, Math.floor(hit.uv.x * DAYS)), row = Math.min(N - 1, Math.floor(hit.uv.y * N)), layer = hit.object.userData.layer;
   return { from: ORDER[layer], to: ORDER[row], day, layer, row };
 }
-const canPlan = c => c && c.from !== c.to && DEST[c.from] !== undefined && DEST[c.to] !== undefined && c.day < STARTS;   // the Moon is a stop only; start dates end in 2077
+const canPlan = c => c && c.from !== c.to && DEST[c.from] !== undefined && DEST[c.to] !== undefined && c.day < STARTS;   // start dates end in 2077
 function hover(ev) {
   const tip = $('tip'), c = tour ? null : pick(ev);
   renderer.domElement.classList.toggle('cell', !!canPlan(c));
-  rowLabels.forEach((l, i) => l.el.classList.toggle('hit', !!c && c.row === i));
+  const hr = c ? c.row : -1;
+  if (hr !== hitRow) { hitRow = hr; const own = state.solo !== null ? state.solo : LAYER[state.from]; rowLabels.forEach((l, i) => { l.el.classList.toggle('hit', i === hr); l.alpha = i === own || !rowOn(i) ? 0 : 1; }); }
   if (!c) { tip.style.display = 'none'; hoverBox.visible = false; return; }
   hoverBox.visible = c.from !== c.to;
   hoverBox.position.set(X(c.day), Y(c.layer) + 0.06, c.row * state.rows); hoverBox.scale.set(cw(), 1, state.rows);
@@ -522,6 +552,7 @@ function buildControls() {
     const o = document.createElement('option'); o.value = p; o.textContent = META.labels[p]; $(id).append(o);
   }
   $('date').max = STARTS - 1;
+  for (const id of ['rows', 'gap']) { $(id).min = 1; $(id).step = 0.25; }
   const replan = () => { stopPlay(); syncControls(); drawJourneys(true); follow(); };
   $('from').addEventListener('change', e => { state.from = +e.target.value; if (state.to === state.from) state.to = ENDS.find(p => p !== state.from); replan(); });
   $('to').addEventListener('change', e => { state.to = +e.target.value; if (state.to === state.from) state.from = ENDS.find(p => p !== state.to); replan(); });
@@ -543,15 +574,11 @@ function buildControls() {
   const film = $('film'), video = $('filmVideo'), shut = () => { video.pause(); film.classList.remove('open'); };
   $('filmBtn').addEventListener('click', () => { stopPlay(); film.classList.add('open'); const run = video.play(); if (run && run.catch) run.catch(() => {}); });
   $('filmClose').addEventListener('click', shut); film.addEventListener('click', e => { if (e.target === film) shut(); });
-  for (const b of film.querySelectorAll('[data-film]')) b.addEventListener('click', () => {            // the same film in another voice, from the start
-    for (const o of film.querySelectorAll('[data-film]')) o.classList.toggle('main', o === b);
-    video.src = b.dataset.film; const run = video.play(); if (run && run.catch) run.catch(() => {});
-  });
   $('tourNext').addEventListener('click', () => tourGo(1)); $('tourBack').addEventListener('click', () => tourGo(-1)); $('tourClose').addEventListener('click', closeTour);
   addEventListener('keydown', e => { if (!tour) return; if (e.key === 'ArrowRight') tourGo(1); else if (e.key === 'ArrowLeft') tourGo(-1); else if (e.key === 'Escape') closeTour(); });
   const cv = renderer.domElement;
   cv.addEventListener('pointermove', e => { pointer = e; });
-  cv.addEventListener('pointerleave', () => { pointer = null; $('tip').style.display = 'none'; hoverBox.visible = false; });
+  cv.addEventListener('pointerleave', () => { pointer = null; $('tip').style.display = 'none'; hoverBox.visible = false; if (hitRow !== -1 && !tour) { hitRow = -1; placeFixedLabels(); } });
   cv.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; flight = null; });
   cv.addEventListener('pointerup', e => { if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 5 && !tour) choose(pick(e)); down = null; });
   cv.addEventListener('wheel', () => { flight = null; }, { passive: true });
@@ -576,8 +603,8 @@ function buildTourProps() {
   const ink = new THREE.Color(css('--ink')), sun = new THREE.Color(css('--sun'));
   const circle = []; for (let a = 0; a < 96; a++) circle.push(new THREE.Vector3(Math.cos(a / 96 * 2 * Math.PI), 0, Math.sin(a / 96 * 2 * Math.PI)));
   for (let i = 0; i < N; i++) {
-    const a = new THREE.Mesh(new THREE.SphereGeometry(1.6, 20, 14), new THREE.MeshBasicMaterial({ color: FUEL.has(ORDER[i]) ? sun : ink }));
-    const b = new THREE.Mesh(new THREE.SphereGeometry(1.0, 16, 12), new THREE.MeshBasicMaterial({ color: ink }));
+    const a = new THREE.Mesh(new THREE.SphereGeometry(Math.min(1.6, 0.36 * state.gap), 20, 14), new THREE.MeshBasicMaterial({ color: FUEL.has(ORDER[i]) ? sun : ink }));
+    const b = new THREE.Mesh(new THREE.SphereGeometry(Math.min(1.0, 0.3 * state.rows), 16, 12), new THREE.MeshBasicMaterial({ color: ink }));
     const ring = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(circle), new THREE.LineBasicMaterial({ color: 0x3a4a6b, transparent: true }));
     propGroup.add(a, b, ring); dots.push({ a, b, phase: i * 2.4, speed: 1.5 / Math.sqrt(i + 1.5) }); rings.push(ring);
   }
@@ -619,7 +646,7 @@ function runTour(now) {
     d.b.position.lerpVectors(inLine, new THREE.Vector3(-0.025 * far, Y(lf) + 0.05, Z(i)), second); d.b.visible = second > 0.001; d.b.scale.setScalar(mix(1, 0.6, own));
     rings[i].visible = line < 0.999; rings[i].position.copy(centre); rings[i].scale.setScalar(rad); rings[i].material.opacity = 0.9 * (1 - line);
     layerLabels[i].pos.copy(d.a.position); layerLabels[i].alpha = 1; layerLabels[i].dim = false;
-    rowLabels[i].pos.copy(d.b.position); rowLabels[i].alpha = i === lf ? 0 : second;
+    rowLabels[i].pos.copy(d.b.position); rowLabels[i].alpha = i === lf || !rowOn(i) ? 0 : second;
   });
   for (const L of layers) {
     const a = L.index === lf ? own : ease(clamp01(all * 1.6 - (L.index / N) * 0.6)) * (L.target || 0.26);
@@ -644,14 +671,16 @@ async function start(saved) {
   const v = saved && saved.view;                            // what the viewer had set before the page was replaced by a new version
   if (v) {
     if (typeof v.span === 'number') state.span = v.span;
-    if (v.version === 3) for (const k of ['rows', 'gap', 'stretch']) if (typeof v[k] === 'number') state[k] = v[k];
-    if (DEST[v.from] !== undefined && DEST[v.to] !== undefined && v.from !== v.to) { state.from = v.from; state.to = v.to; }
+    if (v.version === 4) {                                  // places are numbered differently in earlier versions
+      for (const k of ['rows', 'gap', 'stretch']) if (typeof v[k] === 'number') state[k] = v[k];
+      if (DEST[v.from] !== undefined && DEST[v.to] !== undefined && v.from !== v.to) { state.from = v.from; state.to = v.to; }
+    }
     if (Number.isInteger(v.day) && v.day >= 0 && v.day < STARTS) state.day = v.day;
     if (v.show) { state.show.cargo = v.show.cargo !== false; state.show.crew = v.show.crew !== false; }
     state.all = v.all === true;
   }
   heat = await unpack(DATA.heat);
-  for (const tr of TRAVELLERS) policy[tr.id] = moves(await unpack(DATA[tr.id]));
+  await Promise.all(TRAVELLERS.map(tr => loadPart(tr.id, DEST[state.to])));
   lo = new Float32Array(N * N); flat = new Uint8Array(N * N);       // best window per pair; pairs that are open every day
   for (let p = 0; p < N * N; p++) {
     let mn = 255, mx = 0;
@@ -672,7 +701,7 @@ async function start(saved) {
     new THREE.LineBasicMaterial({ color: 0xffffff })); hoverBox.visible = false; scene.add(hoverBox);
   buildLayers(); buildFixedLabels(); buildTourProps(); buildControls(); resize(); syncControls(); drawJourneys(true); fly(framePose(), 0);
   for (const L of layers) { L.alpha = L.target; showAlpha(L, L.alpha); }
-  window.claude?.hot?.snapshot?.(() => ({ view: { version: 3, from: state.from, to: state.to, day: state.day, span: state.span, rows: state.rows, gap: state.gap, stretch: state.stretch, show: state.show, all: state.all } }));
+  window.claude?.hot?.snapshot?.(() => ({ view: { version: 4, from: state.from, to: state.to, day: state.day, span: state.span, rows: state.rows, gap: state.gap, stretch: state.stretch, show: state.show, all: state.all } }));
   requestAnimationFrame(loop);
 }
 function loop(now) {
