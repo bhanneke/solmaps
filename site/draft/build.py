@@ -1,46 +1,50 @@
 """Draft of a new start page with a preview picture per page (not published; the live start page is site/index.html).
 
-  python3.12 site/draft/build.py <film.mp4>
-Makes the preview pictures (800 x 500) from the page screenshots in site/previews/raw (taken with headless Chrome),
-a poster and the cube picture from the film, and writes site/draft/index.html: start.html inside a document skeleton.
+  python3.12 site/draft/build.py <film.mp4> [preview]
+Makes the card pictures (800 x 500) from the page screenshots in site/previews/raw (1600 x 1000, taken with headless
+Chrome), a poster and the cube card from the film, and writes site/draft/index.html: start.html inside a document
+skeleton. With "preview" the links of the cards point to the live site, so the draft can be looked at on its own.
 Reports which pictures are missing.
 """
 import pathlib, subprocess, sys
 from PIL import Image
 
 HERE = pathlib.Path(__file__).resolve().parent; RAW = HERE.parent / 'previews' / 'raw'; OUT = HERE / 'previews'
-PAGES = ['atlas', 'solar-system-3d', 'growth-map', 'station-siting', 'cube']
+LIVE = 'https://solmaps.deepspacestrategy.org/'
+# the part of each screenshot that shows what the page is about (left, top, right, bottom in a 1600 x 1000 picture; 8:5)
+CROPS = {'atlas': (60, 250, 1140, 925), 'solar-system-3d': (240, 90, 1360, 790), 'growth-map': (60, 250, 1150, 931), 'station-siting': (60, 375, 1060, 1000)}
 
 
 def frame(film, second, path):
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-ss', str(second), '-i', film, '-frames:v', '1', str(path)], check=True)
 
 
-def card(img, path):
-    """centre crop to 8:5, then 800 x 500"""
-    w, h = img.size; tw = min(w, int(h * 8 / 5)); th = int(tw * 5 / 8)
-    img = img.crop(((w - tw) // 2, (h - th) // 2, (w - tw) // 2 + tw, (h - th) // 2 + th)).resize((800, 500), Image.Resampling.LANCZOS)
+def card(img, box, path):
+    k = img.size[0] / 1600                                                  # a screenshot at another scale
+    img = img.crop(tuple(int(round(v * k)) for v in box)).resize((800, 500), Image.Resampling.LANCZOS)
     img.convert('RGB').save(path, quality=86)
 
 
-def main(film):
+def main(film, preview=False):
     OUT.mkdir(exist_ok=True); missing = []
     tmp = OUT / '_frame.png'
     frame(film, 62, tmp); Image.open(tmp).convert('RGB').resize((1280, 720), Image.Resampling.LANCZOS).save(OUT / 'film.jpg', quality=86)
-    for p in PAGES:
+    frame(film, 106, tmp); card(Image.open(tmp).resize((1600, 900)), (400, 110, 1480, 785), OUT / 'cube.jpg')    # the cube with a journey, from the film
+    tmp.unlink(missing_ok=True)
+    for p, box in CROPS.items():
         raw = RAW / f'{p}.png'
         if raw.exists():
-            card(Image.open(raw), OUT / f'{p}.jpg')
-        elif p == 'cube':
-            frame(film, 106, tmp); card(Image.open(tmp).crop((640, 150, 1920, 950)), OUT / 'cube.jpg')
+            card(Image.open(raw), box, OUT / f'{p}.jpg')
         else:
             missing.append(p)
-    tmp.unlink(missing_ok=True)
     body = (HERE / 'start.html').read_text()
+    if preview:
+        for p in list(CROPS) + ['data', 'how-it-works', 'technical', 'status']:
+            body = body.replace(f'href="{p}.html"', f'href="{LIVE}{p}.html"')
     (HERE / 'index.html').write_text('<!doctype html><html lang="en"><head><meta charset="utf-8">'
                                      '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"></head><body>\n' + body + '\n</body></html>\n')
     print('=== Summary === pictures made:', sorted(x.name for x in OUT.glob('*.jpg')), '| missing screenshots:', missing or 'none')
 
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    main(sys.argv[1], len(sys.argv) > 2)

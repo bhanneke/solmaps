@@ -39,9 +39,10 @@ p{margin:0}
 .axes dt{font:600 12px/1.6 var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--sun)}
 .axes dd{margin:0}
 .f{display:grid;gap:4px;font:600 11px/1.2 var(--f-display);letter-spacing:.09em;text-transform:uppercase;color:var(--dim)}
-.pair{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:end}
-.grid{display:grid;gap:11px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:end}
+.grid{display:grid;gap:11px;grid-template-columns:minmax(0,1fr)}
 select,button{font:14px var(--f-body);color:var(--ink);background:#0d1422;border:1px solid var(--rule);padding:6px 9px;border-radius:2px}
+select{width:100%;min-width:0;text-overflow:ellipsis}
 button{cursor:pointer}
 button:hover,select:hover{border-color:var(--dim)}
 button:disabled{opacity:.4;cursor:default}
@@ -49,7 +50,7 @@ button.main{border-color:var(--sun);color:var(--sun)}
 :focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 input[type=range]{width:100%;accent-color:var(--sun);margin:0}
 .val{font:13px var(--f-mono);color:var(--ink);text-transform:none;letter-spacing:0}
-.daterow{display:grid;grid-template-columns:auto 1fr auto auto;gap:6px;align-items:center}
+.daterow{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:6px;align-items:center}
 .daterow button{padding:4px 9px}
 .checks{display:flex;gap:18px;align-items:center}
 .checks label{display:inline-flex;gap:7px;align-items:center}
@@ -60,7 +61,8 @@ input[type=range]{width:100%;accent-color:var(--sun);margin:0}
 #routes table{width:100%;border-collapse:collapse;font:12px/1.35 var(--f-mono);font-variant-numeric:tabular-nums;margin:0 0 14px}
 #routes th{font:600 10.5px/1.4 var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);text-align:left;border-bottom:1px solid var(--rule);padding:2px 6px 2px 0}
 #routes td{padding:3px 6px 3px 0;border-bottom:1px solid rgba(36,48,73,.55);vertical-align:top}
-#routes td.n,#routes th.n{text-align:right;padding-right:0}
+#routes td.n,#routes th.n{text-align:right;padding-right:0;padding-left:10px}
+#routes td:nth-child(n+2),#routes th:nth-child(n+2){white-space:nowrap}
 details{border-top:1px solid var(--rule);padding-top:12px}
 summary{font:600 12px/1.2 var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);cursor:pointer;margin-bottom:10px}
 .legend{display:grid;gap:6px;font-size:12.5px;color:var(--dim)}
@@ -250,7 +252,7 @@ const state = { from: META.nodes.indexOf('earth'), to: META.nodes.indexOf('ceres
   show: { cargo: true, crew: true }, solo: null, all: false };
 const depth = () => N * state.rows, cw = () => depth() / DAYS * state.stretch;   // square layers: the calendar to 2100 is as long as the rows are deep
 const X = day => day * cw(), Y = layer => layer * state.gap, Z = row => (row + 0.5) * state.rows;
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.webdriver === true;   // also when a test browser takes a picture: draw the finished state at once
 const ease = t => t * t * (3 - 2 * t), clamp01 = t => Math.min(1, Math.max(0, t)), mix = (a, b, t) => a + (b - a) * t;
 
 let renderer, scene, camera, controls, heat, lo, flat, policy = { cargo: [], crew: [] }, layers = [], routeGroup, propGroup, hoverBox, labels = [], VIEW;
@@ -487,7 +489,16 @@ function fly(pose, ms) {
 }
 const cubeBox = () => new THREE.Box3(new THREE.Vector3(-0.2 * depth(), 0, -0.1 * depth()), new THREE.Vector3(X(DAYS), Y(N - 1), depth()));
 const whole = () => state.stretch <= 1.05;
-const framePose = () => poseFor(whole() ? cubeBox() : journeyBox(), VIEW, whole() ? 0.84 : 0.8);
+function framePose() {
+  const pose = poseFor(whole() ? cubeBox() : journeyBox(), VIEW, whole() ? (N > 16 ? 1.0 : 0.84) : 0.8);
+  if (N > 16 && whole()) {                                  // two columns of names stand left of the cube: move the picture to the right by their width
+    const h = renderer.domElement.clientHeight || 800, dist = pose.pos.distanceTo(pose.target);
+    const right = new THREE.Vector3().crossVectors(new THREE.Vector3().subVectors(pose.target, pose.pos).normalize(), new THREE.Vector3(0, 1, 0)).normalize();
+    const shift = -95 * 2 * Math.tan(camera.fov * Math.PI / 360) * dist / h;
+    pose.pos.addScaledVector(right, shift); pose.target.addScaledVector(right, shift);
+  }
+  return pose;
+}
 function follow() {                                          // keep the viewer's own angle and distance, move along with the journey
   if (state.solo !== null || tour || whole()) return;
   const centre = journeyBox().getCenter(new THREE.Vector3());
