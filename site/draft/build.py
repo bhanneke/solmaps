@@ -35,6 +35,12 @@ def main(film, preview=False):
     else:
         frame(film, 106, tmp); card(Image.open(tmp).resize((1600, 900)), (450, 110, 1530, 785), OUT / 'cube.jpg')
     tmp.unlink(missing_ok=True)
+    lead = RAW / 'solar-system-3d.png'                                      # the large first picture: the 3D map, wide
+    if lead.exists():
+        im = Image.open(lead); k = im.size[0] / 1600
+        im.crop(tuple(int(round(v * k)) for v in (100, 102, 1500, 802))).resize((1400, 700), Image.Resampling.LANCZOS).convert('RGB').save(OUT / 'solar-system-3d-wide.jpg', quality=88)
+    else:
+        missing.append('solar-system-3d (wide)')
     for p, box in CROPS.items():
         raw = RAW / f'{p}.png'
         if raw.exists():

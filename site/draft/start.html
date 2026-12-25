@@ -12,15 +12,17 @@ main{max-width:980px}
 .film{display:flex;flex-direction:column;gap:8px;margin:0}
 .film video{width:100%;aspect-ratio:16/9;background:#000;border:1px solid var(--rule);border-radius:8px}
 .film figcaption{color:var(--dim);font-size:14.5px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px}
 .card{display:flex;flex-direction:column;border:1px solid var(--rule);border-radius:8px;background:var(--deck);color:var(--ink);text-decoration:none;overflow:hidden}
 .card:hover,.card:focus-visible{border-color:var(--sun)}
 .card img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;background:#000;border-bottom:1px solid var(--rule)}
 .card div{display:flex;flex-direction:column;gap:6px;padding:14px 16px 16px}
 .card strong{font-family:var(--f-display);font-size:23px;letter-spacing:.04em;text-transform:uppercase;color:var(--sun);line-height:1.1}
 .card span{color:var(--ink);font-size:15.5px;line-height:1.5}
-.card em{font-style:normal;color:var(--dim);font-size:14px}
-@media (max-width:560px){.hero h1{font-size:44px}.hero .lede{font-size:19px}}
+.card.lead img{aspect-ratio:2/1}
+.card.lead strong{font-size:32px}
+.card.lead span{font-size:17px}
+@media (max-width:560px){.hero h1{font-size:44px}.hero .lede{font-size:19px}.cards{grid-template-columns:1fr}}
 </style>
 <main>
   <p><a href="https://deepspacestrategy.org/">Deep Space Strategy</a> · maps and route engine</p>
@@ -30,6 +32,8 @@ main{max-width:980px}
     <p>It is the open engine of <a href="https://deepspacestrategy.org/">Deep Space Strategy</a>.</p>
   </div>
 
+  <a class="card lead" href="solar-system-3d.html"><img src="previews/solar-system-3d-wide.jpg" width="1400" height="700" alt="The solar system in 3D with the transfer network between the planets"><div><strong>solmaps</strong><span>How ships travel between the planets and where they refuel, with the whole transfer network in 3D.</span></div></a>
+
   <figure class="film">
     <video controls playsinline preload="none" poster="previews/film.jpg" src="film/cubing-the-circles.mp4"></video>
     <figcaption>Cubing the circles: how the orbits of 40 places become one cube of launch windows. Two minutes, with sound.</figcaption>
@@ -37,11 +41,10 @@ main{max-width:980px}
 
   <h2>Maps</h2>
   <div class="cards">
-    <a class="card" href="atlas.html"><img src="previews/atlas.jpg" width="800" height="500" loading="lazy" alt="The resource atlas: a table of bodies with their water and metal evidence"><div><strong>Resource atlas</strong><span>Where water and metals are, with the evidence for each entry.</span></div></a>
-    <a class="card" href="solar-system-3d.html"><img src="previews/solar-system-3d.jpg" width="800" height="500" loading="lazy" alt="The solar system in 3D with the transfer network between the planets"><div><strong>solmaps</strong><span>How ships travel between the planets and where they refuel, with the whole transfer network in 3D.</span></div></a>
+    <a class="card" href="cubing-the-circles.html"><img src="previews/cube.jpg" width="800" height="500" loading="lazy" alt="A cube of stacked launch-window layers with the names of 40 places beside it"><div><strong>Cubing the circles</strong><span>Every launch window until 2100 stacked into one cube, and the best journeys that climb through it.</span></div></a>
     <a class="card" href="growth-map.html"><img src="previews/growth-map.jpg" width="800" height="500" loading="lazy" alt="The growth map: transfer costs between places over time"><div><strong>Growth map</strong><span>Transfer costs over time, and which propellant hubs save the most.</span></div></a>
     <a class="card" href="station-siting.html"><img src="previews/station-siting.jpg" width="800" height="500" loading="lazy" alt="Station siting: a ranking of places for the first stations"><div><strong>Station siting</strong><span>Where the first stations should go, ranked by the objective you choose.</span></div></a>
-    <a class="card" href="cubing-the-circles.html"><img src="previews/cube.jpg" width="800" height="500" loading="lazy" alt="A glowing cube of stacked launch-window layers with a journey climbing through it"><div><strong>Cubing the circles</strong><span>Every launch window until 2100 stacked into one cube, and the best journeys that climb through it.</span></div></a>
+    <a class="card" href="atlas.html"><img src="previews/atlas.jpg" width="800" height="500" loading="lazy" alt="The resource atlas: bodies with their water and metal evidence"><div><strong>Resource atlas</strong><span>Where water and metals are, with the evidence for each entry.</span></div></a>
   </div>
 
   <h2>Documentation</h2>
