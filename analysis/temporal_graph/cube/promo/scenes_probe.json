@@ -1,0 +1,15 @@
+{
+  "url": "https://solmaps.deepspacestrategy.org/solar-system-3d.html",
+  "width": 1920,
+  "height": 1080,
+  "ready": "typeof tourGo === 'function' && typeof controls !== 'undefined' && typeof FBR !== 'undefined'",
+  "style": "#tour{display:none!important}",
+  "warmup": 4,
+  "scenes": [
+    { "name": "overview", "run": "await tourGo(0);", "settle": 2, "seconds": 4 },
+    { "name": "earth-mars", "run": "await tourGo(1);", "settle": 3, "seconds": 3 },
+    { "name": "slingshot", "run": "await tourGo(2);", "settle": 3, "seconds": 4 },
+    { "name": "network", "run": "await tourGo(3);", "settle": 3, "seconds": 3 },
+    { "name": "live", "run": "await tourGo(4);", "settle": 4, "seconds": 3 }
+  ]
+}

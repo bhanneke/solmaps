@@ -35,6 +35,7 @@ def font(path, size):
     return _fonts[(path, size)]
 
 # With a voice-over the shots last as long as their sentences: CUBE_TIMING names the file that voiceover.py wrote.
+VARIANT = os.environ.get('CUBE_VARIANT', '')            # 'solmaps': this is the second part of the film about solmaps as a whole
 TIMING = json.load(open(os.environ['CUBE_TIMING'])) if os.environ.get('CUBE_TIMING') else None
 FILM_LENGTH = TIMING['film_cuts'][-1] if TIMING else LENGTH
 def story_time(tf):
@@ -216,14 +217,16 @@ def story(cube, t):
     s['grow'] = dict(cargo=ez(seg(t, 28.9, 32.4)), crew=ez(seg(t, 32.9, 35.4))) if t < 37.5 else dict(cargo=1.0, crew=1.0)
     s['focus'] = ez(seg(t, 26.2, 28.2)) * (1 - ez(seg(t, 37.5, 39.5)))          # journey shot: layers off the journey step back
     s['end'] = ez(seg(t, 48.0, 49.2))
-    s['fade'] = ez(seg(t, 0.0, 0.8)) * (1 - ez(seg(t, LENGTH - 0.7, LENGTH)))
+    s['fade'] = (1.0 if VARIANT == 'solmaps' else ez(seg(t, 0.0, 0.8))) * (1 - ez(seg(t, LENGTH - 0.7, LENGTH)))
     return s
 
 
 def captions(cube):
     n = cube.N; routes = len(cube.ends) * (len(cube.ends) - 1)
+    first = (['Every route has good days', 'and bad days to leave.', 'So we take the circles', 'and put them into a cube.'] if VARIANT == 'solmaps'
+             else ['Every place circles the Sun', 'at its own speed.', 'So every route has good', 'days and bad days to leave.'])
     return [
-        (0.7, 4.7, ['Every place circles the Sun', 'at its own speed.', 'So every route has good', 'days and bad days to leave.']),
+        (0.7, 4.7, first),
         (5.3, 8.2, [f'Put all {n} places in a line:', 'where a ship starts.']),
         (8.8, 11.2, ['And in a second line:', 'where it flies to.']),
         (11.9, 19.2, ["Earth's layer.", 'Every bright mark is a good', 'day to leave Earth,', 'from 2026 to 2100.']),
@@ -524,8 +527,8 @@ def render(cube, tf):
         text((96, 92), 'READY TO LEAVE IN', font(FONT_DIN, 30), SUN, a2); text((96, 128), str(int(cube.year_of(s['ready']))), font(FONT_DIN, 132), INK, a2)
     if s['end'] > 0:
         routes = len(cube.ends) * (len(cube.ends) - 1)
-        text((W / 2, H / 2 - 40), ' '.join(TITLE), font(FONT_DIN, 120), INK, s['end'], 'mm')
-        text((W / 2, H / 2 + 52), 'SOLMAPS  \u00b7  DEEP SPACE STRATEGY', font(FONT_DIN, 40), SUN, s['end'], 'mm')
+        text((W / 2, H / 2 - 40), 'SOLMAPS' if VARIANT == 'solmaps' else ' '.join(TITLE), font(FONT_DIN, 150 if VARIANT == 'solmaps' else 120), INK, s['end'], 'mm')
+        text((W / 2, H / 2 + 52), 'DEEP SPACE STRATEGY  \u00b7  solmaps.deepspacestrategy.org' if VARIANT == 'solmaps' else 'SOLMAPS  \u00b7  DEEP SPACE STRATEGY', font(FONT_DIN, 40), SUN, s['end'], 'mm')
         text((W / 2, H / 2 + 110), f'The launch windows of {routes:,} routes between {cube.N} places, 2026 to 2100. Preview: flights without slingshots.', font(FONT_MONO, 20), DIM, s['end'], 'mm')
     img.alpha_composite(sheet)
     out = img.convert('RGB')

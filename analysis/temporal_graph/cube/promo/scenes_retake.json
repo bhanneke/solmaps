@@ -1,0 +1,22 @@
+{
+ "url": "https://solmaps.deepspacestrategy.org/solar-system-3d.html",
+ "width": 1920,
+ "height": 1080,
+ "ready": "typeof tourGo === 'function' && typeof controls !== 'undefined' && typeof FBR !== 'undefined'",
+ "style": "#tour{display:none!important}",
+ "warmup": 4,
+ "scenes": [
+  {
+   "name": "whole-network",
+   "run": "$('btnAtlas').click(); tourClean(); openPanel(false); resetView(); $('btnNet3').click(); openPanel(false);",
+   "settle": 4.0,
+   "seconds": 13.1
+  },
+  {
+   "name": "top",
+   "run": "$('btnAtlas').click(); tourClean(); openPanel(false); resetView(); controls.autoRotate = false; $('btnTop').click();",
+   "settle": 3.5,
+   "seconds": 9.6
+  }
+ ]
+}

@@ -1,0 +1,58 @@
+{
+ "url": "https://solmaps.deepspacestrategy.org/solar-system-3d.html",
+ "width": 1920,
+ "height": 1080,
+ "ready": "typeof tourGo === 'function' && typeof controls !== 'undefined' && typeof FBR !== 'undefined'",
+ "style": "#tour{display:none!important}",
+ "warmup": 4,
+ "scenes": [
+  {
+   "name": "overview",
+   "run": "await tourGo(0);",
+   "settle": 2.0,
+   "seconds": 16.2
+  },
+  {
+   "name": "earth-mars",
+   "run": "await tourGo(1);",
+   "settle": 3.0,
+   "seconds": 14.0
+  },
+  {
+   "name": "slingshot",
+   "run": "await tourGo(2);",
+   "settle": 1.2,
+   "seconds": 12.9
+  },
+  {
+   "name": "whole-network",
+   "run": "tourClean(); resetView(); $('btnNet3').click();",
+   "settle": 3.0,
+   "seconds": 13.1
+  },
+  {
+   "name": "network",
+   "run": "await tourGo(3);",
+   "settle": 3.0,
+   "seconds": 8.5
+  },
+  {
+   "name": "live",
+   "run": "await tourGo(4);",
+   "settle": 4.5,
+   "seconds": 10.1
+  },
+  {
+   "name": "windows",
+   "run": "tourClean(); resetView(); $('btnWindows').click();",
+   "settle": 3.5,
+   "seconds": 8.6
+  },
+  {
+   "name": "top",
+   "run": "tourClean(); resetView(); $('btnTop').click(); controls.autoRotate = false;",
+   "settle": 2.5,
+   "seconds": 9.6
+  }
+ ]
+}
