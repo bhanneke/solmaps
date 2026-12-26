@@ -1,0 +1,1 @@
+seed 5 tables 336 sum of lower limits 883 exact 886 upper limits 886 | lower limit exact in 333 upper in 336

@@ -1,0 +1,1 @@
+24_22.bin proposals 42469 wrong_cells 0 queries 42460 compared 901404570 fit_together 0
