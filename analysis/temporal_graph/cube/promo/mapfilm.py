@@ -15,7 +15,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 W, H, FPS = 1920, 1080, 30
-LEAD, PAUSE, CROSS, SKIP = 0.6, 1.0, 0.5, 0.25           # silence before and after a sentence; dissolve between scenes; start of a scene left out
+LEAD, PAUSE, CROSS, SKIP = 0.6, 0.7, 0.5, 0.25           # silence before and after a sentence; dissolve between scenes; start of a scene left out
 INK, SUN, DIM = (226, 231, 240), (242, 184, 75), (141, 153, 176)
 FONT_DIN = '/System/Library/Fonts/Supplemental/DIN Condensed Bold.ttf'
 font = lambda size: ImageFont.truetype(FONT_DIN, size)
@@ -25,11 +25,11 @@ CAPTIONS = {
     'overview': ['solmaps: the solar system today,', 'and what a trip costs', 'between 30 of its bodies.'],
     'earth-mars': ['One route: Earth to Mars.', '5.7 km/s in its best launch windows.'],
     'slingshot': ['A slingshot past Mars', 'bends the path without fuel.'],
-    'whole-network': ['The whole network:', '870 routes, computed for every day.'],
+    'whole-network': ['Behind the map: 870 routes,', 'computed for every day.'],
     'network': ['Seen from Earth:', 'close in time, or years away.'],
-    'live': ['Real spacecraft in flight,', 'on their actual paths.'],
+    'live': ['Real spacecraft,', 'on their actual paths.'],
     'windows': ['For every route:', 'the good days to leave.'],
-    'top': ['Every place circles the Sun', 'at its own speed.'],
+    'top': ['They keep changing: every place', 'circles the Sun at its own speed.'],
 }
 ZOOM = {'whole-network': (1.5, 0.64, 0.47)}              # scenes shown enlarged: factor, and the point of the picture kept in place (x, y as shares)
 PUSH = {'top': (1.3, (0.5, 0.5), (0.62, 0.47))}          # a slow push-in over the scene: final factor, a point of the footage, where it ends in the picture

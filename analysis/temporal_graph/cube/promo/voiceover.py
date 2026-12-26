@@ -8,7 +8,9 @@
 import json, subprocess, sys
 
 STORY_CUTS = [0.0, 5.0, 8.5, 11.5, 19.5, 26.0, 32.6, 37.5, 48.0, 52.0]     # the shots of the silent film, in its own seconds
-LEAD, PAUSE = 0.6, 1.3                                                      # silence before a sentence and after it
+import os
+LEAD, PAUSE = 0.6, float(os.environ.get('VOICE_PAUSE', 1.3))                # silence before a sentence and after it
+MINBASE = float(os.environ.get('VOICE_MINBASE', 1.0))                       # below 1: a spoken shot may run faster than in the silent film
 
 
 def duration(path):
@@ -21,7 +23,7 @@ def timing(narration, vdir, out, voices):
         base = STORY_CUTS[shot + 1] - STORY_CUTS[shot]
         spoken = [k for k, l in enumerate(lines) if l['shot'] == shot]
         need = max((max(duration(f'{vdir}/{v}_{k}.wav') for v in voices) for k in spoken), default=0.0)
-        length = max(base, LEAD + need + PAUSE) if spoken else base
+        length = max(base * MINBASE, LEAD + need + PAUSE) if spoken else base
         for k in spoken:
             starts.append({'line': k, 'at': round(cuts[-1] + LEAD, 3)})
         cuts.append(round(cuts[-1] + length, 3))

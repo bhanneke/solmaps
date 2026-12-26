@@ -18,7 +18,7 @@ const check = tts._validate_voice.bind(tts);
 tts._validate_voice = v => { try { return check(v); } catch { return 'a'; } };   // a voice file of one's own, not in the package's list: read as American English
 for (const voice of voices) {
   for (const [i, l] of lines.entries()) {
-    const audio = await tts.generate(l.text, { voice, speed: 0.95 });
+    const audio = await tts.generate(l.text, { voice, speed: Number(process.env.VOICE_SPEED || 0.95) });   // VOICE_SPEED: 1 = the voice's own pace
     writeFileSync(`${outDir}/${voice}_${i}.wav`, Buffer.from(audio.toWav()));
   }
   console.log(`${voice}: ${lines.length} lines`);

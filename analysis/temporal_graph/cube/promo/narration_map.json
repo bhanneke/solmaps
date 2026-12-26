@@ -5,30 +5,26 @@
  },
  {
   "scene": "earth-mars",
-  "text": "Every trip needs a speed change that the engines must deliver. Earth to Mars costs 5.7 kilometres per second in its best launch windows."
+  "text": "Earth to Mars costs 5.7 kilometres per second in its best launch windows."
  },
  {
   "scene": "slingshot",
-  "text": "Flying close past a planet bends the path without fuel. This ship on its way to Vesta swings by Mars, and the camera rides along."
- },
- {
-  "scene": "whole-network",
-  "text": "Behind the map stands the whole network. We computed every route between the thirty bodies, eight hundred and seventy in all, for every single day."
- },
- {
-  "scene": "network",
-  "text": "Seen from Earth, some places are close in time, and others are years away."
+  "text": "A slingshot past a planet bends the path without fuel. This ship swings by Mars on its way to Vesta."
  },
  {
   "scene": "live",
-  "text": "Real spacecraft fly through the same map, such as Psyche, Lucy and Hera, on their actual paths."
+  "text": "Real spacecraft fly through the same map, on their actual paths."
+ },
+ {
+  "scene": "whole-network",
+  "text": "Behind the map stand eight hundred and seventy routes. We computed each route for every single day."
  },
  {
   "scene": "windows",
-  "text": "And for every route, the map shows the good days to leave: its launch windows."
+  "text": "For every route, the map shows the good days to leave."
  },
  {
   "scene": "top",
-  "text": "All of this changes from day to day, because every place circles the Sun at its own speed."
+  "text": "They keep changing, because every place circles the Sun at its own speed."
  }
 ]

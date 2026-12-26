@@ -227,6 +227,17 @@ def captions(cube):
     count = f'{n} places on the same {own * (own - 1):,} routes.' if VARIANT == 'solmaps' else f'every launch window between {n} places.'
     first = (['Every route has good days', 'and bad days to leave.', 'So we take the circles', 'and put them into a cube.'] if VARIANT == 'solmaps'
              else ['Every place circles the Sun', 'at its own speed.', 'So every route has good', 'days and bad days to leave.'])
+    if VARIANT == 'solmaps':                               # the film about solmaps: every point once, short lines
+        return [
+            (0.7, 4.7, ['So we take the circles', 'and put them into a cube.']),
+            (5.3, 8.2, ['Same flights, ten more places:', 'nine moons and a point at Earth.', f'All {n} in a line: where a ship starts.']),
+            (8.8, 11.2, ['A second line:', 'where it flies to.']),
+            (11.9, 19.2, ["Earth's layer.", 'Every bright mark:', 'a good day to leave Earth.']),
+            (19.9, 25.7, ['One layer for every place.', 'Together they form the cube:', count]),
+            (26.5, 32.5, ['Cargo from Earth to Ceres:', 'via L1 and Mars, 4.6 years.']),
+            (32.9, 37.2, ['A crew takes the fast way.', 'It needs one year', 'and three times the fuel.']),
+            (37.9, 47.6, ['Leave on another day', 'and the best journey changes.']),
+        ]
     return [
         (0.7, 4.7, first),
         (5.3, 8.2, [f'Put all {n} places in a line:', 'where a ship starts.']),
