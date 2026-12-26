@@ -1,0 +1,1 @@
+seed 2 tables 336 sum of lower limits 809 exact 809 upper limits 809 | lower limit exact in 336 upper in 336
