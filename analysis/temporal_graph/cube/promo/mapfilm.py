@@ -31,7 +31,8 @@ CAPTIONS = {
     'windows': ['For every route:', 'the good days to leave.'],
     'top': ['Every place circles the Sun', 'at its own speed.'],
 }
-ZOOM = {'whole-network': (1.55, 0.70, 0.47)}             # scenes shown enlarged: factor, and the point of the picture kept in place (x, y as shares)
+ZOOM = {'whole-network': (1.5, 0.64, 0.47)}              # scenes shown enlarged: factor, and the point of the picture kept in place (x, y as shares)
+PUSH = {'top': (1.3, (0.5, 0.5), (0.62, 0.47))}          # a slow push-in over the scene: final factor, a point of the footage, where it ends in the picture
 
 
 def scenes(narration, timing, folders):
@@ -57,6 +58,11 @@ def picture(sc, tau):
     im = Image.open(sc['folder'] / sc['files'][i]).convert('RGB')
     if im.size != (W, H):
         im = im.resize((W, H), Image.Resampling.LANCZOS)
+    if sc['name'] in PUSH:
+        z1, (sx, sy), (tx, ty) = PUSH[sc['name']]; e = ez(seg(tau, 0.5, sc['length']))
+        z = 1 + (z1 - 1) * e; px, py = sx + (tx - sx) * e, sy + (ty - sy) * e; w, h = W / z, H / z
+        x0 = min(max(sx * W - px * w, 0), W - w); y0 = min(max(sy * H - py * h, 0), H - h)
+        im = im.crop((x0, y0, x0 + w, y0 + h)).resize((W, H), Image.Resampling.BICUBIC)
     if sc['name'] in ZOOM:
         z, cx, cy = ZOOM[sc['name']]; w, h = W / z, H / z
         x0 = min(max(cx * W - cx * w, 0), W - w); y0 = min(max(cy * H - cy * h, 0), H - h)
