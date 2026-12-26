@@ -3,6 +3,8 @@
   python3 site/extras.py
 
 - docs/previews/: the pictures of the start page (site/previews/*.jpg, made by site/make_previews.py)
+- docs/film/solmaps.mp4: the film on the start page (analysis/temporal_graph/cube/promo/solmaps-film-web.mp4, made by
+  capture.mjs, mapfilm.py, render.py and join.py in that folder)
 - docs/cubing-the-circles/: the page "Cubing the circles" with its data and its film. Sources in
   analysis/temporal_graph/cube/: index.html; data.js and journeys/ (written by build_data.py); the film (promo/).
   Data and film are large and are not kept in the source folder of the repository: where a source is missing,
@@ -40,6 +42,9 @@ def publish(root, docs):
     film = cube / 'promo' / 'cubing-the-circles-web-solmaps.mp4'
     if film.exists():
         copy(film, page / 'film.mp4')
+    start = cube / 'promo' / 'solmaps-film-web.mp4'                     # the film on the start page
+    if start.exists():
+        (docs / 'film').mkdir(exist_ok=True); copy(start, docs / 'film' / 'solmaps.mp4')
 
 
 if __name__ == '__main__':
