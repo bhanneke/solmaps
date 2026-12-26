@@ -10,7 +10,7 @@
    "name": "overview",
    "run": "await tourGo(0);",
    "settle": 2.0,
-   "seconds": 16.2
+   "seconds": 17.4
   },
   {
    "name": "earth-mars",

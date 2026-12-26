@@ -222,7 +222,9 @@ def story(cube, t):
 
 
 def captions(cube):
-    n = cube.N; routes = len(cube.ends) * (len(cube.ends) - 1)
+    n = cube.N; routes = len(cube.ends) * (len(cube.ends) - 1); own = sum(1 for q in cube.parent if q < 0)
+    # in the film about solmaps the cube stands on the map's routes: bodies with an orbit of their own, and the routes between them
+    count = f'{n} places on the same {own * (own - 1):,} routes.' if VARIANT == 'solmaps' else f'every launch window between {n} places.'
     first = (['Every route has good days', 'and bad days to leave.', 'So we take the circles', 'and put them into a cube.'] if VARIANT == 'solmaps'
              else ['Every place circles the Sun', 'at its own speed.', 'So every route has good', 'days and bad days to leave.'])
     return [
@@ -230,7 +232,7 @@ def captions(cube):
         (5.3, 8.2, [f'Put all {n} places in a line:', 'where a ship starts.']),
         (8.8, 11.2, ['And in a second line:', 'where it flies to.']),
         (11.9, 19.2, ["Earth's layer.", 'Every bright mark is a good', 'day to leave Earth,', 'from 2026 to 2100.']),
-        (19.9, 25.7, ['One layer for every', 'starting place.', 'Together they form the cube:', f'{n} places, {routes:,} routes.']),
+        (19.9, 25.7, ['One layer for every', 'starting place.', 'Together they form the cube:', count]),
         (26.5, 32.5, ['A journey climbs', 'through the cube.', 'Cargo from Earth to Ceres:', 'via L1 and Mars, 4.6 years.']),
         (32.9, 37.2, ['A crew takes the fast way', 'via L1. It needs one year', 'and three times the fuel.']),
         (37.9, 47.6, ['Leave on another day and', 'the best journey changes.', 'The cube holds', 'every one of them.']),
@@ -529,7 +531,10 @@ def render(cube, tf):
         routes = len(cube.ends) * (len(cube.ends) - 1)
         text((W / 2, H / 2 - 40), 'SOLMAPS' if VARIANT == 'solmaps' else ' '.join(TITLE), font(FONT_DIN, 150 if VARIANT == 'solmaps' else 120), INK, s['end'], 'mm')
         text((W / 2, H / 2 + 52), 'DEEP SPACE STRATEGY  \u00b7  solmaps.deepspacestrategy.org' if VARIANT == 'solmaps' else 'SOLMAPS  \u00b7  DEEP SPACE STRATEGY', font(FONT_DIN, 40), SUN, s['end'], 'mm')
-        text((W / 2, H / 2 + 110), f'The launch windows of {routes:,} routes between {cube.N} places, 2026 to 2100. Preview: flights without slingshots.', font(FONT_MONO, 20), DIM, s['end'], 'mm')
+        own = sum(1 for q in cube.parent if q < 0)
+        small = (f'The launch windows between {cube.N} places, built on the {own * (own - 1):,} routes of the map, 2026 to 2100. Preview: flights without slingshots.' if VARIANT == 'solmaps'
+                 else f'The launch windows between {cube.N} places, 2026 to 2100. Preview: flights without slingshots.')
+        text((W / 2, H / 2 + 110), small, font(FONT_MONO, 20), DIM, s['end'], 'mm')
     img.alpha_composite(sheet)
     out = img.convert('RGB')
     if s['fade'] < 0.999:

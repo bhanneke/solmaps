@@ -22,7 +22,7 @@ font = lambda size: ImageFont.truetype(FONT_DIN, size)
 ez = lambda t: t * t * (3 - 2 * t)
 seg = lambda t, a, b: min(1.0, max(0.0, (t - a) / (b - a)))
 CAPTIONS = {
-    'overview': ['solmaps: what it costs to travel', 'between 30 planets and asteroids,', 'on every day until 2100.'],
+    'overview': ['solmaps: the solar system today,', 'and what a trip costs', 'between 30 of its bodies.'],
     'earth-mars': ['One route: Earth to Mars.', '5.7 km/s in its best launch windows.'],
     'slingshot': ['A slingshot past Mars', 'bends the path without fuel.'],
     'whole-network': ['The whole network:', '870 routes, computed for every day.'],
