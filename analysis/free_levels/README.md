@@ -58,7 +58,7 @@ For the 20 pairs between Venus, Earth, Mars, Itokawa and Bennu the limits are 13
 - The rules matter. Fractional days and allowances, or a different way of combining entries, can lead to smaller networks.
 - The count is about entries. It says nothing about bits, speed or energy, and a table with the same entries does the same job.
 - I calculated ±30 days only. ±1, ±7 and ±90 days are open.
-- I have not searched the literature thoroughly for this covering problem.
+- The covering problem behind these limits comes from earlier work. It is a special case of set cover for orthants in three dimensions, which is NP-hard in general (Bringmann, Kisfaludi-Bak, Pilipczuk, van Leeuwen 2019, [On Geometric Set Cover for Orthants](https://doi.org/10.4230/LIPIcs.ESA.2019.26)).
 
 ## Files
 
