@@ -32,8 +32,8 @@
   },
   {
    "name": "whole-network",
-   "run": "tourClean(); resetView(); $('btnNet3').click();",
-   "settle": 3.0,
+   "run": "$('btnAtlas').click(); tourClean(); openPanel(false); resetView(); $('btnNet3').click(); openPanel(false);",
+   "settle": 4.0,
    "seconds": 10.1
   },
   {
@@ -44,8 +44,8 @@
   },
   {
    "name": "top",
-   "run": "tourClean(); resetView(); $('btnTop').click(); controls.autoRotate = false;",
-   "settle": 2.5,
+   "run": "$('btnAtlas').click(); tourClean(); openPanel(false); resetView(); controls.autoRotate = false; $('btnTop').click();",
+   "settle": 3.5,
    "seconds": 8.1
   }
  ]
