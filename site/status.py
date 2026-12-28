@@ -70,11 +70,11 @@ def queues():
     running = [k for k, j in states.items() if j['state'] == 'running']
     if (LOCAL / 'flyby').is_dir():
         fly += [l.split()[1:] for l in subprocess.run([sys.executable, '-c', SCAN], cwd=LOCAL, capture_output=True, text=True).stdout.splitlines()]
-        last = {}
+        last = None                                  # newest event of this machine; a job can start again days after its first start
         for line in (LOCAL / 'nights.log').read_text().splitlines() if (LOCAL / 'nights.log').exists() else []:
             p = line.split()
-            if len(p) > 3 and p[2] in ('start', 'end'): last[p[3]] = p[2]
-        running += [k for k, v in list(last.items())[-1:] if v == 'start' and k not in running]
+            if len(p) > 3 and p[2] in ('start', 'end'): last = p[2], p[3]
+        if last and last[0] == 'start' and last[1] not in running: running.append(last[1])
     units = {}                                       # run -> unit -> {arrival: cheapest cost}
     for k, o, t, y, arr, dv in fly:
         u = units.setdefault(k, {}).setdefault(f'{o}-{t}-{y}', {}); u[arr] = min(u.get(arr, 1e9), float(dv))
