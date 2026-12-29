@@ -511,10 +511,32 @@ let skyDots; { const g = new THREE.BufferGeometry(), n = 2500, pos = new Float32
   for (let i = 0; i < n; i++) { const u = Math.random() * 2 - 1, t = Math.random() * 6.283, r = 1500 + Math.random() * 800, s = Math.sqrt(1 - u * u); pos.set([r * s * Math.cos(t), r * u, r * s * Math.sin(t)], i * 3); }
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   scene.add(skyDots = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xc8d2e6, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0.7 }))); }
-// sun with glow
-function glowTexture(inner, outer) { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, inner); g.addColorStop(0.25, inner); g.addColorStop(1, outer); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); }
-const sun = new THREE.Mesh(new THREE.SphereGeometry(2.4, 48, 32), new THREE.MeshBasicMaterial({ color: 0xffd27a })); scene.add(sun);
-const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture('rgba(255,214,130,0.85)', 'rgba(255,170,60,0)'), blending: THREE.AdditiveBlending, depthWrite: false })); glow.scale.set(16, 16, 1); glow.renderOrder = 3; scene.add(glow);   // after the small bodies: grey dots painted over the orange glow look green
+// the Sun: its picture regraded from ember to warm white, with a bright rim that runs into the corona
+const sun = new THREE.Mesh(new THREE.SphereGeometry(2.4, 96, 64), new THREE.MeshBasicMaterial({ color: 0xffd27a })); scene.add(sun);
+sun.material.onBeforeCompile = sh => {
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSunN, vSunV;').replace('#include <project_vertex>', '#include <project_vertex>\nvSunN = normalMatrix * normal; vSunV = -mvPosition.xyz;');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSunN, vSunV;').replace('#include <map_fragment>', `#include <map_fragment>
+    float heat = dot(diffuseColor.rgb, vec3(0.30, 0.55, 0.15)), mu = clamp(dot(normalize(vSunN), normalize(vSunV)), 0.0, 1.0);
+    vec3 fire = mix(vec3(0.70, 0.19, 0.03), vec3(0.98, 0.47, 0.09), smoothstep(0.18, 0.58, heat));
+    fire = mix(fire, vec3(1.0, 0.66, 0.26), smoothstep(0.52, 0.86, heat)); fire = mix(fire, vec3(1.0, 0.84, 0.62), smoothstep(0.80, 1.0, heat));
+    fire = mix(fire, vec3(1.0, 0.80, 0.55), 0.85 * pow(1.0 - mu, 2.4)); diffuseColor.rgb = fire;             // mixed, never added: adding light clips the red and turns orange into lemon`);
+};
+// the corona: bright at the rim, gone within a few radii, with faint streamers; a little noise keeps the fade free of steps
+const glow = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  vertexShader: 'varying vec2 p; void main() { p = position.xy; gl_Position = projectionMatrix * (modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0) + vec4(position.xy * 13.0, 0.0, 0.0)); }',
+  fragmentShader: `varying vec2 p;
+    float hash(vec2 q) { return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }
+    float wave(float a) { return 0.5 + 0.5 * (0.5 * sin(a * 5.0 + 0.6) + 0.3 * sin(a * 11.0 + 2.1) + 0.2 * sin(a * 23.0 + 4.0)); }
+    void main() {
+      float d = length(p), r = d * 13.0 / 2.4; if (d > 1.0) discard;
+      float x = max(r - 1.0, 0.0), fade = 1.0 - smoothstep(0.35, 1.0, d), ray = mix(1.0, 0.55 + 0.9 * wave(atan(p.y, p.x)), smoothstep(0.0, 1.2, x));
+      float rim = exp(-x * 5.5), halo = 0.36 * exp(-x * 1.7) * ray, far = 0.07 * exp(-x * 0.62) * ray;
+      vec3 c = vec3(1.0, 0.50, 0.20) * rim + vec3(1.0, 0.40, 0.13) * halo + vec3(1.0, 0.27, 0.11) * far;
+      c = 1.0 - exp(-1.7 * c * fade);                        // rolls off softly to gold; clipping would turn the rim lemon
+      gl_FragColor = vec4(max(c + (hash(gl_FragCoord.xy) - 0.5) / 255.0, 0.0), 1.0);
+    }` }));
+glow.frustumCulled = false; glow.renderOrder = 3; scene.add(glow);
 // ecliptic reference rings at 1, 5, 10, 30 AU
 for (const r of [1, 5.2, 10, 30]) { const g = new THREE.BufferGeometry().setFromPoints(Array.from({ length: 129 }, (_, i) => { const a = i / 128 * 6.2832; return new THREE.Vector3(dispR(r) * Math.cos(a), 0, dispR(r) * Math.sin(a)); })); scene.add(new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0x1c2638, transparent: true, opacity: 0.6 }))); }
 
@@ -558,20 +580,31 @@ const LAG = BODIES.filter(b => b.type === 'lagrange');
 for (const b of LAG) { const m = new THREE.Mesh(new THREE.OctahedronGeometry(0.09), new THREE.MeshBasicMaterial({ color: 0xf2b84b })); m.userData.id = b.id; scene.add(m); objs[b.id] = { mesh: m, r: 0.09, kind: 'lagrange' }; }
 
 /* ---------- populations as particle clouds ---------- */
-var DOT_TEX = null;
+// Fine pale dust: soft specks of uneven brightness that add light. Green is the weakest part of their colour, so they never look green, on black or against the Sun
 function cloud(n, gen, color, size, opacity) {
-  const g = new THREE.BufferGeometry(); const pos = new Float32Array(n * 3); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  if (!DOT_TEX) { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.beginPath(); x.arc(32, 32, 31, 0, 2 * Math.PI); x.fill(); DOT_TEX = new THREE.CanvasTexture(c); }
-  const P = new THREE.Points(g, new THREE.PointsMaterial({ color, size, map: DOT_TEX, alphaTest: 0.5, sizeAttenuation: true, transparent: true, opacity, depthWrite: false }));   // a full disc: round up close, as bright as a plain point from afar
-  scene.add(P); const parts = Array.from({ length: n }, gen); return { P, parts };
+  const g = new THREE.BufferGeometry(), pos = new Float32Array(n * 3), lum = new Float32Array(n); for (let i = 0; i < n; i++) lum[i] = Math.random();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('lum', new THREE.BufferAttribute(lum, 1));
+  const P = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { tint: { value: new THREE.Color(color) }, size: { value: size }, power: { value: opacity }, high: { value: 900 }, px: { value: 1 } },
+    vertexShader: `attribute float lum; uniform float size, power, high, px; varying float glare;
+      void main() {
+        vec4 m = modelViewMatrix * vec4(position, 1.0), s = projectionMatrix * modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0); gl_Position = projectionMatrix * m;
+        float b = pow(lum, 5.0), wide = size * (0.8 + 1.0 * b) * projectionMatrix[1][1] * 0.5 * high / -m.z, least = (2.1 + 0.9 * b) * px;
+        gl_PointSize = clamp(wide, least, 4.2 * px);
+        vec2 off = (gl_Position.xy / gl_Position.w - s.xy / s.w) * vec2(projectionMatrix[1][1] / projectionMatrix[0][0], 1.0) * s.w / projectionMatrix[1][1];   // distance from the Sun on the screen, in the map's units
+        float lost = s.w > 0.0 ? smoothstep(3.0, 9.0, length(off)) : 1.0;                                                                                  // the Sun outshines whatever stands next to it
+        glare = power * (0.12 + 0.88 * b) * lost * clamp(wide / least * 1.6, 0.45, 1.0);
+      }`,
+    fragmentShader: 'uniform vec3 tint; varying float glare; void main() { vec2 q = gl_PointCoord * 2.0 - 1.0; float d = dot(q, q); if (d > 1.0) discard; gl_FragColor = vec4(tint * glare * (exp(-3.0 * d) - 0.0498), 1.0); }' }));
+  P.onBeforeRender = r => { P.material.uniforms.high.value = r.domElement.height; P.material.uniforms.px.value = r.getPixelRatio(); };
+  P.frustumCulled = false; scene.add(P); const parts = Array.from({ length: n }, gen); return { P, parts };
 }
 const rnd = (a, b) => a + Math.random() * (b - a);
-// copper tones: the former greys and khakis (0x8d8a82, 0xb59a6e) looked green next to the orange Sun
-const belt = cloud(5000, () => { const a = rnd(2.1, 3.3); return { a, e: rnd(0, 0.18), I: rnd(0, 14) * D2R, node: rnd(0, 6.283), w: rnd(0, 6.283), M0: rnd(0, 6.283) }; }, 0xc48a66, 0.14, 0.75);
-const hildas = cloud(500, () => ({ a: rnd(3.8, 4.1), e: rnd(0.1, 0.25), I: rnd(0, 10) * D2R, node: rnd(0, 6.283), w: rnd(0, 6.283), M0: rnd(0, 6.283) }), 0xa07f8c, 0.13, 0.7);
-const neas = cloud(500, () => { const a = rnd(0.9, 2.2), q = rnd(0.8, 1.3); const e = Math.max(0, 1 - q / a); return { a, e, I: rnd(0, 20) * D2R, node: rnd(0, 6.283), w: rnd(0, 6.283), M0: rnd(0, 6.283) }; }, 0xcc9270, 0.11, 0.6);
-const kuiper = cloud(2500, () => ({ a: rnd(30, 50), e: rnd(0, 0.15), I: rnd(0, 20) * D2R, node: rnd(0, 6.283), w: rnd(0, 6.283), M0: rnd(0, 6.283) }), 0x7d92b0, 0.3, 0.6);
-const trojans = cloud(900, (_, i) => ({ side: i % 2 ? 60 : -60, da: rnd(-0.15, 0.15), dl: rnd(-22, 22), I: rnd(-15, 15) }), 0xc98260, 0.16, 0.75);
+const belt = cloud(5000, () => { const a = rnd(2.1, 3.3); return { a, e: rnd(0, 0.18), I: rnd(0, 14) * D2R, node: rnd(0, 6.283), w: rnd(0, 6.283), M0: rnd(0, 6.283) }; }, 0xeed6d4, 0.14, 0.62);
+const hildas = cloud(500, () => ({ a: rnd(3.8, 4.1), e: rnd(0.1, 0.25), I: rnd(0, 10) * D2R, node: rnd(0, 6.283), w: rnd(0, 6.283), M0: rnd(0, 6.283) }), 0xdcd0dc, 0.13, 0.55);
+const neas = cloud(500, () => { const a = rnd(0.9, 2.2), q = rnd(0.8, 1.3); const e = Math.max(0, 1 - q / a); return { a, e, I: rnd(0, 20) * D2R, node: rnd(0, 6.283), w: rnd(0, 6.283), M0: rnd(0, 6.283) }; }, 0xf0dcd8, 0.11, 0.5);
+const kuiper = cloud(2500, () => ({ a: rnd(30, 50), e: rnd(0, 0.15), I: rnd(0, 20) * D2R, node: rnd(0, 6.283), w: rnd(0, 6.283), M0: rnd(0, 6.283) }), 0xb9bcdc, 0.3, 0.42);
+const trojans = cloud(900, (_, i) => ({ side: i % 2 ? 60 : -60, da: rnd(-0.15, 0.15), dl: rnd(-22, 22), I: rnd(-15, 15) }), 0xeed4cc, 0.16, 0.62);
 function updateCloud(c, jd) {
   const pos = c.P.geometry.attributes.position.array;
   c.parts.forEach((p, i) => { const n = GAUSS / Math.pow(p.a, 1.5) * D2R; const v = S(toXYZ(p.a, p.e, p.I, p.node, p.w, keplerE(p.M0 + n * (jd - 2461000), p.e))); pos[i * 3] = v.x; pos[i * 3 + 1] = v.y; pos[i * 3 + 2] = v.z; });
