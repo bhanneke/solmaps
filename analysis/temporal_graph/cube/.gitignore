@@ -1,6 +1,8 @@
 # written by build_data.py (site/extras.py copies them into docs/cubing-the-circles/)
 data.js
 journeys/
+# written by build_flights.py, copied the same way
+flights.js
 # screenshots, recorded footage, videos and page drafts: large or temporary
 shots/
 promo/footage/

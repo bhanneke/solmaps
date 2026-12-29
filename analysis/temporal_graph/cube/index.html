@@ -60,9 +60,21 @@ input[type=range]{width:100%;accent-color:var(--sun);margin:0}
 .checks label{display:inline-flex;gap:7px;align-items:center}
 .mark{display:inline-block;width:10px;height:10px;background:var(--cargo);border-radius:50%}
 .mark.crew{background:var(--crew);border-radius:0;transform:rotate(45deg) scale(.86)}
+.hide{display:none!important}
+.cutrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:6px;align-items:center}
+.cutrow button{padding:4px 9px}
+#cutList h3{font:600 17px/1.2 var(--f-display);letter-spacing:.05em;text-transform:uppercase;margin:4px 0 3px;color:var(--sun)}
+#cutList p{color:var(--dim);font-size:13px;margin:0 0 7px}
+#cutList tbody tr{cursor:pointer}
+#cutList tbody tr:hover td,#cutList tbody tr:focus-visible td{background:#141d30}
+#cutList .btns{margin:0 0 4px}
+#cutList table,#routes table{width:100%;border-collapse:collapse;font:12px/1.35 var(--f-mono);font-variant-numeric:tabular-nums;margin:0 0 14px}
+#cutList th{font:600 10.5px/1.4 var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);text-align:left;border-bottom:1px solid var(--rule);padding:2px 6px 2px 0}
+#cutList td{padding:4px 6px 4px 0;border-bottom:1px solid rgba(36,48,73,.55);vertical-align:top}
+#cutList td.n,#cutList th.n{text-align:right;padding-right:0;padding-left:10px}
+#cutList td:nth-child(n+2),#cutList th:nth-child(n+2){white-space:nowrap}
 #routes h3{font:600 15px/1.2 var(--f-display);letter-spacing:.06em;text-transform:uppercase;margin:0 0 2px;display:flex;align-items:center;gap:8px}
 #routes .sum{font:13px var(--f-mono);margin:0 0 6px}
-#routes table{width:100%;border-collapse:collapse;font:12px/1.35 var(--f-mono);font-variant-numeric:tabular-nums;margin:0 0 14px}
 #routes th{font:600 10.5px/1.4 var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);text-align:left;border-bottom:1px solid var(--rule);padding:2px 6px 2px 0}
 #routes td{padding:3px 6px 3px 0;border-bottom:1px solid rgba(36,48,73,.55);vertical-align:top}
 #routes td.n,#routes th.n{text-align:right;padding-right:0;padding-left:10px}
@@ -90,9 +102,15 @@ summary{font:600 12px/1.2 var(--f-display);letter-spacing:.12em;text-transform:u
 #labels.many .lab.layer.far::after{content:"";position:absolute;right:6px;top:50%;width:92px;height:1px;background:rgba(141,153,176,.3)}
 .lab.layer.on{color:var(--sun)}
 .lab.layer i{font-style:normal;color:var(--sun);margin-left:5px;font-size:9px;vertical-align:2px}
-.lab.row{font-size:11px}
+.lab.row{font-size:11px;pointer-events:auto;cursor:pointer;padding:3px 2px}
+.lab.row:hover,.lab.year:hover{color:var(--ink);text-decoration:underline}
+.lab.row.on{color:var(--sun)}
 .lab.row.hit{color:var(--ink)}
-.lab.year{font-size:11px}
+.lab.year{font-size:11px;pointer-events:auto;cursor:pointer;padding:3px}
+.lab.row.low{padding-right:86px}
+.lab.row.low::after{content:"";position:absolute;right:3px;top:50%;width:78px;height:1px;background:rgba(141,153,176,.3)}
+.lab.flight{color:#fff;background:rgba(4,6,11,.86);padding:4px 8px;border-left:2px solid var(--sun);font-size:12px;z-index:3}
+.lab.cut{color:var(--sun);font:600 19px/1 var(--f-display);letter-spacing:.05em;text-transform:uppercase;background:rgba(4,6,11,.72);padding:4px 8px}
 .lab.stop{color:var(--ink);background:rgba(4,6,11,.8);padding:3px 6px;border-left:2px solid var(--dim);font-size:11px}
 .lab.stop.cargo{border-left-color:var(--cargo)}
 .lab.stop.crew{border-left-color:var(--crew)}
@@ -124,6 +142,25 @@ summary{font:600 12px/1.2 var(--f-display);letter-spacing:.12em;text-transform:u
     </dl>
     <div class="btns"><button class="main" id="tourBtn" type="button">Build the cube step by step</button><button id="filmBtn" type="button">Watch the film</button></div>
   </header>
+
+  <section class="grid" aria-label="Cut the cube">
+    <h2>Cut the cube</h2>
+    <div class="pair">
+      <label class="f">Leaving from <select id="cutFrom"><option value="">any place</option></select></label>
+      <button id="cutSwap" type="button" aria-label="Swap the two places">Swap</button>
+      <label class="f">Flying to <select id="cutTo"><option value="">any place</option></select></label>
+    </div>
+    <div class="f">
+      <label for="cutYear">Leaving in</label>
+      <div class="cutrow">
+        <button id="yearPrev" type="button" aria-label="One year earlier">&lsaquo;</button>
+        <select id="cutYear"><option value="">any year</option></select>
+        <button id="yearNext" type="button" aria-label="One year later">&rsaquo;</button>
+        <button id="yearPlay" type="button">Play</button>
+      </div>
+    </div>
+    <div id="cutList" aria-live="polite"></div>
+  </section>
 
   <section class="grid" aria-label="Journey">
     <h2>Journey</h2>
@@ -165,7 +202,7 @@ summary{font:600 12px/1.2 var(--f-display);letter-spacing:.12em;text-transform:u
   <footer class="legend">
     <span class="key"><span class="ramp"></span> cheap to costly launch window</span>
     <span class="key"><span style="color:var(--sun);font-size:9px">&#9679;</span> place that sells fuel</span>
-    <span class="key">Drag to turn, scroll to zoom, click a mark to plan from there, click a place name to see its layer alone.</span>
+    <span class="key">Drag to turn, scroll to zoom. Click a name on the left for every flight from there, a name at the lower edge for every flight to there, a year on the calendar for every flight of that year. Click a mark to plan a journey from it.</span>
     <p class="note">40 places (30 bodies, nine moons and Earth&ndash;Moon L1), flights without slingshots, hydrogen engine, fuel sold at seven places at one price, ships stop only where they can refuel. Cargo values a year at 0.5 kg of fuel per kg of ship, a crew at 10 kg. Work in progress.</p>
   </footer>
 </aside>
@@ -212,7 +249,7 @@ function moves(u8) {                                        // stored best move 
 }
 const dateOf = day => new Date((META.jd0 + day * STEP - 2440587.5) * 864e5);
 const fmtDate = day => dateOf(day).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-const fmtDays = d => d < 60 ? `${Math.round(d)} days` : d < 730 ? `${Math.round(d / 30.44)} months` : `${(d / 365.25).toFixed(1)} years`;
+const fmtDays = d => d < 1 ? 'under a day' : d < 60 ? `${Math.round(d)} days` : d < 730 ? `${Math.round(d / 30.44)} months` : `${(d / 365.25).toFixed(1)} years`;
 
 /* follow the stored moves from a place and a day to the destination */
 function journey(mv, from, to, day) {
@@ -249,14 +286,17 @@ function haveParts(to) {                                    // true once the mov
 const ROWSHOWN = new Set();                                 // with many rows only the best-known destinations carry their name all the time
 if (N > 16) { let last = -9; ORDER.forEach((q, i) => { if (META.major[q] && i - last >= 2) { ROWSHOWN.add(i); last = i; } }); }
 let hitRow = -1, loadingTo = null;
-const rowOn = i => N <= 16 || ROWSHOWN.has(i) || i === LAYER[state.to] || i === hitRow;
+const allRows = () => { const c = document.getElementById('c'), k = cutKind(); return (k === 1 && c.clientHeight > 640) || (k === 4 && c.clientWidth > 900); };   // room for every destination's name
+const rowOn = i => N <= 16 || allRows() || ROWSHOWN.has(i) || i === (cutKind() ? LAYER[state.cut.to] : LAYER[state.to]) || i === hitRow;
 const smallStage = () => { const c = document.getElementById('c'); return c.clientHeight < 520 || c.clientWidth < 640; };
-const layerOn = i => N <= 16 || !smallStage() || META.major[ORDER[i]] || i === LAYER[state.from] || i === LAYER[state.to];   // a phone has no room for 40 names
+const layerOn = i => N <= 16 || !smallStage() || META.major[ORDER[i]] || i === LAYER[state.from] || i === LAYER[state.to] || i === LAYER[state.cut.from];   // a phone has no room for 40 names
 
 /* ------------------------------------------------------------------ scene */
 const UNIT = Math.round(126 / N * 4) / 4;                   // depth of a row: the cube keeps its size for any number of places
 const state = { from: META.nodes.indexOf('earth'), to: META.nodes.indexOf('ceres'), day: 0, span: 3, rows: UNIT, gap: N > 16 ? UNIT : 9.5, stretch: 1,
-  show: { cargo: true, crew: true }, solo: null, all: false };
+  show: { cargo: true, crew: true }, all: false, cut: { from: null, to: null, year: null }, showJourney: true };
+const cutKind = () => (state.cut.from !== null ? 1 : 0) + (state.cut.to !== null ? 2 : 0) + (state.cut.year !== null ? 4 : 0);   // which of the three cuts are made
+const journeyOn = () => !cutKind() || state.showJourney;
 const depth = () => N * state.rows, cw = () => depth() / DAYS * state.stretch;   // square layers: the calendar to 2100 is as long as the rows are deep
 const X = day => day * cw(), Y = layer => layer * state.gap, Z = row => (row + 0.5) * state.rows;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.webdriver === true;   // also when a test browser takes a picture: draw the finished state at once
@@ -300,13 +340,13 @@ void main() {
   gl_FragColor = vec4(col, a * uAlpha * fog * step(x, uReveal));
 }`;
 
-function textures(k) {                                      // per pixel: how far above the route's best window (in 0.1 km/s), 255 = no flight
+function textures(pair) {                                   // pair(r) = [from, to] of band r; per pixel: how far above the route's best window (in 0.1 km/s), 255 = no flight
   const base = new Uint8Array(DAYS * N * 4);
   for (let r = 0; r < N; r++) {
-    const m = ORDER[r], off = (k * N + m) * DAYS, best = Math.round(lo[k * N + m] * 10), always = flat[k * N + m] ? 255 : 0;
+    const [k, m] = pair(r), off = (k * N + m) * DAYS, best = Math.round(lo[k * N + m] * 10), always = flat[k * N + m] ? 255 : 0;
     for (let u = 0; u < DAYS; u++) {
       const q = heat[off + u], o = (r * DAYS + u) * 4;
-      base[o] = q === 255 || m === k ? 255 : Math.min(254, q - best); base[o + 1] = always; base[o + 3] = 255;
+      base[o] = q === 255 || m === k ? 255 : Math.min(254, Math.max(0, q - best)); base[o + 1] = always; base[o + 3] = 255;
     }
   }
   const pool = (src, w) => {                                 // four steps become one: keep the best
@@ -337,7 +377,7 @@ function buildLayers() {
     return new THREE.BufferGeometry().setFromPoints(pts);
   };
   for (let i = 0; i < N; i++) {
-    const tx = textures(ORDER[i]), group = new THREE.Group();
+    const tx = textures(r => [ORDER[i], ORDER[r]]), group = new THREE.Group();
     const cells = new THREE.Mesh(quad(), new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide,
       blending: THREE.AdditiveBlending, extensions: { derivatives: true },
       uniforms: { t0: { value: tx.t0 }, t1: { value: tx.t1 }, t2: { value: tx.t2 }, uDays: { value: DAYS }, uW1: { value: tx.w1 }, uW2: { value: tx.w2 }, uRows: { value: N },
@@ -353,7 +393,7 @@ function buildLayers() {
   }
   placeLayers();
 }
-function placeLayers() { for (const L of layers) { L.group.position.y = Y(L.index); L.group.scale.set(cw(), 1, state.rows); } }
+function placeLayers() { placeCuts(); for (const L of layers) { L.group.position.y = Y(L.index); L.group.scale.set(cw(), 1, state.rows); } }
 function showAlpha(L, a) {
   L.group.visible = a > 0.004;
   L.cells.material.uniforms.uAlpha.value = a; L.floor.material.opacity = 0.3 * Math.min(1, a * 1.8);
@@ -362,8 +402,10 @@ function showAlpha(L, a) {
 function aim() {                                             // which layers are lit: those the journeys touch; the rest stays as a faint frame of reference
   const touched = new Set([LAYER[state.from]]);
   for (const tr of TRAVELLERS) if (state.show[tr.id] && current[tr.id]) for (const leg of current[tr.id].legs) { touched.add(LAYER[leg.from]); touched.add(LAYER[leg.to]); }
-  for (const L of layers) L.target = state.solo !== null ? (state.solo === L.index ? 1 : 0.05) : touched.has(L.index) ? 1 : state.all ? 0.85 : 0.26;
-  layerLabels.forEach((l, i) => { l.el.classList.toggle('on', i === LAYER[state.from]); l.dim = state.solo !== null && state.solo !== i; });
+  const own = state.cut.from !== null ? LAYER[state.cut.from] : -1, kind = cutKind();
+  for (const L of layers) L.target = kind ? (own === L.index ? 1 : 0) : touched.has(L.index) ? 1 : state.all ? 0.85 : 0.26;
+  layerLabels.forEach((l, i) => { l.el.classList.toggle('on', i === (kind ? own : LAYER[state.from])); l.dim = own >= 0 && own !== i; });
+  rowLabels.forEach((l, i) => l.el.classList.toggle('on', kind > 0 && i === LAYER[state.cut.to]));
 }
 
 /* ------------------------------------------------------------------ journeys */
@@ -414,14 +456,14 @@ function drawJourneys(animate) {
   routeGroup.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, 0, 0), new THREE.Vector3(x, top, 0), new THREE.Vector3(x, top, far), new THREE.Vector3(x, 0, far)]),
     new THREE.LineBasicMaterial({ color: 0xe2e7f0, transparent: true, opacity: 0.32 })));
   routeClock = animate && !calm ? performance.now() : null;
-  growJourneys(routeClock ? 0 : 1);
-  placeFixedLabels(); aim(); writeReadout();
+  growJourneys(routeClock ? 0 : 1); routeGroup.visible = journeyOn();
+  placeFixedLabels(); aim(); writeReadout(); if (cutLabels.flight) setHot(-1);
 }
 function growJourneys(p) {                                   // p from 0 to 1: the journey draws itself from start to arrival
   for (const part of parts) {
     if (part.kind === 'tube') { const t = clamp01((p - part.a) / Math.max(part.b - part.a, 1e-6)); part.mesh.visible = t > 0; part.mesh.scale.y = Math.max(t, 1e-4); }
     else if (part.kind === 'dot') { const t = p >= 1 ? 1 : clamp01((p - part.a) * 14); part.mesh.visible = p >= part.a; part.mesh.scale.setScalar(part.mesh.userData.size * (0.4 + 0.6 * ease(t))); }
-    else part.label.alpha = p >= part.a ? 1 : 0;
+    else part.label.alpha = p >= part.a && journeyOn() ? 1 : 0;
   }
 }
 
@@ -458,16 +500,26 @@ function buildFixedLabels() {
   for (let i = 0; i < N; i++) {
     const p = ORDER[i];
     const l = addLabel('layer' + (N > 16 && i % 2 ? ' far' : ''), META.labels[p] + (FUEL.has(p) ? '<i>&#9679;</i>' : ''), new THREE.Vector3(), true); l.ax = -1; layerLabels.push(l);
-    l.el.addEventListener('click', () => { if (!tour) soloLayer(i); });
+    l.el.addEventListener('click', () => { if (!tour) setCut({ from: state.cut.from === p ? null : p }); });
     const r = addLabel('row', 'to ' + META.labels[p], new THREE.Vector3()); r.ax = -1; rowLabels.push(r);
+    r.el.addEventListener('click', () => { if (!tour) setCut({ to: state.cut.to === p ? null : p }); });
   }
-  for (let y = 2030; y <= 2100; y += 5) { const l = addLabel('year', String(y), new THREE.Vector3()); l.day = yearDay(y); l.year = y; l.ax = -0.5; l.ay = 0; }
+  for (let y = 2030; y <= 2100; y += 5) { const l = addLabel('year', String(y), new THREE.Vector3()); l.day = yearDay(y); l.year = y; l.ax = -0.5; l.ay = 0;
+    l.el.addEventListener('click', () => { if (!tour) setCut({ year: state.cut.year === y ? null : y }); }); }
 }
 function placeFixedLabels() {
-  const far = depth(), own = state.solo !== null ? state.solo : LAYER[state.from];
-  layerLabels.forEach((l, i) => { l.pos.set(-0.14 * far, Y(i), -0.14 * far); l.alpha = layerOn(i) ? 1 : 0; });
-  rowLabels.forEach((l, i) => { l.pos.set(-0.025 * far, Y(own) + 0.05, Z(i)); l.alpha = i === own || !rowOn(i) ? 0 : 1; });
-  for (const l of labels) if (l.kind === 'year') { l.pos.set(X(l.day), -0.5, far * 1.03); l.alpha = l.year % 10 === 0 || state.stretch >= 2.5 ? 1 : 0; }
+  const far = depth(), c = state.cut, kind = cutKind(), own = c.from !== null ? LAYER[c.from] : kind ? 0 : LAYER[state.from];
+  const px = c.year !== null ? X(yearMid(c.year)) : 0, wz = c.to !== null ? Z(LAYER[c.to]) : 0;
+  layerLabels.forEach((l, i) => {                            // beside the sheet that is cut out, otherwise left of the cube
+    if (kind === 4) l.pos.set(px, Y(i), -0.03 * far); else if (kind === 2) l.pos.set(-0.03 * far, Y(i), wz); else l.pos.set((kind === 1 ? -0.21 : -0.14) * far, Y(i), -0.14 * far);
+    l.alpha = layerOn(i) && !(kind === 1 && i !== own && (renderer.domElement.clientWidth || 800) < 640) ? 1 : 0;
+  });
+  rowLabels.forEach((l, i) => {
+    if (kind === 4) l.pos.set(px, -0.9 * state.gap, Z(i)); else l.pos.set(-0.025 * far, Y(own) + 0.05, Z(i));
+    l.turn = kind === 4 ? -52 : 0; l.el.classList.toggle('low', kind === 4 && i % 2 === 1 && N > 16 && (renderer.domElement.clientWidth || 800) >= 640); l.alpha = (i === own && kind !== 4 && kind !== 2) || !rowOn(i) || kind === 2 || (kind === 3 && i !== LAYER[c.to]) ? 0 : 1;
+  });
+  for (const l of labels) if (l.kind === 'year') { l.pos.set(X(l.day), kind === 2 ? -0.5 * state.gap - 0.3 : -0.5, kind === 2 ? wz + 0.05 * far : far * 1.05); l.alpha = l.year % 10 === 0 || state.stretch >= 2.5 ? 1 : 0; }
+  placeCutLabels();
 }
 function projectLabels() {
   const w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight, v = new THREE.Vector3();
@@ -476,7 +528,7 @@ function projectLabels() {
     const a = l.alpha * (l.dim ? 0.35 : 1), hide = v.z > 1 || v.z < -1 || a <= 0.01;
     const sx = (v.x * 0.5 + 0.5) * w, sy = (-v.y * 0.5 + 0.5) * h;
     l.el.style.opacity = hide ? 0 : a;
-    l.el.style.transform = hide ? 'translate(-9999px,-9999px)' : `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px) translate(${l.ax * 100}%,${l.ay * 100}%) translate(${l.ax < -0.9 ? -8 : 0}px,0)`;
+    l.el.style.transform = hide ? 'translate(-9999px,-9999px)' : `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px) translate(${l.ax * 100}%,${l.ay * 100}%) translate(${l.ax < -0.9 ? -8 : 0}px,0)${l.turn ? ` rotate(${l.turn}deg)` : ''}`; if (l.turn !== l.wasTurn) { l.wasTurn = l.turn; l.el.style.transformOrigin = l.turn ? '100% 50%' : ''; }
   }
 }
 
@@ -497,62 +549,363 @@ function fly(pose, ms) {
 }
 const cubeBox = () => new THREE.Box3(new THREE.Vector3(-0.2 * depth(), 0, -0.1 * depth()), new THREE.Vector3(X(DAYS), Y(N - 1), depth()));
 const whole = () => state.stretch <= 1.05;
-function framePose() {
-  const pose = poseFor(whole() ? cubeBox() : journeyBox(), VIEW, whole() ? (N > 16 ? 1.0 : 0.84) : 0.8);
+function framePose(dir, box) {
+  const pose = poseFor(box || (whole() ? cubeBox() : journeyBox()), dir || VIEW, whole() ? (N > 16 ? (renderer.domElement.clientWidth < 640 ? 1.36 : 1.0) : 0.84) : 0.8);
   if (N > 16 && whole()) {                                  // two columns of names stand left of the cube: move the picture to the right by their width
     const h = renderer.domElement.clientHeight || 800, dist = pose.pos.distanceTo(pose.target);
     const right = new THREE.Vector3().crossVectors(new THREE.Vector3().subVectors(pose.target, pose.pos).normalize(), new THREE.Vector3(0, 1, 0)).normalize();
-    const shift = -95 * 2 * Math.tan(camera.fov * Math.PI / 360) * dist / h;
+    const narrow = (renderer.domElement.clientWidth || 800) < 640, shift = -(narrow ? 60 : 95) * 2 * Math.tan(camera.fov * Math.PI / 360) * dist / h;
     pose.pos.addScaledVector(right, shift); pose.target.addScaledVector(right, shift);
   }
   return pose;
 }
 function follow() {                                          // keep the viewer's own angle and distance, move along with the journey
-  if (state.solo !== null || tour || whole()) return;
+  if (cutKind() || tour || whole()) return;
   const centre = journeyBox().getCenter(new THREE.Vector3());
   fly({ pos: centre.clone().add(camera.position).sub(controls.target), target: centre }, 650);
 }
-function soloLayer(i) {                                      // one layer alone: the others stay in place, the view rises above it
-  const leaving = state.solo === i;
-  if (state.solo === null) savedPose = { pos: camera.position.clone(), target: controls.target.clone() };
-  state.solo = leaving ? null : i; aim(); placeFixedLabels();
-  if (leaving) { if (savedPose) fly(savedPose, 800); return; }
-  const b = whole() ? cubeBox() : journeyBox(); b.min.y = b.max.y = Y(i);
-  fly(poseFor(b, new THREE.Vector3(-0.22, 0.84, 0.5).normalize(), 0.92), 800);
+/* ------------------------------------------------------------------ cuts through the cube
+   Three cuts, alone or together: a layer (every flight from one place), a wall (every flight to one place) and a
+   cross-section (every flight that leaves in one year). The flights themselves come from flights.js: the cheapest
+   flight of every route in every year. Two cuts meet in a line, three in one flight. */
+const FIRSTYEAR = new Date((META.jd0 - 2440587.5) * 864e5).getUTCFullYear(), LASTYEAR = dateOf(DAYS - 1).getUTCFullYear(), YEARS = LASTYEAR - FIRSTYEAR + 1;
+const yearFrom = y => Math.max(0, yearDay(y)), yearTo = y => Math.min(DAYS, yearDay(y + 1)), yearMid = y => (yearFrom(y) + yearTo(y)) / 2;
+const isBody = p => META.parent[p] < 0;                      // moons and Earth-Moon L1 use the flights of their planet
+let FL = null, flWaiting = null, ruler, rulerPick, wall, plate, slab, ghost, flightMesh, flightMat, landings, shown = [], hot = -1, growClock = null, wallClock = null, yearsClock = null, cutLabels = {}, listAll = false, hull, cross;
+
+window.CUBE_FLIGHTS_READY = null;
+function haveFlights() {                                     // true once the flights are in memory; otherwise fetch them, then draw again
+  if (FL) return true;
+  if (!flWaiting) flWaiting = new Promise((resolve, reject) => {
+    const tag = document.createElement('script'); tag.src = 'flights.js'; tag.onload = resolve; tag.onerror = () => reject(new Error('flights.js did not load')); document.head.append(tag);
+  }).then(() => unpack(window.CUBE_FLIGHTS.data)).then(u8 => {
+    const S = N * N * YEARS, u16 = k => new Uint16Array(u8.slice(2 * S * k, 2 * S * (k + 1)).buffer), dv = u16(2);
+    const best = new Uint16Array(N * N).fill(65535), usual = new Uint16Array(N * N), bestYear = new Uint8Array(N * N);
+    for (let p = 0; p < N * N; p++) {                        // per route: its cheapest year and its middle year
+      const v = Array.from(dv.subarray(p * YEARS, (p + 1) * YEARS));
+      v.forEach((x, y) => { if (x < best[p]) { best[p] = x; bestYear[p] = y; } });
+      v.sort((a, b) => a - b); usual[p] = v[YEARS >> 1];
+    }
+    FL = { day: u16(0), tof: u16(1), dv, best, usual, bestYear }; if (cutKind()) refreshCuts(false);
+  }).catch(e => { $('cutList').innerHTML = '<p>The flights did not load. Reload the page to try again.</p>'; console.error(e); });
+  return false;
+}
+const flightOf = (from, to, year) => {                       // one flight; null where the data has none
+  const p = from * N + to, i = p * YEARS + year - FIRSTYEAR, dv = FL.dv[i];
+  return dv === 65535 ? null : { from, to, year, day: FL.day[i], tof: FL.tof[i], dv: dv / 100, over: (dv - FL.best[p]) / 100, saves: (FL.usual[p] - dv) / 100 };
+};
+function flightsShown() {                                    // the flights that belong to the cuts
+  const c = state.cut, out = [], kind = cutKind(), add = f => { if (f) out.push(f); };
+  if (kind === 3) { for (let y = FIRSTYEAR; y <= LASTYEAR; y++) add(flightOf(c.from, c.to, y)); return out; }
+  for (let a = 0; a < N; a++) if (c.from === null || c.from === a) for (let b = 0; b < N; b++) if (a !== b && (c.to === null || c.to === b))
+    add(flightOf(a, b, c.year !== null ? c.year : FIRSTYEAR + FL.bestYear[a * N + b]));      // no year chosen: the best window of each route
+  return out;
+}
+
+const ramp = t => { const m = (a, b, k) => a.map((x, i) => mix(x, b[i], k)), A = [0.96, 0.75, 0.29], B = [0.93, 0.48, 0.13], C = [0.79, 0.19, 0.11]; return t < 0.5 ? m(A, B, t * 2) : m(B, C, clamp01(t * 2 - 1)); };
+const FVERT = `
+attribute vec3 aEnd; attribute vec2 aCorner; attribute vec4 aLook; attribute float aId;
+uniform float uGrow; uniform float uWidth; uniform float uHot; uniform vec2 uRes;
+varying vec3 vCol; varying float vGlow; varying float vT; varying float vSide; varying float vPhase; varying float vHot;
+void main() {                                                // a line of constant width on the screen, from the window to the landing
+  vec4 a = projectionMatrix * modelViewMatrix * vec4(position, 1.0), b = projectionMatrix * modelViewMatrix * vec4(mix(position, aEnd, uGrow), 1.0);
+  vHot = uHot > -0.5 && abs(aId - uHot) < 0.5 ? 1.0 : 0.0;
+  vec2 d = (b.xy / b.w - a.xy / a.w) * uRes; d = length(d) < 1e-3 ? vec2(1.0, 0.0) : normalize(d);
+  vec4 p = aCorner.x < 0.5 ? a : b; p.xy += vec2(-d.y, d.x) / uRes * uWidth * (1.0 + 2.0 * vHot) * aCorner.y * p.w;
+  vCol = aLook.rgb; vGlow = aLook.a; vT = aCorner.x; vSide = aCorner.y; vPhase = fract(aId * 0.618); vHot = vHot; gl_Position = p;
+}`;
+const FFRAG = `
+precision highp float; uniform float uTime; uniform float uPulse;
+varying vec3 vCol; varying float vGlow; varying float vT; varying float vSide; varying float vPhase; varying float vHot;
+void main() {
+  float s = fract(vT - uTime * 0.16 + vPhase), light = smoothstep(0.90, 1.0, s) * uPulse;      // a light runs along the flight
+  float a = vGlow * (0.42 + 0.9 * light) + vHot; gl_FragColor = vec4(mix(vCol, vec3(1.0), 0.35 * light + 0.5 * vHot), a * (1.0 - smoothstep(0.55, 1.0, abs(vSide))));
+}`;
+const PFRAG = `
+precision highp float; uniform sampler2D t0; uniform float uRows; uniform float uSpan; uniform float uAlpha; uniform float uFrom; uniform float uTo; varying vec2 vUv;
+void main() {                                                // the cross-section: one tile per route, coloured by its cheapest flight of the year
+  vec2 g = vUv * uRows; vec2 id = floor(g); vec2 f = fract(g); vec4 c = texture2D(t0, (id + 0.5) / uRows);
+  float e = c.r * 255.0; float t = e * 0.1 / uSpan; vec2 w = fwidth(g) * 0.8; vec2 q = smoothstep(vec2(0.07) - w, vec2(0.07) + w, f) * (1.0 - smoothstep(vec2(0.93) - w, vec2(0.93) + w, f));
+  float tile = q.x * q.y;
+  vec3 col = t < 0.5 ? mix(vec3(0.96, 0.75, 0.29), vec3(0.93, 0.48, 0.13), t * 2.0) : mix(vec3(0.93, 0.48, 0.13), vec3(0.79, 0.19, 0.11), clamp(t * 2.0 - 1.0, 0.0, 1.0));
+  float glow = e > 254.5 ? 0.0 : (t < 1.0 ? 0.16 + 0.84 * pow(1.0 - t, 1.2) : 0.0);
+  if (c.g > 0.5) { tile = 1.0 - smoothstep(0.10, 0.18, length(f - 0.5)); glow = 0.7; }       // open every day: a dot
+  if (c.b > 0.5) { glow = 0.0; }
+  float lit = (uFrom < -0.5 || abs(id.y - uFrom) < 0.5) && (uTo < -0.5 || abs(id.x - uTo) < 0.5) ? 1.0 : 0.16;
+  vec3 back = vec3(0.035, 0.05, 0.085) + (c.b > 0.5 ? 0.09 : 0.03) * q.x * q.y;
+  gl_FragColor = vec4(mix(back, col, glow * tile * lit), uAlpha * mix(0.80, 1.0, glow * tile * lit));
+}`;
+
+function buildCuts() {
+  const line = (color, opacity) => new THREE.LineBasicMaterial({ color, transparent: true, opacity });
+  const quad = (pts, uv) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex([0, 1, 2, 0, 2, 3]); return g; };
+  const loop = pts => new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts.map(p => new THREE.Vector3(...p))), line(0xf2b84b, 0.75));
+  // the calendar as a ruler along the lower front edge: one tick per year, a click makes the cut
+  ruler = new THREE.Group(); const ticks = [];
+  for (let y = FIRSTYEAR + 1; y <= LASTYEAR; y++) { const d = yearDay(y); ticks.push(new THREE.Vector3(d, 0, 1.004), new THREE.Vector3(d, 0, y % 10 ? 1.02 : 1.036)); }
+  ruler.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(ticks), line(0x8d99b0, 0.75)));
+  rulerPick = new THREE.Mesh(quad([0, 0, 0.995, DAYS, 0, 0.995, DAYS, 0, 1.12, 0, 0, 1.12], [0, 0, 1, 0, 1, 1, 0, 1]), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
+  ruler.add(rulerPick);
+  // the wall: every flight to one place
+  wall = new THREE.Group(); wall.visible = false;
+  wall.cells = new THREE.Mesh(quad([0, 0, 0, DAYS, 0, 0, DAYS, N, 0, 0, N, 0], [0, 0, 1, 0, 1, 1, 0, 1]), new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending, extensions: { derivatives: true },
+    uniforms: { t0: { value: null }, t1: { value: null }, t2: { value: null }, uDays: { value: DAYS }, uW1: { value: 1 }, uW2: { value: 1 }, uRows: { value: N }, uSpan: { value: state.span }, uAlpha: { value: 1 }, uReveal: { value: DAYS + 1 }, uFogNear: { value: 1e5 }, uFogFar: { value: 2e5 } } }));
+  wall.floor = new THREE.Mesh(wall.cells.geometry, new THREE.MeshBasicMaterial({ color: 0x0a101c, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }));
+  const dec = []; for (let y = 2030; y <= 2100; y += 10) dec.push(new THREE.Vector3(yearDay(y), 0, 0), new THREE.Vector3(yearDay(y), N, 0));
+  wall.add(wall.floor, wall.cells, loop([[0, 0, 0], [DAYS, 0, 0], [DAYS, N, 0], [0, N, 0]]), new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(dec), line(0x8d99b0, 0.3)));
+  wall.floor.renderOrder = 1; wall.cells.renderOrder = 2;
+  // the cross-section: every route in one year
+  plate = new THREE.Group(); plate.visible = false; plate.x = null;
+  plate.cells = new THREE.Mesh(quad([0, 0, 0, 0, 0, N, 0, N, N, 0, N, 0], [0, 0, 1, 0, 1, 1, 0, 1]), new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: PFRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide, extensions: { derivatives: true },
+    uniforms: { t0: { value: null }, uRows: { value: N }, uSpan: { value: state.span }, uAlpha: { value: 0.94 }, uFrom: { value: -1 }, uTo: { value: -1 } } }));
+  plate.cells.renderOrder = 3; plate.add(plate.cells, loop([[0, 0, 0], [0, 0, N], [0, N, N], [0, N, 0]]));
+  const box = () => new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1).translate(0.5, 0.5, 0.5)), line(0xf2b84b, 0.55));
+  slab = box(); ghost = box(); slab.visible = ghost.visible = false;
+  // the flights
+  const max = N * N, g = new THREE.BufferGeometry(), idx = [], corner = [], ids = [];
+  for (let i = 0; i < max; i++) { idx.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 1, i * 4 + 3, i * 4 + 2); corner.push(0, -1, 0, 1, 1, -1, 1, 1); ids.push(i, i, i, i); }
+  const dyn = (name, size) => { const a = new THREE.BufferAttribute(new Float32Array(max * 4 * size), size); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(name, a); };
+  dyn('position', 3); dyn('aEnd', 3); dyn('aLook', 4); g.setAttribute('aCorner', new THREE.Float32BufferAttribute(corner, 2)); g.setAttribute('aId', new THREE.Float32BufferAttribute(ids, 1)); g.setIndex(idx);
+  flightMat = new THREE.ShaderMaterial({ vertexShader: FVERT, fragmentShader: FFRAG, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+    uniforms: { uGrow: { value: 1 }, uWidth: { value: 1.5 }, uHot: { value: -1 }, uRes: { value: new THREE.Vector2(1000, 800) }, uTime: { value: 0 }, uPulse: { value: calm ? 0 : 1 } } });
+  flightMesh = new THREE.Mesh(g, flightMat); flightMesh.frustumCulled = false; flightMesh.renderOrder = 8; flightMesh.visible = false;
+  const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(max * 3), 3)); lg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(max * 3), 3));
+  const dot = document.createElement('canvas'); dot.width = dot.height = 64; const pen = dot.getContext('2d'), glow = pen.createRadialGradient(32, 32, 4, 32, 32, 31);
+  glow.addColorStop(0, '#fff'); glow.addColorStop(0.55, '#fff'); glow.addColorStop(1, 'rgba(255,255,255,0)'); pen.fillStyle = glow; pen.fillRect(0, 0, 64, 64);
+  landings = new THREE.Points(lg, new THREE.PointsMaterial({ map: new THREE.CanvasTexture(dot), size: 3.4, sizeAttenuation: false, vertexColors: true, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending }));
+  landings.frustumCulled = false; landings.renderOrder = 9; landings.visible = false;
+  hull = box(); hull.material.color.set(0x8d99b0); hull.material.opacity = 0.28; hull.visible = false;      // the outline of the cube, for orientation while most layers are out of sight
+  cross = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xfff0c8, transparent: true, opacity: 0.85, depthTest: false })); cross.renderOrder = 7; cross.frustumCulled = false; cross.visible = false;
+  scene.add(ruler, wall, plate, slab, ghost, hull, cross, flightMesh, landings);
+}
+function boxAt(b, y) { b.position.set(X(yearFrom(y)), -0.5 * state.gap, 0); b.scale.set(Math.max(X(yearTo(y)) - X(yearFrom(y)), 0.01), N * state.gap, depth()); }
+function placeCuts() {
+  const c = state.cut, kind = cutKind(), far = depth(), end = X(DAYS), bottom = -0.5 * state.gap, high = (N - 0.5) * state.gap;
+  ruler.scale.set(cw(), 1, far); ruler.position.set(0, kind === 2 ? bottom - 0.3 : -0.5, kind === 2 ? Z(LAYER[c.to]) - far : 0);     // the calendar stands below the wall when only the wall is there
+  hull.position.set(0, bottom, 0); hull.scale.set(end, high - bottom, far); hull.visible = kind > 0;
+  const lines = [], V = (x, y, z) => lines.push(new THREE.Vector3(x, y, z)), y0 = c.from !== null ? Y(LAYER[c.from]) : 0, z0 = c.to !== null ? Z(LAYER[c.to]) : 0, x0 = c.year !== null ? X(yearMid(c.year)) : 0;
+  if ((kind & 3) === 3) { V(0, y0, z0); V(end, y0, z0); } if ((kind & 5) === 5) { V(x0, y0, 0); V(x0, y0, far); } if ((kind & 6) === 6) { V(x0, bottom, z0); V(x0, high, z0); }    // where two cuts meet
+  cross.visible = lines.length > 0; if (cross.visible) { cross.geometry.dispose(); cross.geometry = new THREE.BufferGeometry().setFromPoints(lines); }
+  wall.scale.set(cw(), state.gap, 1); if (c.to !== null) wall.position.set(0, -0.5 * state.gap, Z(LAYER[c.to]));
+  plate.scale.set(1, state.gap, state.rows); plate.position.y = -0.5 * state.gap;
+  if (c.year !== null) { plate.goal = X(yearMid(c.year)); if (plate.x === null || calm) plate.x = plate.goal; plate.position.x = plate.x; boxAt(slab, c.year); } else plate.x = null;
+}
+function buildCutLabels() { for (const k of ['to', 'year']) { cutLabels[k] = addLabel('cut', '', new THREE.Vector3()); cutLabels[k].alpha = 0; cutLabels[k].ax = -0.5; cutLabels[k].ay = -1.2; }
+  const f = cutLabels.flight = addLabel('flight', '', new THREE.Vector3()); f.alpha = 0; f.ax = 0; f.ay = -0.5; }
+function placeCutLabels() {
+  if (!cutLabels.to) return;
+  const c = state.cut, top = Y(N - 1) + 0.5 * state.gap, l = cutLabels;
+  l.to.alpha = c.to !== null ? 1 : 0; l.year.alpha = c.year !== null ? 1 : 0;
+  if (c.to !== null) { l.to.el.textContent = `To ${META.labels[c.to]}`; l.to.pos.set(X(DAYS) * (c.year !== null && c.year < 2064 ? 0.86 : 0.14), top, Z(LAYER[c.to])); }
+  if (c.year !== null) { l.year.el.textContent = c.year; l.year.pos.set(X(yearMid(c.year)), top, depth() * (c.to !== null && LAYER[c.to] < N / 2 ? 0.85 : c.to !== null ? 0.15 : 0.5)); }
+}
+
+let wallTo = null;
+function refreshCuts(moved) {                                // rebuild what the current cuts need, then draw
+  const c = state.cut, kind = cutKind(), ready = kind ? haveFlights() : !!FL;
+  wall.visible = c.to !== null; wall.cells.material.uniforms.uSpan.value = plate.cells.material.uniforms.uSpan.value = state.span;
+  if (c.to !== null && wallTo !== c.to) {
+    const u = wall.cells.material.uniforms, tx = textures(r => [ORDER[r], c.to]);
+    for (const k of ['t0', 't1', 't2']) { if (u[k].value) u[k].value.dispose(); u[k].value = tx[k]; }
+    u.uW1.value = tx.w1; u.uW2.value = tx.w2; wallClock = calm ? null : performance.now(); u.uReveal.value = calm ? DAYS + 1 : 0;
+  }
+  wallTo = c.to;
+  plate.visible = slab.visible = c.year !== null && ready;
+  if (plate.visible) {
+    const u = plate.cells.material.uniforms, base = new Uint8Array(N * N * 4);
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+      const a = ORDER[i], b = ORDER[j], o = (i * N + j) * 4, f = a === b ? null : flightOf(a, b, c.year);
+      base[o] = f ? Math.min(254, Math.round(f.over * 10)) : 255; base[o + 1] = a !== b && flat[a * N + b] ? 255 : 0; base[o + 2] = a === b ? 255 : 0; base[o + 3] = 255;
+    }
+    if (u.t0.value) u.t0.value.dispose();
+    const t = new THREE.DataTexture(base, N, N, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.NearestFilter; t.needsUpdate = true; u.t0.value = t;
+    u.uFrom.value = c.from === null ? -1 : LAYER[c.from]; u.uTo.value = c.to === null ? -1 : LAYER[c.to];
+  }
+  plate.cells.material.uniforms.uAlpha.value = kind === 4 ? 0.94 : 0.6; shown = kind && ready ? flightsShown() : []; drawFlights(kind);
+  placeCuts(); placeFixedLabels(); aim(); syncControls(); writeCut(ready); writeAddress();
+  routeGroup.visible = journeyOn(); for (const part of parts) if (part.kind === 'label') part.label.alpha = journeyOn() ? 1 : 0;
+  if (moved && !tour) fly(kind ? cutPose() : savedPose || framePose(), 900);
+}
+function drawFlights(kind) {
+  const g = flightMesh.geometry, p = g.attributes.position.array, e = g.attributes.aEnd.array, k = g.attributes.aLook.array, lp = landings.geometry.attributes.position.array, lc = landings.geometry.attributes.color.array;
+  let marks = 0; const single = kind === 7;
+  shown.forEach((f, i) => {
+    const i0 = LAYER[f.from], i1 = LAYER[f.to], land = f.day + f.tof / STEP, cutoff = land > DAYS ? (DAYS - f.day) / (land - f.day) : 1;     // a flight that lands after 2100 leaves the cube
+    const a = [X(f.day), Y(i0), Z(i1)], b = [X(Math.min(land, DAYS)), mix(Y(i0), Y(i1), cutoff), Z(i1)], t = f.over / state.span, col = ramp(clamp01(t));
+    const glow = single ? 1 : flat[f.from * N + f.to] ? 0.25 : t < 1 ? 0.22 + 0.78 * Math.pow(1 - t, 1.3) : kind === 4 ? 0.05 : 0.16;
+    for (let v = 0; v < 4; v++) { p.set(a, (i * 4 + v) * 3); e.set(b, (i * 4 + v) * 3); k.set([...col, glow], (i * 4 + v) * 4); }
+    if (cutoff === 1) { lp.set(b, marks * 3); lc.set(col.map(x => x * Math.min(1, glow * 1.3)), marks * 3); marks++; }
+  });
+  for (const n of ['position', 'aEnd', 'aLook']) g.attributes[n].needsUpdate = true;
+  landings.geometry.attributes.position.needsUpdate = landings.geometry.attributes.color.needsUpdate = true;
+  g.setDrawRange(0, shown.length * 6); landings.geometry.setDrawRange(0, marks); landings.material.size = kind === 4 ? 3 : 6;
+  const fine = Math.max(0.45, Math.min(1, renderer.domElement.clientWidth / 800)); landings.material.size *= fine; flightMat.uniforms.uWidth.value = (single ? 5 : kind === 4 ? 1.5 : 2.6) * fine; flightMesh.visible = landings.visible = shown.length > 0; setHot(-1);
+  growClock = calm || !shown.length ? null : performance.now(); flightMat.uniforms.uGrow.value = growClock ? 0 : 1; landings.material.opacity = growClock ? 0 : 1;
+}
+function runCuts(now) {                                      // called for every frame
+  if (plate.visible && plate.x !== plate.goal) { plate.x = Math.abs(plate.goal - plate.x) < 0.02 ? plate.goal : mix(plate.x, plate.goal, 1 - Math.exp(-frameMs / 80)); plate.position.x = plate.x; }
+  if (wallClock !== null) { const t = clamp01((now - wallClock) / 900); wall.cells.material.uniforms.uReveal.value = t >= 1 ? DAYS + 1 : ease(t) * DAYS; if (t >= 1) wallClock = null; }
+  if (growClock !== null) { const t = clamp01((now - growClock) / (yearsClock ? 520 : 1000)); flightMat.uniforms.uGrow.value = ease(t); landings.material.opacity = clamp01(t * 3 - 2); if (t >= 1) growClock = null; }
+  flightMat.uniforms.uTime.value = (now / 1000) % 1000;
+  if (yearsClock !== null && now - yearsClock > 950) { if (state.cut.year >= LASTYEAR) stopYears(); else { yearsClock = now; setCut({ year: state.cut.year + 1 }, true); } }
+}
+function stopYears() { yearsClock = null; $('yearPlay').textContent = 'Play'; }
+function setHot(i) {                                         // the flight under the pointer is drawn bright and named; a single flight always is
+  hot = i; if (!flightMat) return; flightMat.uniforms.uHot.value = i;
+  const l = cutLabels.flight, f = shown[i >= 0 ? i : cutKind() === 7 ? 0 : -1]; if (!l) return; l.alpha = f && !state.showJourney ? 1 : 0; if (!f) return;
+  l.el.textContent = `${META.labels[f.from]} to ${META.labels[f.to]} \u00b7 ${flat[f.from * N + f.to] ? 'any day' : fmtDate(f.day)} \u00b7 ${f.dv.toFixed(1)} km/s`;
+  l.pos.set(X(Math.min(f.day + f.tof / STEP, DAYS)), Y(LAYER[f.to]) + 1.5, Z(LAYER[f.to]) + 1.5);
+}
+const hotFor = (from, to, year) => shown.findIndex(f => f.from === from && f.to === to && (cutKind() !== 3 || f.year === year));
+function ghostYear(y) { ghost.visible = y !== null && y !== state.cut.year; if (ghost.visible) { boxAt(ghost, y); ghost.material.opacity = 0.35; } }
+
+function setCut(change, keepView) {                          // change one or more of the three cuts
+  const c = state.cut, was = cutKind(); if (tour && !keepView) return;
+  Object.assign(c, change);
+  if (c.from !== null && c.from === c.to) { if ('from' in change) c.to = null; else c.from = null; }
+  if (!('year' in change) || c.year === null) stopYears();
+  const kind = cutKind(); listAll = false; stopPlay(); if (kind) state.showJourney = false;
+  if (!was && kind) savedPose = { pos: camera.position.clone(), target: controls.target.clone() };
+  ghostYear(null); refreshCuts(kind !== was && !keepView);
+}
+function cutPose() {                                         // each kind of cut has its own side to look from
+  const k = cutKind(), b = whole() ? cubeBox() : journeyBox();
+  if (!whole() && state.cut.year !== null) { const x = X(yearMid(state.cut.year)); b.min.x = x - depth() * 0.2; b.max.x = x + depth() * 0.8; }
+  if (k === 2) { b.min.z = b.max.z = Z(LAYER[state.cut.to]); b.min.y = -0.12 * depth(); }
+  const dir = k === 1 ? [-0.31, 0.79, 0.53] : k === 2 ? [-0.16, 0.16, 0.97] : k === 4 ? [-0.74, 0.36, 0.57] : k === 3 ? [-0.38, 0.46, 0.80] : VIEW.toArray();
+  return framePose(new THREE.Vector3(...dir).normalize(), b);
+}
+
+/* the flights of the cut as a table; a click cuts to that route */
+const shortDate = day => dateOf(day).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+function writeCut(ready) {
+  const box = $('cutList'), c = state.cut, kind = cutKind(), name = p => META.labels[p]; box.textContent = '';
+  if (!kind) { box.innerHTML = '<p>Choose a place or a year here, or click a name or a year in the cube.</p>'; return; }
+  const title = kind === 4 ? `Leaving in ${c.year}` : `${c.from !== null ? (c.to !== null ? name(c.from) : 'From ' + name(c.from)) : ''}${c.to !== null ? (c.from !== null ? ' to ' : 'To ') + name(c.to) : ''}${c.year !== null ? ' in ' + c.year : ''}`;
+  const h = document.createElement('h3'); h.textContent = title[0].toUpperCase() + title.slice(1); box.append(h);
+  const p = document.createElement('p'); box.append(p);
+  if (!ready) { p.textContent = 'Loading the flights \u2026'; return; }
+  let rows, head, cells, count = 10;
+  if (kind === 4) {
+    const own = shown.filter(f => isBody(f.from) && isBody(f.to)), good = own.filter(f => f.over < state.span).length;
+    rows = own.filter(f => f.over < state.span && f.saves > 0).sort((a, b) => b.saves - a.saves);
+    p.textContent = `${good} of the ${own.length} routes between bodies have a flight within ${state.span} km/s of their best. These gain most against a usual year:`;
+    head = ['Flight', 'Leaves', 'km/s', 'saves']; cells = f => [`${name(f.from)} to ${name(f.to)}`, shortDate(f.day), f.dv.toFixed(1), f.saves.toFixed(1)];
+  } else if (kind === 3) {
+    rows = [...shown].sort((a, b) => a.dv - b.dv); p.textContent = 'The cheapest flight of each year, best years first:';
+    head = ['Leaves', 'Takes', 'km/s']; cells = f => [fmtDate(f.day), fmtDays(f.tof), f.dv.toFixed(2)];
+  } else if (kind === 7) {
+    rows = shown; p.textContent = rows.length ? 'The three cuts meet in one flight, the cheapest of that year:' : 'No flight in the data for this year.';
+    head = ['Leaves', 'Takes', 'km/s']; cells = f => [fmtDate(f.day), fmtDays(f.tof), f.dv.toFixed(2)];
+  } else {
+    const from = c.from !== null; rows = [...shown].sort((a, b) => a.dv - b.dv);
+    p.textContent = c.year !== null ? `The cheapest flight ${from ? 'to' : 'from'} each place in this year:` : `The best window ${from ? 'to' : 'from'} each place until 2100, cheapest first:`;
+    head = [from ? 'To' : 'From', 'Leaves', 'Takes', 'km/s']; cells = f => [name(from ? f.to : f.from), flat[f.from * N + f.to] ? 'any day' : fmtDate(f.day), fmtDays(f.tof), f.dv.toFixed(1)];
+  }
+  const t = document.createElement('table'), tb = document.createElement('tbody'), num = head.length - (kind === 4 ? 2 : c.from !== null && c.to !== null ? 2 : 2);
+  t.innerHTML = `<thead><tr>${head.map((x, i) => `<th${i >= num ? ' class="n"' : ''}>${x}</th>`).join('')}</tr></thead>`;
+  for (const f of listAll ? rows : rows.slice(0, count)) {
+    const tr = document.createElement('tr'); tr.tabIndex = 0;
+    cells(f).forEach((x, i) => { const td = document.createElement('td'); td.textContent = x; if (i >= num) td.className = 'n'; tr.append(td); });
+    const go = () => kind === 7 ? choose({ from: f.from, to: f.to, day: f.day }) : setCut(kind === 3 ? { year: f.year } : { from: f.from, to: f.to });
+    tr.addEventListener('click', go); tr.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    tr.addEventListener('pointerenter', () => setHot(shown.indexOf(f))); tr.addEventListener('pointerleave', () => setHot(-1)); tb.append(tr);
+  }
+  t.append(tb); box.append(t);
+  const btns = document.createElement('div'); btns.className = 'btns'; const button = (text, fn, cls) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; if (cls) b.className = cls; b.addEventListener('click', fn); btns.append(b); };
+  if (kind === 7 && rows.length && rows[0].day < STARTS) button('Plan the journey from this day', () => choose({ from: c.from, to: c.to, day: rows[0].day }), 'main');
+  if (!listAll && rows.length > count) button(`Show all ${rows.length}`, () => { listAll = true; writeCut(true); });
+  button('Whole cube', () => setCut({ from: null, to: null, year: null }));
+  box.append(btns);
+}
+function buildCutControls() {
+  for (const id of ['cutFrom', 'cutTo']) for (const p of ORDER) { const o = document.createElement('option'); o.value = p; o.textContent = META.labels[p]; $(id).append(o); }
+  for (let y = FIRSTYEAR; y <= LASTYEAR; y++) { const o = document.createElement('option'); o.value = o.textContent = y; $('cutYear').append(o); }
+  const val = e => e.target.value === '' ? null : +e.target.value;
+  $('cutFrom').addEventListener('change', e => setCut({ from: val(e) })); $('cutTo').addEventListener('change', e => setCut({ to: val(e) })); $('cutYear').addEventListener('change', e => { stopYears(); setCut({ year: val(e) }); });
+  $('cutSwap').addEventListener('click', () => setCut({ from: state.cut.to, to: state.cut.from }));
+  const step = d => { stopYears(); setCut({ year: state.cut.year === null ? (d > 0 ? FIRSTYEAR : LASTYEAR) : Math.max(FIRSTYEAR, Math.min(LASTYEAR, state.cut.year + d)) }); };
+  $('yearPrev').addEventListener('click', () => step(-1)); $('yearNext').addEventListener('click', () => step(1));
+  $('yearPlay').addEventListener('click', () => {
+    if (yearsClock !== null) return stopYears();
+    if (state.cut.year === null || state.cut.year >= LASTYEAR) setCut({ year: FIRSTYEAR });
+    yearsClock = performance.now(); $('yearPlay').textContent = 'Pause';
+  });
+}
+
+/* the cut is part of the address, so that a view can be shared: #from=earth&to=mars&year=2033 */
+function readCut(v) {
+  const place = x => Number.isInteger(x) && x >= 0 && x < N ? x : null, c = state.cut;
+  c.from = place(v.from); c.to = place(v.to); c.year = Number.isInteger(v.year) && v.year >= FIRSTYEAR && v.year <= LASTYEAR ? v.year : null; if (c.from !== null && c.from === c.to) c.to = null;
+}
+function readAddress() {
+  const q = new URLSearchParams(location.hash.slice(1)); if (!q.has('from') && !q.has('to') && !q.has('year')) return;
+  const place = k => { const i = META.nodes.indexOf(q.get(k)); return i < 0 ? null : i; };
+  readCut({ from: place('from'), to: place('to'), year: q.has('year') ? parseInt(q.get('year'), 10) : null });
+}
+function writeAddress() {
+  const c = state.cut, q = []; if (c.from !== null) q.push('from=' + META.nodes[c.from]); if (c.to !== null) q.push('to=' + META.nodes[c.to]); if (c.year !== null) q.push('year=' + c.year);
+  try { history.replaceState(null, '', q.length ? '#' + q.join('&') : location.pathname + location.search); } catch (e) { /* an embedded page may not change its address */ }
 }
 
 /* ------------------------------------------------------------------ hover and click */
 let pointer = null, down = null;
 function pick(ev) {
-  const r = renderer.domElement.getBoundingClientRect();
+  const r = renderer.domElement.getBoundingClientRect(), kind = cutKind(), clamp = (x, n) => Math.max(0, Math.min(n - 1, Math.floor(x)));
   mouse.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(mouse, camera);
-  const hit = ray.intersectObjects(layers.filter(L => L.alpha > 0.15).map(L => L.cells))[0];
+  const seen = layers.filter(L => L.alpha > 0.15).map(L => L.cells); if (wall.visible) seen.push(wall.cells); if (plate.visible) seen.push(plate.cells);
+  const hit = ray.intersectObjects(seen)[0], rule = ray.intersectObject(rulerPick)[0];
+  if (rule && (!hit || rule.distance < hit.distance)) return { year: dateOf(rule.uv.x * DAYS).getUTCFullYear() };
   if (!hit) return null;
-  const day = Math.min(DAYS - 1, Math.floor(hit.uv.x * DAYS)), row = Math.min(N - 1, Math.floor(hit.uv.y * N)), layer = hit.object.userData.layer;
-  return { from: ORDER[layer], to: ORDER[row], day, layer, row };
+  if (hit.object === plate.cells) {
+    const row = clamp(hit.uv.x * N, N), layer = clamp(hit.uv.y * N, N), from = ORDER[layer], to = ORDER[row], f = from === to ? null : flightOf(from, to, state.cut.year);
+    return { from, to, day: f ? f.day : 0, layer, row, tile: true, flight: f };
+  }
+  const day = clamp(hit.uv.x * DAYS, DAYS), band = clamp(hit.uv.y * N, N);
+  if (hit.object === wall.cells) return { from: ORDER[band], to: state.cut.to, day, layer: band, row: LAYER[state.cut.to], wall: true };
+  const layer = hit.object.userData.layer; return { from: ORDER[layer], to: ORDER[band], day, layer, row: band };
 }
-const canPlan = c => c && c.from !== c.to && DEST[c.from] !== undefined && DEST[c.to] !== undefined && c.day < STARTS;   // start dates end in 2077
+const canPlan = c => c && !c.tile && c.year === undefined && c.from !== c.to && DEST[c.from] !== undefined && DEST[c.to] !== undefined && c.day < STARTS;   // start dates end in 2077
+function clickAt(c) {
+  if (!c) return;
+  if (c.year !== undefined) setCut({ year: state.cut.year === c.year ? null : c.year });
+  else if (c.tile) { if (c.from !== c.to) setCut(state.cut.from === c.from && state.cut.to === c.to ? { from: null, to: null } : { from: c.from, to: c.to }); }
+  else choose(c);
+}
 function hover(ev) {
   const tip = $('tip'), c = tour ? null : pick(ev);
-  renderer.domElement.classList.toggle('cell', !!canPlan(c));
-  const hr = c ? c.row : -1;
-  if (hr !== hitRow) { hitRow = hr; const own = state.solo !== null ? state.solo : LAYER[state.from]; rowLabels.forEach((l, i) => { l.el.classList.toggle('hit', i === hr); l.alpha = i === own || !rowOn(i) ? 0 : 1; }); }
-  if (!c) { tip.style.display = 'none'; hoverBox.visible = false; return; }
-  hoverBox.visible = c.from !== c.to;
-  hoverBox.position.set(X(c.day), Y(c.layer) + 0.06, c.row * state.rows); hoverBox.scale.set(cw(), 1, state.rows);
-  const q = heat[(c.from * N + c.to) * DAYS + c.day];
-  const head = `From <b>${META.labels[c.from]}</b> to <b>${META.labels[c.to]}</b>`;
-  tip.innerHTML = c.from === c.to ? `<b>${META.labels[c.from]}</b>: a ship waits in this row`
-    : q === 255 ? `${head}<br>leaving ${fmtDate(c.day)}: no flight in the data`
-    : `${head}<br>leaving ${fmtDate(c.day)}: ${q >= 254 ? 'over 25' : (q * 0.1).toFixed(1)} km/s<br>best window on this route: ${lo[c.from * N + c.to].toFixed(1)} km/s${canPlan(c) ? '<br>Click to plan from here.' : ''}`;
+  renderer.domElement.classList.toggle('cell', !!c && (c.year !== undefined || !!c.tile || !!canPlan(c)));
+  const hr = c && c.row !== undefined ? c.row : -1;
+  if (hr !== hitRow) { hitRow = hr; placeFixedLabels(); rowLabels.forEach((l, i) => l.el.classList.toggle('hit', i === hr)); }
+  ghostYear(c && c.year !== undefined ? c.year : null);
+  if (!c) { tip.style.display = 'none'; hoverBox.visible = false; setHot(-1); return; }
+  hoverBox.visible = c.year === undefined && c.from !== c.to;
+  if (c.year !== undefined) { tip.innerHTML = `<b>${c.year}</b><br>${c.year === state.cut.year ? 'Click to close this cut.' : 'Click for every flight of this year.'}`; setHot(-1); }
+  else {
+    const head = `From <b>${META.labels[c.from]}</b> to <b>${META.labels[c.to]}</b>`;
+    if (c.tile) {
+      hoverBox.rotation.set(0, 0, Math.PI / 2); hoverBox.position.set(plate.x - 0.05, (c.layer - 0.5) * state.gap, c.row * state.rows); hoverBox.scale.set(state.gap, 1, state.rows);
+      const f = c.flight, best = f ? FIRSTYEAR + FL.bestYear[c.from * N + c.to] : 0; setHot(hotFor(c.from, c.to, state.cut.year));
+      tip.innerHTML = c.from === c.to ? `<b>${META.labels[c.from]}</b>` : !f ? `${head}<br>no flight in the data in ${state.cut.year}`
+        : `${head}<br>${flat[c.from * N + c.to] ? 'any day' : 'leaves ' + fmtDate(f.day)}, takes ${fmtDays(f.tof)}<br>${f.dv.toFixed(1)} km/s${flat[c.from * N + c.to] ? '' : best === f.year ? '<br>the best year until 2100' : `<br>best year: ${best}, ${(f.dv - f.over).toFixed(1)} km/s`}`;
+    } else {
+      if (c.wall) { hoverBox.rotation.set(-Math.PI / 2, 0, 0); hoverBox.position.set(X(c.day), (c.layer - 0.5) * state.gap, wall.position.z + 0.06); hoverBox.scale.set(cw(), 1, state.gap); }
+      else { hoverBox.rotation.set(0, 0, 0); hoverBox.position.set(X(c.day), Y(c.layer) + 0.06, c.row * state.rows); hoverBox.scale.set(cw(), 1, state.rows); }
+      const q = heat[(c.from * N + c.to) * DAYS + c.day]; setHot(FL && cutKind() ? hotFor(c.from, c.to, dateOf(c.day).getUTCFullYear()) : -1);
+      tip.innerHTML = c.from === c.to ? `<b>${META.labels[c.from]}</b>: a ship waits in this row`
+        : q === 255 ? `${head}<br>leaving ${fmtDate(c.day)}: no flight in the data`
+        : `${head}<br>leaving ${fmtDate(c.day)}: ${q >= 254 ? 'over 25' : (q * 0.1).toFixed(1)} km/s<br>best window on this route: ${lo[c.from * N + c.to].toFixed(1)} km/s${canPlan(c) ? '<br>Click to plan from here.' : ''}`;
+    }
+  }
   tip.style.display = 'block';
   const r = $('stage').getBoundingClientRect(), x = ev.clientX - r.left + 14, y = ev.clientY - r.top + 14;
   tip.style.transform = `translate(${Math.max(4, Math.min(x, r.width - 292))}px,${Math.max(4, Math.min(y, r.height - 104))}px)`;
 }
 function choose(c) {
   if (!canPlan(c)) return;
-  state.from = c.from; state.to = c.to; state.day = c.day; stopPlay();
+  state.from = c.from; state.to = c.to; state.day = c.day; state.showJourney = true; stopPlay();
   syncControls(); drawJourneys(true);
 }
 
@@ -561,9 +914,11 @@ function syncControls() {
   $('from').value = state.from; $('to').value = state.to; $('date').value = state.day;
   $('span').value = state.span; $('rows').value = state.rows; $('gap').value = state.gap; $('stretch').value = state.stretch;
   $('showCargo').checked = state.show.cargo; $('showCrew').checked = state.show.crew; $('all').checked = state.all;
+  for (const k of ['from', 'to', 'year']) $('cut' + k[0].toUpperCase() + k.slice(1)).value = state.cut[k] === null ? '' : state.cut[k];
+  $('cutSwap').disabled = state.cut.from === null && state.cut.to === null;
   $('dateVal').textContent = fmtDate(state.day); $('spanVal').textContent = `${state.span.toFixed(1)} km/s`;
 }
-function setDay(day, animate) { state.day = Math.max(0, Math.min(STARTS - 1, day)); syncControls(); drawJourneys(animate); }
+function setDay(day, animate) { state.showJourney = true; state.day = Math.max(0, Math.min(STARTS - 1, day)); syncControls(); drawJourneys(animate); }
 function stopPlay() { playing = false; $('play').textContent = 'Play'; }
 function reshape() { placeLayers(); drawJourneys(false); if (whole()) fly(framePose(), 500); else follow(); }
 function buildControls() {
@@ -572,7 +927,8 @@ function buildControls() {
   }
   $('date').max = STARTS - 1;
   for (const id of ['rows', 'gap']) { $(id).min = 1; $(id).step = 0.25; }
-  const replan = () => { stopPlay(); syncControls(); drawJourneys(true); follow(); };
+  buildCutControls();
+  const replan = () => { state.showJourney = true; stopPlay(); syncControls(); drawJourneys(true); follow(); };
   $('from').addEventListener('change', e => { state.from = +e.target.value; if (state.to === state.from) state.to = ENDS.find(p => p !== state.from); replan(); });
   $('to').addEventListener('change', e => { state.to = +e.target.value; if (state.to === state.from) state.from = ENDS.find(p => p !== state.to); replan(); });
   $('swap').addEventListener('click', () => { [state.from, state.to] = [state.to, state.from]; replan(); });
@@ -580,15 +936,15 @@ function buildControls() {
   $('date').addEventListener('change', follow);
   $('prev').addEventListener('click', () => { stopPlay(); setDay(state.day - 1, false); follow(); });
   $('next').addEventListener('click', () => { stopPlay(); setDay(state.day + 1, false); follow(); });
-  $('play').addEventListener('click', () => { playing = !playing; playClock = performance.now(); flight = null; $('play').textContent = playing ? 'Pause' : 'Play'; });
-  $('span').addEventListener('input', e => { state.span = +e.target.value; syncControls(); for (const L of layers) L.cells.material.uniforms.uSpan.value = state.span; });
+  $('play').addEventListener('click', () => { stopYears(); state.showJourney = true; playing = !playing; playClock = performance.now(); flight = null; $('play').textContent = playing ? 'Pause' : 'Play'; });
+  $('span').addEventListener('input', e => { state.span = +e.target.value; syncControls(); for (const L of layers) L.cells.material.uniforms.uSpan.value = state.span; if (cutKind()) refreshCuts(false); });
   $('rows').addEventListener('input', e => { state.rows = +e.target.value; reshape(); });
   $('gap').addEventListener('input', e => { state.gap = +e.target.value; reshape(); });
   $('stretch').addEventListener('input', e => { state.stretch = +e.target.value; reshape(); });
   $('all').addEventListener('change', e => { state.all = e.target.checked; aim(); });
   $('showCargo').addEventListener('change', e => { state.show.cargo = e.target.checked; drawJourneys(true); });
   $('showCrew').addEventListener('change', e => { state.show.crew = e.target.checked; drawJourneys(true); });
-  $('frame').addEventListener('click', () => { if (state.solo !== null) { state.solo = null; aim(); placeFixedLabels(); } fly(framePose(), 800); });
+  $('frame').addEventListener('click', () => { if (cutKind()) setCut({ from: null, to: null, year: null }); fly(framePose(), 800); });
   $('tourBtn').addEventListener('click', () => tour ? closeTour() : openTour());
   const film = $('film'), video = $('filmVideo'), shut = () => { video.pause(); film.classList.remove('open'); };
   $('filmBtn').addEventListener('click', () => { stopPlay(); film.classList.add('open'); const run = video.play(); if (run && run.catch) run.catch(() => {}); });
@@ -597,15 +953,15 @@ function buildControls() {
   addEventListener('keydown', e => { if (!tour) return; if (e.key === 'ArrowRight') tourGo(1); else if (e.key === 'ArrowLeft') tourGo(-1); else if (e.key === 'Escape') closeTour(); });
   const cv = renderer.domElement;
   cv.addEventListener('pointermove', e => { pointer = e; });
-  cv.addEventListener('pointerleave', () => { pointer = null; $('tip').style.display = 'none'; hoverBox.visible = false; if (hitRow !== -1 && !tour) { hitRow = -1; placeFixedLabels(); } });
+  cv.addEventListener('pointerleave', () => { pointer = null; $('tip').style.display = 'none'; hoverBox.visible = false; ghostYear(null); setHot(-1); if (hitRow !== -1 && !tour) { hitRow = -1; placeFixedLabels(); } });
   cv.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; flight = null; });
-  cv.addEventListener('pointerup', e => { if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 5 && !tour) choose(pick(e)); down = null; });
+  cv.addEventListener('pointerup', e => { if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 5 && !tour) clickAt(pick(e)); down = null; });
   cv.addEventListener('wheel', () => { flight = null; }, { passive: true });
   new ResizeObserver(resize).observe($('stage'));
 }
 function resize() {
   const st = $('stage'), w = Math.max(1, st.clientWidth), h = Math.max(1, st.clientHeight);
-  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); if (layerLabels.length && !tour) placeFixedLabels();
+  renderer.setSize(w, h, false); if (flightMat) flightMat.uniforms.uRes.value.set(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); if (layerLabels.length && !tour) placeFixedLabels();
 }
 
 /* ------------------------------------------------------------------ the cube built step by step */
@@ -630,9 +986,9 @@ function buildTourProps() {
   propGroup.visible = false;
 }
 function openTour() {
-  stopPlay(); if (state.solo !== null) { state.solo = null; aim(); }
+  stopPlay(); if (cutKind()) setCut({ from: null, to: null, year: null }, true);
   tour = { i: 0, was: 0, t0: performance.now(), start: performance.now(), main: framePose(), cam0: { pos: camera.position.clone(), target: controls.target.clone() } };
-  flight = null; $('tour').classList.add('open'); $('tourBtn').textContent = 'Close the tour'; $('tip').style.display = 'none'; hoverBox.visible = false; propGroup.visible = true;
+  flight = null; ruler.visible = false; $('tour').classList.add('open'); $('tourBtn').textContent = 'Close the tour'; $('tip').style.display = 'none'; hoverBox.visible = false; propGroup.visible = true;
   tourText();
 }
 function tourText() {
@@ -648,9 +1004,9 @@ function tourGo(d) {
 }
 function closeTour() {
   const finished = tour && tour.i === STEPS.length - 1;
-  tour = null; $('tour').classList.remove('open'); $('tourBtn').textContent = 'Build the cube step by step'; propGroup.visible = false; routeGroup.visible = true;
+  tour = null; $('tour').classList.remove('open'); $('tourBtn').textContent = 'Build the cube step by step'; propGroup.visible = false; routeGroup.visible = true; ruler.visible = true;
   for (const L of layers) L.cells.material.uniforms.uReveal.value = DAYS + 1;
-  for (const l of labels) l.alpha = 1;
+  for (const l of labels) if (l.kind !== 'cut') l.alpha = 1;
   placeFixedLabels(); aim(); drawJourneys(!finished); fly(framePose(), 800);
 }
 function runTour(now) {
@@ -697,13 +1053,15 @@ async function start(saved) {
     if (Number.isInteger(v.day) && v.day >= 0 && v.day < STARTS) state.day = v.day;
     if (v.show) { state.show.cargo = v.show.cargo !== false; state.show.crew = v.show.crew !== false; }
     state.all = v.all === true;
+    if (v.version === 4 && v.cut) readCut(v.cut);
   }
+  readAddress();
   heat = await unpack(DATA.heat);
   await Promise.all(TRAVELLERS.map(tr => loadPart(tr.id, DEST[state.to])));
   lo = new Float32Array(N * N); flat = new Uint8Array(N * N);       // best window per pair; pairs that are open every day
   for (let p = 0; p < N * N; p++) {
     let mn = 255, mx = 0;
-    for (let u = 0; u < STARTS; u++) { const q = heat[p * DAYS + u]; if (q < mn) mn = q; if (q > mx && q !== 255) mx = q; }
+    for (let u = 0; u < DAYS; u++) { const q = heat[p * DAYS + u]; if (q < mn) mn = q; if (q > mx && q !== 255) mx = q; }
     lo[p] = mn * 0.1; flat[p] = mn !== 255 && mx === mn ? 1 : 0;
   }
   VIEW = new THREE.Vector3(-0.60, 0.46, 0.65).normalize();  // corner-on, a little above: up, across and along each get their own direction
@@ -718,12 +1076,16 @@ async function start(saved) {
   routeGroup = new THREE.Group(); propGroup = new THREE.Group(); scene.add(routeGroup, propGroup);
   hoverBox = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(1, 0, 0), new THREE.Vector3(1, 0, 1), new THREE.Vector3(0, 0, 1)]),
     new THREE.LineBasicMaterial({ color: 0xffffff })); hoverBox.visible = false; scene.add(hoverBox);
-  buildLayers(); buildFixedLabels(); buildTourProps(); buildControls(); resize(); syncControls(); drawJourneys(true); fly(framePose(), 0);
+  buildCuts(); buildLayers(); buildFixedLabels(); buildCutLabels(); buildTourProps(); buildControls(); resize(); syncControls(); drawJourneys(!cutKind()); fly(framePose(), 0);
+  writeCut(false);
+  if (cutKind()) { state.showJourney = false; refreshCuts(true); flight = null; const pose = cutPose(); camera.position.copy(pose.pos); controls.target.copy(pose.target); }
   for (const L of layers) { L.alpha = L.target; showAlpha(L, L.alpha); }
-  window.claude?.hot?.snapshot?.(() => ({ view: { version: 4, from: state.from, to: state.to, day: state.day, span: state.span, rows: state.rows, gap: state.gap, stretch: state.stretch, show: state.show, all: state.all } }));
+  window.claude?.hot?.snapshot?.(() => ({ view: { version: 4, from: state.from, to: state.to, day: state.day, span: state.span, rows: state.rows, gap: state.gap, stretch: state.stretch, show: state.show, all: state.all, cut: state.cut } }));
   requestAnimationFrame(loop);
 }
+let frameMs = 16, lastFrame = 0;
 function loop(now) {
+  frameMs = Math.min(250, now - lastFrame); lastFrame = now;      // fades take the same time on a slow computer
   if (flight) {
     const t = ease(clamp01((now - flight.t0) / flight.ms));
     camera.position.lerpVectors(flight.p0, flight.p1, t); controls.target.lerpVectors(flight.c0, flight.c1, t);
@@ -736,9 +1098,10 @@ function loop(now) {
   }
   if (tour) runTour(now);
   else {
-    for (const L of layers) if (Math.abs(L.target - L.alpha) > 0.002) { L.alpha = calm ? L.target : mix(L.alpha, L.target, 0.14); showAlpha(L, L.alpha); }
+    for (const L of layers) if (Math.abs(L.target - L.alpha) > 0.002) { L.alpha = calm ? L.target : mix(L.alpha, L.target, 1 - Math.exp(-frameMs / 110)); showAlpha(L, L.alpha); }
     if (routeClock !== null) { const p = clamp01((now - routeClock) / 1100); growJourneys(ease(p)); if (p >= 1) routeClock = null; }
   }
+  runCuts(now);
   if (pointer) { hover(pointer); pointer = null; }
   controls.update();
   const reach = camera.position.distanceTo(controls.target);  // what lies far along the calendar fades out

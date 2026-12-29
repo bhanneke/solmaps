@@ -6,7 +6,8 @@
 - docs/film/solmaps.mp4: the film on the start page (analysis/temporal_graph/cube/promo/solmaps-film-web.mp4, made by
   capture.mjs, mapfilm.py, render.py and join.py in that folder)
 - docs/cubing-the-circles/: the page "Cubing the circles" with its data and its film. Sources in
-  analysis/temporal_graph/cube/: index.html; data.js and journeys/ (written by build_data.py); the film (promo/).
+  analysis/temporal_graph/cube/: index.html; data.js and journeys/ (written by build_data.py);
+  flights.js (written by build_flights.py); the film (promo/).
   Data and film are large and are not kept in the source folder of the repository: where a source is missing,
   the copy already in docs/ stays as it is.
 Run alone it also writes docs/index.html from site/index.html, as build_site.py does.
@@ -39,6 +40,8 @@ def publish(root, docs):
         copy(cube / 'data.js', page / 'data.js'); (page / 'journeys').mkdir(exist_ok=True)
         for f in sorted((cube / 'journeys').glob('*.js')):
             copy(f, page / 'journeys' / f.name)
+    if (cube / 'flights.js').exists():
+        copy(cube / 'flights.js', page / 'flights.js')                       # the cheapest flight per route and year, for the cuts (build_flights.py)
     film = cube / 'promo' / 'cubing-the-circles-web-solmaps.mp4'
     if film.exists():
         copy(film, page / 'film.mp4')
