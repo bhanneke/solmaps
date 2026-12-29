@@ -21,7 +21,7 @@ function liveAt(t, jd) {                                 // position (AU) on the
 }
 async function liveLoad() {
   if (LIVE.tracks) return LIVE.tracks;
-  if (!LIVE.loading) LIVE.loading = fetch('missions_tracks.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  if (!LIVE.loading) LIVE.loading = getJSON('missions_tracks.json').catch(e => { LIVE.loading = null; throw e; });      // a failure is forgotten, so the next click tries again
   LIVE.tracks = await LIVE.loading;
   for (const m of LIVE_REG.missions) {
     const t = LIVE.tracks.tracks[m.id]; if (!t) continue;
@@ -182,7 +182,13 @@ async function liveSet(on) {
   if (on) {
     openPanel(true); state.journey = false; $('btnJourney').setAttribute('aria-pressed', false);
     const now = jdOf(Math.min(Date.now(), DAY1)); if (Math.abs(state.jd - now) > 0.5) setJD(now);   // live means the real date
-    try { await liveLoad(); } catch (e) { $('panel').innerHTML = `<p class="caveat">The trajectories could not be loaded (${esc(e.message)}).</p>`; return; }
+    if (!LIVE.tracks) $('panel').innerHTML = '<h2>Live missions</h2><p class="caveat">Loading the flight paths…</p>';
+    try { await liveLoad(); } catch (e) {
+      if (!state.live) return;
+      $('panel').innerHTML = `<h2>Live missions</h2><p class="caveat">The flight paths did not load (${esc(e.message)}).</p><button type="button" id="liveAgain">Try again</button>`;
+      $('liveAgain').addEventListener('click', () => liveSet(true)); return;
+    }
+    if (!state.live) return;                                                         // switched off while loading
     liveUpdate(true); state.sel = null; renderPanel();
   } else {
     for (const m of LIVE_REG.missions) delete pos3[liveId(m.id)];

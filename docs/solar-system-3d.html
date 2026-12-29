@@ -493,6 +493,12 @@ const MOON_SIZE = { moon: 0.22, ganymede: 0.22, titan: 0.22, callisto: 0.2, io: 
 
 /* ---------- scene ---------- */
 const stage = $('stage');
+async function getJSON(file, cache) {                     // a data file of this site; a short break in the connection gets two more tries before it counts as a failure
+  for (let i = 0; ; i++) {
+    try { const r = await fetch(file, { cache: i ? 'reload' : cache || 'default' }); if (!r.ok) throw new Error(r.status); return await r.json(); }
+    catch (e) { if (i === 2) throw e; await new Promise(ok => setTimeout(ok, 600 * (i + 1))); }
+  }
+}
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
 stage.appendChild(renderer.domElement);
@@ -1152,10 +1158,11 @@ addEventListener('resize', topH); topH(); new ResizeObserver(topH).observe(docum
 
 /* ---------- ride along ---------- */
 var GLOW_TEX = null;                                      // var: shipMesh can run before this line during setup
-function glowTexture() {
-  if (GLOW_TEX) return GLOW_TEX;
+function glowTexture(inner, outer) {                       // two colours for a plain glow; without them the engine flame
+  if (!inner && GLOW_TEX) return GLOW_TEX;
   const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
   const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  if (inner) { g.addColorStop(0, inner); g.addColorStop(0.25, inner); g.addColorStop(1, outer); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); }
   g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,214,140,0.9)'); g.addColorStop(0.6, 'rgba(255,120,40,0.35)'); g.addColorStop(1, 'rgba(255,80,20,0)');
   x.fillStyle = g; x.fillRect(0, 0, 64, 64); return (GLOW_TEX = new THREE.CanvasTexture(c));
 }
@@ -2529,7 +2536,7 @@ function liveAt(t, jd) {                                 // position (AU) on the
 }
 async function liveLoad() {
   if (LIVE.tracks) return LIVE.tracks;
-  if (!LIVE.loading) LIVE.loading = fetch('missions_tracks.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  if (!LIVE.loading) LIVE.loading = getJSON('missions_tracks.json').catch(e => { LIVE.loading = null; throw e; });      // a failure is forgotten, so the next click tries again
   LIVE.tracks = await LIVE.loading;
   for (const m of LIVE_REG.missions) {
     const t = LIVE.tracks.tracks[m.id]; if (!t) continue;
@@ -2690,7 +2697,13 @@ async function liveSet(on) {
   if (on) {
     openPanel(true); state.journey = false; $('btnJourney').setAttribute('aria-pressed', false);
     const now = jdOf(Math.min(Date.now(), DAY1)); if (Math.abs(state.jd - now) > 0.5) setJD(now);   // live means the real date
-    try { await liveLoad(); } catch (e) { $('panel').innerHTML = `<p class="caveat">The trajectories could not be loaded (${esc(e.message)}).</p>`; return; }
+    if (!LIVE.tracks) $('panel').innerHTML = '<h2>Live missions</h2><p class="caveat">Loading the flight paths…</p>';
+    try { await liveLoad(); } catch (e) {
+      if (!state.live) return;
+      $('panel').innerHTML = `<h2>Live missions</h2><p class="caveat">The flight paths did not load (${esc(e.message)}).</p><button type="button" id="liveAgain">Try again</button>`;
+      $('liveAgain').addEventListener('click', () => liveSet(true)); return;
+    }
+    if (!state.live) return;                                                         // switched off while loading
     liveUpdate(true); state.sel = null; renderPanel();
   } else {
     for (const m of LIVE_REG.missions) delete pos3[liveId(m.id)];
@@ -2896,7 +2909,7 @@ async function caOpen(on) {
   openPanel(false); if (ST.on) stOpen(false);
   if (!CA.data) {
     $('caInfo').textContent = 'Loading the close approaches…';
-    try { const r = await fetch('close_approaches.json', { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); CA.data = await r.json(); }
+    try { CA.data = await getJSON('close_approaches.json', 'no-cache'); }
     catch (e) { $('caInfo').textContent = 'The close-approach data is not available here.'; return; }
     const [w0, w1] = CA.data.window.map(caMs);
     $('caSlider').max = Math.round((w1 - w0) / CA_H); CA.t = Math.min(Math.max(Date.now(), w0), w1);
@@ -3153,7 +3166,7 @@ function pfHTML(id) {
 async function pfFill() {                            // fill every placeholder on the page; loads the file once
   if (!document.querySelector('[data-prof]')) return;
   if (!PF.data) {
-    PF.load = PF.load || fetch('profiles.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    PF.load = PF.load || getJSON('profiles.json', 'no-cache');
     try { PF.data = await PF.load; } catch (e) { PF.load = null; return; }
   }
   for (const el of document.querySelectorAll('[data-prof]')) if (el.dataset.done !== el.dataset.prof) { el.innerHTML = pfHTML(el.dataset.prof); el.dataset.done = el.dataset.prof; }
@@ -3330,7 +3343,7 @@ async function moOpen(on, planet) {
   openPanel(false); if (CA.on) caOpen(false); if (ST.on) stOpen(false);
   if (!MO.data) {
     $('moMeta').textContent = 'Loading the moons…';
-    try { const r = await fetch('moons.json', { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); MO.data = await r.json(); }
+    try { MO.data = await getJSON('moons.json', 'no-cache'); }
     catch (e) { $('moMeta').textContent = 'The moon data did not load. Please reload the page.'; return; }
     if (!MO.on) return;
     moInit(); $('moPlanets').innerHTML = [['planet', 'Planets'], ['dwarf', 'Dwarf planets and candidates'], ['asteroid', 'Asteroids']].map(([k, t]) => `<span class="mogrp"><span class="lbl">${t}</span><span class="grp seg">${Object.entries(MO.data.planets).filter(([, v]) => v.kind === k).map(([id, v]) => `<button type="button" data-mp="${id}">${esc(v.name)} <small>${v.total}</small></button>`).join('')}</span></span>`).join('');
@@ -3605,7 +3618,7 @@ const stEq = u => moV(u);
 
 function stLoad() {
   return ST.load || (ST.load = (async () => {
-    const r = await fetch('stars.json'); if (!r.ok) throw new Error(r.status); const j = await r.json(), s = j.s, n = s.length / 5, D = { n, u: [], mag: new Float32Array(n), tint: new Float32Array(n * 3), d: new Float32Array(n), name: j.n, con: {}, order: [] };
+    const j = await getJSON('stars.json'), s = j.s, n = s.length / 5, D = { n, u: [], mag: new Float32Array(n), tint: new Float32Array(n * 3), d: new Float32Array(n), name: j.n, con: {}, order: [] };
     for (let i = 0; i < n; i++) { const a = s[i * 5] / 1000 * D2R, d = s[i * 5 + 1] / 1000 * D2R; D.u.push([Math.cos(d) * Math.cos(a), Math.cos(d) * Math.sin(a), Math.sin(d)]); D.mag[i] = s[i * 5 + 2] / 100; D.tint.set(stTint(s[i * 5 + 3] / 100), i * 3); D.d[i] = s[i * 5 + 4]; }
     for (const [id, name, en, lines] of j.c) { D.con[id] = { id, name, en, lines, slug: stSlug(name) }; D.order.push(id); }
     const by = {}; for (const i in D.name) by[D.name[i]] = +i;

@@ -18,7 +18,7 @@ const stEq = u => moV(u);
 
 function stLoad() {
   return ST.load || (ST.load = (async () => {
-    const r = await fetch('stars.json'); if (!r.ok) throw new Error(r.status); const j = await r.json(), s = j.s, n = s.length / 5, D = { n, u: [], mag: new Float32Array(n), tint: new Float32Array(n * 3), d: new Float32Array(n), name: j.n, con: {}, order: [] };
+    const j = await getJSON('stars.json'), s = j.s, n = s.length / 5, D = { n, u: [], mag: new Float32Array(n), tint: new Float32Array(n * 3), d: new Float32Array(n), name: j.n, con: {}, order: [] };
     for (let i = 0; i < n; i++) { const a = s[i * 5] / 1000 * D2R, d = s[i * 5 + 1] / 1000 * D2R; D.u.push([Math.cos(d) * Math.cos(a), Math.cos(d) * Math.sin(a), Math.sin(d)]); D.mag[i] = s[i * 5 + 2] / 100; D.tint.set(stTint(s[i * 5 + 3] / 100), i * 3); D.d[i] = s[i * 5 + 4]; }
     for (const [id, name, en, lines] of j.c) { D.con[id] = { id, name, en, lines, slug: stSlug(name) }; D.order.push(id); }
     const by = {}; for (const i in D.name) by[D.name[i]] = +i;

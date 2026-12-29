@@ -388,6 +388,12 @@ const MOON_SIZE = { moon: 0.22, ganymede: 0.22, titan: 0.22, callisto: 0.2, io: 
 
 /* ---------- scene ---------- */
 const stage = $('stage');
+async function getJSON(file, cache) {                     // a data file of this site; a short break in the connection gets two more tries before it counts as a failure
+  for (let i = 0; ; i++) {
+    try { const r = await fetch(file, { cache: i ? 'reload' : cache || 'default' }); if (!r.ok) throw new Error(r.status); return await r.json(); }
+    catch (e) { if (i === 2) throw e; await new Promise(ok => setTimeout(ok, 600 * (i + 1))); }
+  }
+}
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
 stage.appendChild(renderer.domElement);
@@ -1047,10 +1053,11 @@ addEventListener('resize', topH); topH(); new ResizeObserver(topH).observe(docum
 
 /* ---------- ride along ---------- */
 var GLOW_TEX = null;                                      // var: shipMesh can run before this line during setup
-function glowTexture() {
-  if (GLOW_TEX) return GLOW_TEX;
+function glowTexture(inner, outer) {                       // two colours for a plain glow; without them the engine flame
+  if (!inner && GLOW_TEX) return GLOW_TEX;
   const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
   const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  if (inner) { g.addColorStop(0, inner); g.addColorStop(0.25, inner); g.addColorStop(1, outer); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); }
   g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,214,140,0.9)'); g.addColorStop(0.6, 'rgba(255,120,40,0.35)'); g.addColorStop(1, 'rgba(255,80,20,0)');
   x.fillStyle = g; x.fillRect(0, 0, 64, 64); return (GLOW_TEX = new THREE.CanvasTexture(c));
 }

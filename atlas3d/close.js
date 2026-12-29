@@ -177,7 +177,7 @@ async function caOpen(on) {
   openPanel(false); if (ST.on) stOpen(false);
   if (!CA.data) {
     $('caInfo').textContent = 'Loading the close approaches…';
-    try { const r = await fetch('close_approaches.json', { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); CA.data = await r.json(); }
+    try { CA.data = await getJSON('close_approaches.json', 'no-cache'); }
     catch (e) { $('caInfo').textContent = 'The close-approach data is not available here.'; return; }
     const [w0, w1] = CA.data.window.map(caMs);
     $('caSlider').max = Math.round((w1 - w0) / CA_H); CA.t = Math.min(Math.max(Date.now(), w0), w1);

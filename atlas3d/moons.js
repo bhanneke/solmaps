@@ -169,7 +169,7 @@ async function moOpen(on, planet) {
   openPanel(false); if (CA.on) caOpen(false); if (ST.on) stOpen(false);
   if (!MO.data) {
     $('moMeta').textContent = 'Loading the moons…';
-    try { const r = await fetch('moons.json', { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); MO.data = await r.json(); }
+    try { MO.data = await getJSON('moons.json', 'no-cache'); }
     catch (e) { $('moMeta').textContent = 'The moon data did not load. Please reload the page.'; return; }
     if (!MO.on) return;
     moInit(); $('moPlanets').innerHTML = [['planet', 'Planets'], ['dwarf', 'Dwarf planets and candidates'], ['asteroid', 'Asteroids']].map(([k, t]) => `<span class="mogrp"><span class="lbl">${t}</span><span class="grp seg">${Object.entries(MO.data.planets).filter(([, v]) => v.kind === k).map(([id, v]) => `<button type="button" data-mp="${id}">${esc(v.name)} <small>${v.total}</small></button>`).join('')}</span></span>`).join('');

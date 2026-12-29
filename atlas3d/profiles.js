@@ -23,7 +23,7 @@ function pfHTML(id) {
 async function pfFill() {                            // fill every placeholder on the page; loads the file once
   if (!document.querySelector('[data-prof]')) return;
   if (!PF.data) {
-    PF.load = PF.load || fetch('profiles.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    PF.load = PF.load || getJSON('profiles.json', 'no-cache');
     try { PF.data = await PF.load; } catch (e) { PF.load = null; return; }
   }
   for (const el of document.querySelectorAll('[data-prof]')) if (el.dataset.done !== el.dataset.prof) { el.innerHTML = pfHTML(el.dataset.prof); el.dataset.done = el.dataset.prof; }
