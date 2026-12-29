@@ -977,7 +977,10 @@ $('flightCap').addEventListener('change', e => setCap(e.target.value));
 $('bodySet').addEventListener('change', e => loadNet(e.target.value, state.cap));
 $('tBodies').addEventListener('change', e => loadNet(e.target.value, state.cap));
 if (!(DATA.transfer_bodies || []).length) { $('bodySet').hidden = true; $('tBodies').closest('label').hidden = true; }
-else setTimeout(() => { if (state.bodies === 'sites' && !state.bodiesTouched) loadNet('all', state.cap); }, 1500);   // the page opens with the 12 embedded sites, then loads all 30
+else setTimeout(async () => {                            // the page opens with the 12 embedded sites, then loads all 30; the small mission file goes first, or Live missions would wait behind 5 MB
+  await Promise.race([liveFetch().catch(() => {}), new Promise(ok => setTimeout(ok, 8000))]);
+  if (state.bodies === 'sites' && !state.bodiesTouched) loadNet('all', state.cap);
+}, 1500);
 $('bodySet').addEventListener('change', () => { state.bodiesTouched = true; }); $('tBodies').addEventListener('change', () => { state.bodiesTouched = true; });
 if (CAPS.length < 2) $('flightCap').hidden = true;      // data without the longer flight-time files
 function fillNodeSelects() {                               // every list of bodies follows the loaded network

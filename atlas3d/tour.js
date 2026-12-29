@@ -53,4 +53,16 @@ TOUR.box.addEventListener('click', e => {
 });
 $('btnTour').addEventListener('click', tourStart);
 let toured = false; try { toured = !!localStorage.getItem(TOUR_KEY); } catch (e) {}
-if (!toured && location.hash.length <= 1) setTimeout(() => { if (TOUR.i < 0 && !state.sel && !state.journey) tourStart(); }, 2500);
+// The tour never takes a view away from a visitor: it does not start by itself once somebody has used a control, and opening a
+// view during the tour ends the tour first (its own changes are undone, then the button does its work). The tour presses
+// buttons itself; those clicks are not trusted ones.
+const TOUR_VIEWS = new Set(['btnAtlas', 'btnNet', 'btnNet3', 'btnTable', 'btnTrade', 'btnMission', 'btnClose', 'btnFind', 'btnJourney', 'btnLive', 'btnStars', 'btnMoons', 'btnWindows']);
+let tourUsed = false;
+document.addEventListener('click', e => {
+  const c = e.target.closest && e.target.closest('button, select, input, a, .lab'); if (!c) return;
+  tourUsed = true;
+  if (TOUR.i < 0 || !e.isTrusted || !TOUR_VIEWS.has(c.id)) return;
+  try { localStorage.setItem(TOUR_KEY, '1'); } catch (x) {}
+  TOUR.box.hidden = true; TOUR.i = -1; tourClean();
+}, true);
+if (!toured && location.hash.length <= 1) setTimeout(() => { if (TOUR.i < 0 && !tourUsed && !state.sel && !state.journey) tourStart(); }, 2500);

@@ -19,10 +19,14 @@ function liveAt(t, jd) {                                 // position (AU) on the
   const u = (jd - t.jd0) / t.step_days, i = Math.min(t.n - 2, Math.floor(u)), f = u - i, x = t.xyz;
   return [0, 1, 2].map(k => x[3 * i + k] + f * (x[3 * (i + 1) + k] - x[3 * i + k]));
 }
+function liveFetch() {                                   // the page also calls this in the background, before the big network file
+  if (!LIVE.loading) LIVE.loading = getJSON('missions_tracks.json').catch(e => { LIVE.loading = null; throw e; });      // a failure is forgotten, so the next click tries again
+  return LIVE.loading;
+}
 async function liveLoad() {
   if (LIVE.tracks) return LIVE.tracks;
-  if (!LIVE.loading) LIVE.loading = getJSON('missions_tracks.json').catch(e => { LIVE.loading = null; throw e; });      // a failure is forgotten, so the next click tries again
-  LIVE.tracks = await LIVE.loading;
+  const data = await liveFetch(); if (LIVE.tracks) return LIVE.tracks;                // a second click while loading: build the paths once
+  LIVE.tracks = data;
   for (const m of LIVE_REG.missions) {
     const t = LIVE.tracks.tracks[m.id]; if (!t) continue;
     const pts = new Float32Array(t.n * 3);
