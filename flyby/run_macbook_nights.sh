@@ -9,7 +9,7 @@
 #   on battery, or away from home         paused; it continues where it stopped once both hold again
 # Until FULL_UNTIL two jobs run side by side and "in use" leaves them
 # FULL_ACTIVE cores. One job never fills more than 4 to 5 cores, because every round of the search waits for its 8 islands;
-# measured 2026-12-31: 8 workers are as fast as 12, two jobs with 8 workers do 1.7 times the work of one, three hardly more.
+# measured 2026-12-31: 8 workers are as fast as 12, two jobs with 8 workers do twice the work of one, a third adds nothing.
 # After that date the second job stops at its last saved window and the first slot picks it up later.
 # A job starts afresh every FRESH_H hours, because its memory grows with time; it loses at most the window in progress.
 # A lower cap applies at once; a higher one only when it is at least two cores higher, so the cap does not flutter.
@@ -42,7 +42,11 @@ cpus() {                        # sets CPUS_N and MODE_TXT
   if in_use; then CPUS_N=$ACTIVE_CPUS; (( o > 4 )) && CPUS_N=$(( SLOTS == 2 && n - o - 2 > 2 ? (n - o - 2 < ACTIVE_CPUS ? n - o - 2 : ACTIVE_CPUS) : 1 ))
     MODE_TXT="in use, $CPUS_N cores (others use $o)"
   else CPUS_N=$(( n - o - 1 )); (( CPUS_N < 1 )) && CPUS_N=1; (( CPUS_N > n )) && CPUS_N=$n; MODE_TXT="nobody at the laptop, $CPUS_N of $n cores (others use $o)"; fi
-  (( SLOTS == 2 )) && { CPUS_N=$(( CPUS_N / 2 )); (( CPUS_N < 1 )) && CPUS_N=1; MODE_TXT="$MODE_TXT, $CPUS_N for this job"; }
+  # two jobs: nobody here and little else running, each may take every free core (their busy moments alternate; halves cost
+  # a fifth of the work, measured 2026-12-31); otherwise they share, so that people and other programs keep their part
+  if (( SLOTS == 2 )) && { [[ $MODE_TXT == "in use"* ]] || (( o > 4 )); }; then
+    CPUS_N=$(( CPUS_N / 2 )); (( CPUS_N < 1 )) && CPUS_N=1; MODE_TXT="$MODE_TXT, $CPUS_N for this job"
+  fi
 }
 cd "$RUN" || exit 1
 if [ -z "$SLOT" ]; then                         # one call looks at Docker once, then at each job in turn
