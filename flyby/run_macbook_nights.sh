@@ -7,6 +7,11 @@
 #   minutes, or a video or call keeps
 #   the screen on)
 #   on battery, or away from home         paused; it continues where it stopped once both hold again
+# Until FULL_UNTIL two jobs run side by side and "in use" leaves them
+# FULL_ACTIVE cores. One job never fills more than 4 to 5 cores, because every round of the search waits for its 8 islands;
+# measured 2026-12-31: 8 workers are as fast as 12, two jobs with 8 workers do 1.7 times the work of one, three hardly more.
+# After that date the second job stops at its last saved window and the first slot picks it up later.
+# A job starts afresh every FRESH_H hours, because its memory grows with time; it loses at most the window in progress.
 # A lower cap applies at once; a higher one only when it is at least two cores higher, so the cap does not flutter.
 # "At home" means the default router has the home router's hardware address (HOME_GW_MAC), so a hotel or a phone hotspot
 # never counts, even on mains power. Origins come from the END of the queue's list, so the two machines meet only after
@@ -16,9 +21,11 @@
 # TEST=1 only checks the environment.      Log: $RUN/nights.log
 export PATH=/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin
 RUN=${RUN:-$HOME/Library/Application Support/solmaps-nights}
-MINI=${MINI:-bjoernmacmini}; REMOTE='~/solmaps-flyby'; POOL=${POOL:-12}
+MINI=${MINI:-bjoernmacmini}; REMOTE='~/solmaps-flyby'; POOL=${POOL:-8}
 HOME_GW_MAC=${HOME_GW_MAC:-6c:15:db:34:c7:6c}; ACTIVE_CPUS=${ACTIVE_CPUS:-2}; IDLE_MIN=${IDLE_MIN:-10}
-C=${C:-solmaps-nights}
+FULL_UNTIL=${FULL_UNTIL:-2027-01-10}; FULL_ACTIVE=${FULL_ACTIVE:-8}; FRESH_H=${FRESH_H:-10}; MEM=3400m
+if [[ $(date +%F) > $FULL_UNTIL ]]; then SLOTS=1; else SLOTS=2; ACTIVE_CPUS=$FULL_ACTIVE; fi
+C=solmaps-nights; [ "${SLOT:-1}" = 2 ] && C=solmaps-nights2
 # under launchd ssh does not find the default known_hosts by itself: name it
 SSHO=(-o ConnectTimeout=15 -o BatchMode=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts)
 log() { echo "$(date '+%F %T') $*" >> $RUN/nights.log; }
@@ -32,10 +39,13 @@ others() { ps -A -o %cpu=,comm= | awk '!/Virtualization.VirtualMachine/ {s += $1
 CPUS_N=''
 cpus() {                        # sets CPUS_N and MODE_TXT
   local n=$(docker info --format '{{.NCPU}}') o=$(others)
-  if in_use; then CPUS_N=$ACTIVE_CPUS; (( o > 4 )) && CPUS_N=1; MODE_TXT="in use, $CPUS_N cores (others use $o)"
+  if in_use; then CPUS_N=$ACTIVE_CPUS; (( o > 4 )) && CPUS_N=$(( SLOTS == 2 && n - o - 2 > 2 ? (n - o - 2 < ACTIVE_CPUS ? n - o - 2 : ACTIVE_CPUS) : 1 ))
+    MODE_TXT="in use, $CPUS_N cores (others use $o)"
   else CPUS_N=$(( n - o - 1 )); (( CPUS_N < 1 )) && CPUS_N=1; (( CPUS_N > n )) && CPUS_N=$n; MODE_TXT="nobody at the laptop, $CPUS_N of $n cores (others use $o)"; fi
+  (( SLOTS == 2 )) && { CPUS_N=$(( CPUS_N / 2 )); (( CPUS_N < 1 )) && CPUS_N=1; MODE_TXT="$MODE_TXT, $CPUS_N for this job"; }
 }
 cd "$RUN" || exit 1
+if [ -z "$SLOT" ]; then                         # one call looks at Docker once, then at each job in turn
 if [ -n "$TEST" ]; then log "test: docker $(docker info --format '{{.NCPU}} CPUs' 2>&1 | head -1), ssh $(ssh $SSHO $MINI echo ok 2>&1 | head -1), on AC: $(on_ac && echo yes || echo no), at home: $(at_home && echo yes || echo no), idle $(idle_s) s, screen kept on: $(screen_kept && echo yes || echo no), others $(others) cores"; exit 0; fi
 # Docker must answer within 30 s. On 2026-11-20 its virtual machine died and every docker call hung for a day; now the
 # controller logs it, and after three calls in a row without an answer (about 6 minutes) it restarts Docker Desktop.
@@ -53,10 +63,18 @@ if ! wait $dpid; then
 fi
 echo 0 > $RUN/docker_silent
 [ -f $RUN/hold ] && exit 0                     # a test or maintenance holds the laptop: leave everything as it is
+SLOT=1 /bin/zsh "$0"; SLOT=2 /bin/zsh "$0"; exit 0
+fi
 ok=1; on_ac || ok=0; at_home || ok=0
 why() { on_ac || { echo "on battery"; return; }; echo "away from home"; }
 state=$(docker inspect -f '{{.State.Status}}' $C 2>/dev/null)
 name=$(docker inspect -f '{{index .Config.Labels "job"}}' $C 2>/dev/null)
+
+if [ "$SLOT" = 2 ] && (( SLOTS == 1 )); then    # after FULL_UNTIL: back to one job; every finished window is saved
+  [ -n "$state" ] || exit 0
+  if [ "$state" != exited ]; then [ "$state" = paused ] && docker unpause $C > /dev/null; docker stop -t 20 $C > /dev/null; log "second job stopped after $FULL_UNTIL: $name"; log "end $name exit 143"; docker rm $C > /dev/null; exit 0; fi
+fi
+other=$(docker inspect -f '{{index .Config.Labels "job"}}' $([ "$SLOT" = 2 ] && echo solmaps-nights || echo solmaps-nights2) 2>/dev/null)
 
 # a run exists: finished, or to be paused, resumed or re-capped
 if [ "$state" = exited ]; then
@@ -81,6 +99,8 @@ if [ "$state" = running ] || [ "$state" = paused ]; then
     exit 0
   fi
   [ "$state" = paused ] && { docker unpause $C > /dev/null; log "resumed $name"; }
+  born=$(docker inspect -f '{{.State.StartedAt}}' $C); age=$(( $(date +%s) - $(date -j -u -f '%Y-%m-%dT%H:%M:%S' "${born%%.*}" +%s) ))
+  if (( age > FRESH_H * 3600 )); then docker stop -t 20 $C > /dev/null; log "fresh start after $FRESH_H hours: $name"; exit 0; fi
   cpus; have=$(( $(docker inspect -f '{{.HostConfig.NanoCpus}}' $C) / 1000000000 ))
   if (( CPUS_N < have || CPUS_N >= have + 2 )); then docker update --cpus $CPUS_N $C > /dev/null && log "$name: $MODE_TXT"; fi
   caffeinate -i -t 180 < /dev/null > /dev/null 2>&1 &!                     # no idle sleep until the next call
@@ -105,6 +125,7 @@ for phase in run_more_mini.sh run_vinfcap.sh run_reruns_mini.sh; do   # the cap 
     [[ $phase == run_more_mini.sh && $name != other_* ]] && continue
     grep -q " end $name exit 0$" nights.log 2>/dev/null && continue
     [ -f "$RUN/set_aside_$name" ] && continue
+    [ "$name" = "$other" ] && continue                                      # the other job on this laptop has it
     if ssh $SSHO $MINI "grep -q 'start $name ' $REMOTE/queue.log"; then log "stop: the compute host has reached $name"; break; fi
     rr=''; [[ $name =~ '_r([12])$' ]] && rr=$match[1]
     res=$(result_file "$cmd" "$rr")
@@ -113,7 +134,7 @@ for phase in run_more_mini.sh run_vinfcap.sh run_reruns_mini.sh; do   # the cap 
     # two separate words: zsh does not split ${rr:+-e FLYBY_RERUN=$rr}, so docker got " FLYBY_RERUN=2" with a leading space,
     # the search ignored it and ran first runs (2026-12-11/12: 11 "verification runs" ended in minutes, nothing computed)
     rrenv=(); [ -n "$rr" ] && rrenv=(-e "FLYBY_RERUN=$rr")
-    if docker run -d --name $C --label job=$name --label result=$res --cpus $CPUS_N --memory=6g -e SOLMAPS_POOL=$POOL "${rrenv[@]}" \
+    if docker run -d --name $C --label job=$name --label result=$res --cpus $CPUS_N --memory=$MEM -e SOLMAPS_POOL=$POOL "${rrenv[@]}" \
          -v "$RUN":/work -w /work solmaps-env:3 sh -c "${cmd} >> flyby/n_$name.log 2>&1" > /dev/null; then
       log "start $name ($MODE_TXT)"; caffeinate -i -t 180 < /dev/null > /dev/null 2>&1 &!
     else log "could not start $name"; fi
