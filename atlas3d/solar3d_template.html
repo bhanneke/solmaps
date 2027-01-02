@@ -237,7 +237,7 @@ body:has(#pcView:not([hidden])) #panelOpen,body:has(#caView:not([hidden])) #pane
       <div id="moKey" class="mokey"></div></div>
     <div class="caside"><div id="moInfo"></div><input type="search" id="moFilter" placeholder="Filter by name, e.g. Titan" aria-label="Filter the moons by name" autocomplete="off"><div id="moList"></div></div>
   </div>
-  <p class="caveat">Orbits and planets share one true scale; glows mark bodies too small to see. Regular moons formed around their planet or settled into orbits near its equator. Distant moons follow wide, tilted orbits, and most go round backward: astronomers read both as signs of capture. The figure moves each moon on a fixed ellipse from JPL Horizons. In checks against JPL on 64 moons, four in five were within 0.5° two months after 1 January 2027, the worst 8° off; years away from that date they are only indicative. Mercury and Venus have no moons. Surfaces: Solar System Scope (CC BY 4.0, scaled down) and USGS Astrogeology / NASA; the surface of Eris is imagined, and the unseen part of Pluto is filled with similar terrain. The dwarf planets Haumea (two moons), Makemake and Gonggong (one each) have moons too, but JPL publishes no orbits for them; many more asteroids have small companions.</p>
+  <p class="caveat">Orbits and planets share one true scale; glows mark bodies too small to see. Regular moons formed around their planet or settled into orbits near its equator. Distant moons follow wide, tilted orbits, and most go round backward: astronomers read both as signs of capture. The figure moves each moon on a fixed ellipse from JPL Horizons. In checks against JPL on 64 moons, four in five were within 0.5° two months after 1 January 2027, the worst 8° off; years away from that date they are only indicative. Mercury and Venus have no moons. Surfaces: Solar System Scope (CC BY 4.0, scaled down, colours of Mars adjusted) and USGS Astrogeology / NASA; the surface of Eris is imagined, and the unseen part of Pluto is filled with similar terrain. The dwarf planets Haumea (two moons), Makemake and Gonggong (one each) have moons too, but JPL publishes no orbits for them; many more asteroids have small companions.</p>
 </section>
 <section id="starView" class="tview" hidden aria-label="Stars and constellations">
   <div class="mohead"><h2>Stars</h2><div class="grp seg" id="stChips" role="group" aria-label="Constellation"></div><select id="stSel" aria-label="All constellations"></select></div>
@@ -425,7 +425,9 @@ sun.material.onBeforeCompile = sh => {
 // the corona: bright at the rim, gone within a few radii, with faint streamers; a little noise keeps the fade free of steps
 const glow = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-  vertexShader: 'varying vec2 p; void main() { p = position.xy; gl_Position = projectionMatrix * (modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0) + vec4(position.xy * 13.0, 0.0, 0.0)); }',
+  // square to the line of sight and as wide as the visible edge, so the rim sits on the Sun also from close by and off centre
+  vertexShader: `varying vec2 p; void main() { p = position.xy; vec3 c = (modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz, z = normalize(c), x = normalize(cross(z, vec3(0.0, 1.0, 0.0))), y = cross(x, z);
+    float d = max(length(c), 2.5), k = 13.0 / sqrt(1.0 - 5.76 / (d * d)); gl_Position = projectionMatrix * vec4(c + (x * p.x + y * p.y) * k, 1.0); }`,
   fragmentShader: `varying vec2 p;
     float hash(vec2 q) { return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }
     float wave(float a) { return 0.5 + 0.5 * (0.5 * sin(a * 5.0 + 0.6) + 0.3 * sin(a * 11.0 + 2.1) + 0.2 * sin(a * 23.0 + 4.0)); }
@@ -598,7 +600,7 @@ function intro() {
     <div><h3>Evidence</h3><div class="legend"><div>${pill('confirmed')}<span>measured in place or in a returned sample</span></div><div>${pill('strong')}<span>several independent remote-sensing lines</span></div><div>${pill('inferred')}<span>spectral class or density analogy</span></div><div>${pill('speculative/disputed')}<span>hypothesis or contested</span></div></div></div>
     <div><h3>Jump to</h3><div class="list">${['earth', 'moon', 'mars', 'phobos', 'ceres', 'vesta', 'psyche', 'jupiter', 'europa', 'saturn', 'enceladus', 'titan', 'kuiper_belt'].map(id => `<button type="button" data-open="${id}">${esc(BY[id].name.replace(/\s*\(.*\)/, ''))}</button>`).join('')}</div></div>
     <div><h3>Dwarf planets and candidates</h3><div class="list">${BODIES.filter(b => b.type === 'dwarf').sort((a, b) => a.orbit.semi_major_axis_au - b.orbit.semi_major_axis_au).map(b => `<button type="button" data-open="${esc(b.id)}">${esc(b.name)}</button>`).join('')}</div></div>
-    <p class="caveat">Data: ${esc(DATA.meta.title)}, compiled ${esc(DATA.meta.compiled)}. Planet positions use JPL Table 1 elements (valid 1800 to 2050; later dates are approximate), small bodies JPL Small-Body Database elements, moons JPL mean elements. Moon distances are spread out for visibility. Surfaces: <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, scaled down) and USGS Astrogeology / NASA.</p>`;
+    <p class="caveat">Data: ${esc(DATA.meta.title)}, compiled ${esc(DATA.meta.compiled)}. Planet positions use JPL Table 1 elements (valid 1800 to 2050; later dates are approximate), small bodies JPL Small-Body Database elements, moons JPL mean elements. Moon distances are spread out for visibility. Surfaces: <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, scaled down, colours of Mars adjusted), USGS Astrogeology / NASA; relief of Mars and the Moon from NASA MOLA and LOLA heights, steepened.</p>`;
 }
 const MOON_COUNT = /*MOON_COUNT*/{};                // body -> number of moons, from docs/moons.json
 const SURFACE_NOTE = { eris: 'imagined', haumea: 'imagined', makemake: 'imagined', titan: 'titan', triton: 'filled', pluto: 'filled', charon: 'filled' };
@@ -610,6 +612,7 @@ function dossier(b) {
   const res = (b.resources || []).filter(r => (EV[r.evidence] ?? 0) >= state.evMin);
   return `<div><h2>${esc(b.name)}</h2><p class="caveat">${b.type === 'dwarf' ? (b.iau === false ? 'dwarf planet candidate' : 'dwarf planet') : esc(b.type)}${b.parent && b.parent !== 'Sun' ? ' · around ' + esc(BY[b.parent]?.name || b.parent) : ''}${b.use ? ' · ' + esc(b.use) : ''}</p></div>
     <div class="prof" data-prof="${esc(b.id)}"></div>
+    ${typeof SK_HD !== 'undefined' && SK_HD[b.id] ? `<div class="list"><button type="button" data-zoom="${esc(b.id)}">Close-up</button></div>` : ''}
     ${SURFACE_NOTE[b.id] ? `<p class="caveat">${esc(surfaceNote(b))}</p>` : ''}
     <div class="kv">${now(b)}
       ${o.semi_major_axis_au ? `<span>Orbit</span><b>${(+o.semi_major_axis_au).toFixed(3)} AU · e ${(+o.eccentricity).toFixed(3)} · i ${(+o.inclination_deg).toFixed(1)}°</b>` : ''}
@@ -1192,15 +1195,19 @@ function frame(t) {
   if (state.follow && pos3[state.follow]) { const p = pos3[state.follow], d = p.clone().sub(controls.target); controls.target.add(d); camera.position.add(d); }
   controls.update();
   glow.position.copy(sun.position);
+  for (const b of LAG) { const m = objs[b.id].mesh; m.scale.setScalar(Math.min(1, camera.position.distanceTo(m.position) / 9)); }      // the markers stay small in a close-up
   renderer.render(scene, camera);
   if (state.labels) {
-    const w = innerWidth, h = innerHeight, camD = camera.position.distanceTo(controls.target);
+    const w = innerWidth, h = innerHeight, camD = camera.position.distanceTo(controls.target), pxAt = h / 2 / Math.tan(camera.fov * D2R / 2);
+    const discs = Object.entries(objs).filter(([id, o]) => o.r && pos3[id] && o.r / camera.position.distanceTo(pos3[id]) * pxAt > 60)      // bodies drawn large cover the names of what lies behind them
+      .map(([id, o]) => { const d = camera.position.distanceTo(pos3[id]), v = pos3[id].clone().project(camera); return { id, d, x: (v.x + 1) / 2 * w, y: (1 - v.y) / 2 * h, r: o.r / Math.sqrt(Math.max(1e-6, d * d - o.r * o.r)) * pxAt, on: v.z < 1 }; }).filter(x => x.on);
     for (const [id, l] of Object.entries(labels)) {
       const p = pos3[id]; if (!p) { l.hidden = true; continue; }
       const v = p.clone().project(camera);
       const b = BY[id], small = b.type === 'moon' || b.type === 'lagrange' || !!b.note;   // bodies listed only for their transfers: labels up close
       const near = !small || camera.position.distanceTo(p) < 22 || id === state.sel || (state.journey && id === state.routeFrom);
-      if (v.z > 1 || !near) { l.hidden = true; continue; }
+      const lx = (v.x + 1) / 2 * w, ly = (1 - v.y) / 2 * h, ld = camera.position.distanceTo(p);
+      if (v.z > 1 || !near || discs.some(c => c.id === id ? c.r > 90 : ld > c.d && Math.hypot(lx - c.x, ly - c.y) < c.r)) { l.hidden = true; continue; }
       l.hidden = false; l.style.left = ((v.x + 1) / 2 * w) + 'px'; l.style.top = ((1 - v.y) / 2 * h) + 'px';
     }
   }
